@@ -1,0 +1,15 @@
+import type { Metadata } from "next";
+import "./globals.css";
+
+export const metadata: Metadata = {
+  title: "Clyrion AI — Your AI Workspace",
+  description: "One intelligent workspace for AI models, conversations and connected tools.",
+  applicationName: "Clyrion",
+  metadataBase: new URL("https://clyrion.ai"),
+  icons: { icon: "/clyrion-mark-red.svg" },
+  openGraph: { title: "Clyrion AI — Your AI Workspace", description: "One intelligent workspace for AI models, conversations and connected tools.", url: "https://clyrion.ai", siteName: "Clyrion", type: "website" },
+};
+
+export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+  return <html lang="en"><body>{children}</body></html>;
+}
