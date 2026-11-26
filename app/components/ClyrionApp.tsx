@@ -1020,7 +1020,7 @@ Clyrion AI | Think clearly. Build what matters.`;
         .cl-tools-left,.cl-tools-right{display:flex;align-items:center;gap:4px}
         .cl-tool{height:28px;padding:0 8px;border:0;border-radius:8px;background:transparent;color:rgba(255,255,255,.45);font-size:12px}
         .cl-tool:hover{background:rgba(255,255,255,.06);color:rgba(255,255,255,.85)}
-        .cl-plus-button{width:30px;min-width:30px;flex:0 0 30px;padding:0;font-size:22px;line-height:1}
+        .cl-plus-button{box-sizing:border-box;width:42px;height:42px;min-width:42px;min-height:42px;max-width:42px;max-height:42px;flex:0 0 42px;padding:0;display:grid;place-items:center;border:1px solid rgba(255,255,255,.13);border-radius:50%;background:rgba(32,32,32,.22);-webkit-backdrop-filter:blur(28px) saturate(165%);backdrop-filter:blur(28px) saturate(165%);box-shadow:0 3px 12px rgba(0,0,0,.12);color:rgba(255,255,255,.94);font-size:24px;line-height:1;transition:background .2s,border-color .2s,transform .2s}.cl-plus-button:hover{background:rgba(75,75,75,.34);border-color:rgba(255,255,255,.22);color:#fff}.cl-plus-button:active{transform:scale(.94)}
         .cl-voice-button{width:40px;height:40px;min-width:40px;flex:0 0 40px;padding:0;display:grid;place-items:center;border-radius:50%}
         .cl-voice-button svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .cl-voice-button.is-listening{color:#ff6666;background:rgba(220,45,45,.16);border-radius:50%;animation:cl-mic-pulse 1.35s ease-in-out infinite}
