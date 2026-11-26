@@ -427,7 +427,7 @@ export default function ClyrionApp({ section }: { section: Section }) {
         .cl-suggestions button:hover{border-color:rgba(228,91,85,.5);background:rgba(255,255,255,.05);color:#fff}
         .cl-suggestions button span{float:right;color:var(--red2)}
         .cl-message{max-width:86%;margin:0 0 20px;padding:13px 16px;border-radius:15px;font-family:"Lora","Almarai",Georgia,serif;font-size:14px;line-height:1.7;white-space:pre-wrap}
-        .cl-message.user{align-self:flex-end;background:var(--red);color:#fff;border-bottom-right-radius:5px}
+        .cl-message.user{align-self:flex-end;background:#5B1824;color:#E6A6B4;border:1px solid rgba(230,166,180,.12);border-bottom-right-radius:5px}
         .cl-message.assistant{align-self:flex-start;padding-left:0;color:rgba(255,255,255,.85)}
         .cl-assistant-content{width:100%;min-width:0}
         .cl-message-text{white-space:pre-wrap;overflow-wrap:anywhere}
