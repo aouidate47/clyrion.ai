@@ -301,19 +301,19 @@ export default function ClyrionApp({ section }: { section: Section }) {
         .cl-message.user{align-self:flex-end;background:rgba(255,255,255,.08);color:#fff;border-bottom-right-radius:5px}
         .cl-message.assistant{align-self:flex-start;padding-left:0;color:rgba(255,255,255,.85)}
         .cl-notice{width:min(100%,820px);margin:0 0 12px;padding:10px 14px;border-radius:10px;background:rgba(180,31,31,.1);border:1px solid rgba(228,91,85,.25);color:var(--blush);font-size:12px;line-height:1.5}
-        .cl-composer-wrap{width:min(100%,820px);flex:none;padding:12px 0 22px}
-        .cl-composer{padding:13px 14px 10px;border:1px solid rgba(255,255,255,.08);border-radius:16px;background:var(--bg)}
+        .cl-composer-wrap{width:min(100%,768px);flex:none;padding:8px 0 18px}
+        .cl-composer{padding:10px 14px 9px;border:1px solid rgba(255,255,255,.1);border-radius:24px;background:var(--bg)}
         .cl-composer:focus-within{border-color:rgba(228,91,85,.5);box-shadow:0 0 0 3px rgba(180,31,31,.14)}
-        .cl-composer textarea{display:block;width:100%;min-height:57px;max-height:190px;resize:none;overflow-y:auto;border:0;outline:0;background:transparent;color:var(--text);font:14px/1.6 "DM Sans",system-ui,sans-serif}
+        .cl-composer textarea{display:block;width:100%;min-height:28px;max-height:160px;resize:none;overflow-y:auto;border:0;outline:0;background:transparent;color:var(--text);font:14px/1.5 "DM Sans",system-ui,sans-serif}
         .cl-composer textarea::placeholder{color:rgba(255,255,255,.3)}
         .cl-composer-tools{display:flex;align-items:center;justify-content:space-between;gap:10px}
         .cl-tools-left,.cl-tools-right{display:flex;align-items:center;gap:7px}
-        .cl-tool{height:30px;padding:0 9px;border:0;border-radius:8px;background:transparent;color:rgba(255,255,255,.45);font-size:12px}
+        .cl-tool{height:28px;padding:0 8px;border:0;border-radius:8px;background:transparent;color:rgba(255,255,255,.45);font-size:12px}
         .cl-tool:hover{background:rgba(255,255,255,.06);color:rgba(255,255,255,.85)}
-        .cl-send{width:32px;height:32px;border:0;border-radius:10px;background:var(--red);color:#fff;font-size:18px;line-height:1}
+        .cl-send{width:30px;height:30px;border:0;border-radius:50%;background:var(--red);color:#fff;font-size:18px;line-height:1}
         .cl-send:hover{background:#8e1818}
         .cl-send:disabled{opacity:.4;cursor:not-allowed}
-        .cl-disclaimer{margin:10px 0 0;text-align:center;color:rgba(255,255,255,.3);font-size:11px}
+        .cl-disclaimer{margin:8px 0 0;text-align:center;color:rgba(255,255,255,.3);font-size:11px}
 
         /* Section pages (Automation / Models / Agents) */
         .cl-page{width:min(100%,1120px);margin:0 auto;padding:28px 6px 50px}
@@ -348,7 +348,7 @@ export default function ClyrionApp({ section }: { section: Section }) {
           .cl-conversation{padding-top:20px}
           .cl-empty h1{font-size:26px}
           .cl-suggestions{grid-template-columns:1fr;max-width:420px}
-          .cl-composer-wrap{padding-bottom:14px}
+          .cl-composer-wrap{padding-bottom:10px}
           .cl-page{padding:22px 4px 40px}
           .cl-page h1{font-size:30px}
           .cl-card-grid{grid-template-columns:1fr;gap:9px;margin-top:24px}
