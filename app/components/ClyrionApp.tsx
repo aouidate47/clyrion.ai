@@ -250,18 +250,29 @@ function AssistantActions({ text }: { text: string }) {
     setSpeaking(true);
     speech.speak(utterance);
   };
+  const getBrandedShareText = (content: string) =>
+    `Shared from Clyrion AI Workspace
+Explore Clyrion: https://clyrion.ai
+
+${content}
+
+—
+Clyrion AI | Think clearly. Build what matters.`;
+
   const copyMessage = async () => {
-    try { await navigator.clipboard.writeText(text); }
+    const brandedText = getBrandedShareText(text);
+    try { await navigator.clipboard.writeText(brandedText); }
     catch {
       const field = document.createElement("textarea");
-      field.value = text; field.style.position = "fixed"; field.style.opacity = "0";
+      field.value = brandedText; field.style.position = "fixed"; field.style.opacity = "0";
       document.body.appendChild(field); field.select(); document.execCommand("copy"); field.remove();
     }
   };
   const shareMessage = async () => {
+    const brandedText = getBrandedShareText(text);
     try {
-      if (navigator.share) await navigator.share({ title: "Clyrion response", text });
-      else await navigator.clipboard.writeText(text);
+      if (navigator.share) await navigator.share({ title: "Shared from Clyrion AI Workspace", text: brandedText, url: "https://clyrion.ai" });
+      else await navigator.clipboard.writeText(brandedText);
     } catch (error) { if (error instanceof Error && error.name === "AbortError") return; }
   };
   return <div className="cl-message-actions" aria-label="Assistant message actions">
@@ -441,12 +452,19 @@ export default function ClyrionApp({ section }: { section: Section }) {
   const page = isChatView ? null : sectionData[section];
 
   const shareConversation = async () => {
-    const shareText = messages.map((message) => `${message.role === "user" ? "You" : "Clyrion"}: ${message.text}`).join("\n\n");
+    const conversationText = messages.map((message) => `${message.role === "user" ? "You" : "Clyrion"}: ${message.text}`).join("\n\n");
+    const brandedText = `This conversation was created in Clyrion AI Workspace.
+Explore Clyrion: https://clyrion.ai
+
+${conversationText || "Start a conversation with Clyrion."}
+
+—
+Clyrion AI | Think clearly. Build what matters.`;
     try {
-      if (navigator.share) await navigator.share({ title: "Clyrion conversation", text: shareText || "Start a conversation with Clyrion", url: window.location.href });
+      if (navigator.share) await navigator.share({ title: "A conversation from Clyrion AI Workspace", text: brandedText, url: "https://clyrion.ai" });
       else if (navigator.clipboard?.writeText) {
-        await navigator.clipboard.writeText(`${shareText}\n\n${window.location.href}`);
-        setNotice("Conversation copied to clipboard.");
+        await navigator.clipboard.writeText(brandedText);
+        setNotice("Branded conversation copied to clipboard.");
       } else setNotice("Sharing is not supported in this browser.");
     } catch (error) {
       if (error instanceof Error && error.name !== "AbortError") setNotice("Could not share this conversation.");
