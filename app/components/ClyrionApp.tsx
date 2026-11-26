@@ -927,7 +927,7 @@ Clyrion AI | Think clearly. Build what matters.`;
         .cl-chat-menu button:hover{background:rgba(255,255,255,.09);box-shadow:none;color:#fff}
         .cl-chat-menu .cl-search-action{color:#fff;font-weight:600}
         .cl-search-panel{padding:7px 4px 5px}
-        .cl-search-panel input{width:100%;height:42px;padding:0 12px;border:1px solid rgba(255,255,255,.16);border-radius:10px;outline:none;background:rgba(255,255,255,.07);color:#fff;font:14px "DM Sans",system-ui,sans-serif}
+        .cl-search-panel input{width:100%;height:42px;padding:0 12px;border:1px solid rgba(255,255,255,.16);border-radius:10px;outline:none;background:rgba(255,255,255,.07);color:#fff;font:16px "DM Sans",system-ui,sans-serif;box-sizing:border-box}
         .cl-search-panel input:focus{border-color:rgba(255,255,255,.3)}
         .cl-search-results{display:flex;flex-direction:column;gap:3px;max-height:220px;overflow:auto;margin-top:7px}
         .cl-search-results button{display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:left}
@@ -967,7 +967,7 @@ Clyrion AI | Think clearly. Build what matters.`;
         .cl-user-message-wrap .cl-message.user{max-width:100%;margin:0;cursor:context-menu;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;touch-action:pan-y;transition:transform .18s cubic-bezier(.2,.8,.2,1),box-shadow .18s,filter .18s}
         .cl-inline-edit-textarea{display:block;width:100%;min-width:0;box-sizing:border-box;resize:none;overflow:hidden;outline:none;font:inherit;line-height:inherit;white-space:pre-wrap;overflow-wrap:anywhere;border-color:rgba(255,255,255,.2);-webkit-user-select:text;user-select:text;cursor:text}
         .cl-inline-edit-textarea:focus{box-shadow:0 0 0 1px rgba(255,255,255,.16)}
-        @media(max-width:680px){.cl-inline-edit-textarea{font-size:16px!important;line-height:1.7!important}}
+        @media(max-width:680px){.cl-inline-edit-textarea{font-size:16px!important;line-height:1.7!important}.cl-main input,.cl-main textarea,.cl-main select{font-size:16px!important}}
         .cl-user-message-wrap.is-pressed .cl-message.user,.cl-user-message-wrap.is-menu-open .cl-message.user{transform:scale(1.035);box-shadow:0 9px 28px rgba(0,0,0,.34),0 0 0 1px rgba(255,255,255,.16);filter:brightness(1.12);animation:cl-message-haptic .22s ease-out}
         @keyframes cl-message-haptic{0%{transform:scale(1)}35%{transform:scale(1.045) translateX(-1px)}65%{transform:scale(1.035) translateX(1px)}100%{transform:scale(1.035) translateX(0)}}
         .cl-user-prompt-menu{position:absolute;right:0;top:calc(100% + 10px);z-index:35;width:224px;padding:7px;border:1px solid rgba(255,255,255,.16);border-radius:18px;background:rgba(28,28,30,.98);box-shadow:0 18px 48px rgba(0,0,0,.58),inset 0 1px 0 rgba(255,255,255,.08);backdrop-filter:blur(30px) saturate(160%);-webkit-backdrop-filter:blur(30px) saturate(160%);font-family:"DM Sans",system-ui,sans-serif;animation:cl-prompt-menu-in .18s cubic-bezier(.2,.8,.2,1)}
