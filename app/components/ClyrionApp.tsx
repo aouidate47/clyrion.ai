@@ -456,7 +456,7 @@ export default function ClyrionApp({ section }: { section: Section }) {
         .cl-chat-action svg{position:relative;z-index:1}
         .cl-chat-action:hover{background:rgba(75,75,75,.52);border-color:rgba(255,255,255,.22);color:#fff;box-shadow:0 4px 14px rgba(0,0,0,.2)}
         .cl-chat-action:active{transform:scale(.94)}
-        .cl-chat-menu-wrap{position:relative;display:flex;align-items:center;gap:3px;padding:3px;border:1px solid rgba(255,255,255,.14);border-radius:999px;background:rgba(42,42,42,.48);-webkit-backdrop-filter:blur(24px) saturate(155%);backdrop-filter:blur(24px) saturate(155%);box-shadow:0 4px 14px rgba(0,0,0,.18)}
+        .cl-chat-menu-wrap{position:relative;display:flex;align-items:center;gap:3px;padding:3px;transform:translateY(5px);border:1px solid rgba(255,255,255,.14);border-radius:999px;background:rgba(42,42,42,.48);-webkit-backdrop-filter:blur(24px) saturate(155%);backdrop-filter:blur(24px) saturate(155%);box-shadow:0 4px 14px rgba(0,0,0,.18)}
         .cl-chat-menu-wrap .cl-chat-action{width:42px;height:42px;border:0;border-radius:50%;background:transparent;box-shadow:none}
         .cl-chat-menu-wrap .cl-chat-action:before{content:none}
         .cl-chat-menu-wrap .cl-chat-action svg{width:22px;height:22px}
