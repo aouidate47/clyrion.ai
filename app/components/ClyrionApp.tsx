@@ -1017,8 +1017,8 @@ Clyrion AI | Think clearly. Build what matters.`;
         .cl-profile b{display:block;color:rgba(255,255,255,.85);font-size:12px;font-weight:500}
         .cl-profile small{display:block;margin-top:2px;color:rgba(255,255,255,.4);font-size:11px}
 
-        .cl-app.is-collapsed .cl-brand strong,.cl-app.is-collapsed .cl-collapse,.cl-app.is-collapsed .cl-new span:not(.cl-plus),.cl-app.is-collapsed .cl-side-label,.cl-app.is-collapsed .cl-nav a span:not(.cl-icon),.cl-app.is-collapsed .cl-side-action span:not(.cl-icon),.cl-app.is-collapsed .cl-recent,.cl-app.is-collapsed .cl-profile>div:not(.cl-avatar){display:none}
-        .cl-app.is-collapsed .cl-brand{justify-content:center;padding:4px 0 12px}
+        .cl-app.is-collapsed .cl-brand strong,.cl-app.is-collapsed .cl-new span:not(.cl-plus),.cl-app.is-collapsed .cl-side-label,.cl-app.is-collapsed .cl-nav a span:not(.cl-icon),.cl-app.is-collapsed .cl-side-action span:not(.cl-icon),.cl-app.is-collapsed .cl-recent,.cl-app.is-collapsed .cl-profile>div:not(.cl-avatar){display:none}
+        .cl-app.is-collapsed .cl-brand{justify-content:space-between;gap:2px;padding:4px 0 12px}.cl-app.is-collapsed .cl-brand img{width:24px;height:24px}.cl-app.is-collapsed .cl-collapse{display:grid;flex:none;width:28px;height:28px;padding:0}.cl-app.is-collapsed .cl-collapse svg{width:20px;height:20px}
         .cl-app.is-collapsed .cl-new,.cl-app.is-collapsed .cl-nav a,.cl-app.is-collapsed .cl-side-action{justify-content:center;padding:0}
         .cl-app.is-collapsed .cl-profile{justify-content:center}
 
