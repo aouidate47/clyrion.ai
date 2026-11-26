@@ -386,20 +386,20 @@ export default function ClyrionApp({ section }: { section: Section }) {
         .cl-topbar{height:44px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 4px}
         .cl-top-left{display:flex;align-items:center;gap:12px}
         .cl-mobile-toggle{display:none}
-        .cl-mobile-toggle{position:relative;isolation:isolate;overflow:hidden;border:1px solid rgba(255,255,255,.32);background:radial-gradient(120% 90% at 18% 0%,rgba(255,255,255,.38),transparent 48%),linear-gradient(155deg,rgba(255,255,255,.19),rgba(255,255,255,.055) 42%,rgba(255,255,255,.12));-webkit-backdrop-filter:blur(30px) saturate(210%);backdrop-filter:blur(30px) saturate(210%);box-shadow:inset 0 1px 1px rgba(255,255,255,.48),inset 0 -1px 0 rgba(255,255,255,.12),0 1px 2px rgba(0,0,0,.18),0 8px 24px rgba(0,0,0,.22);border-radius:14px;color:rgba(255,255,255,.96);transition:filter .2s,transform .2s,box-shadow .2s}
-        .cl-mobile-toggle:before{content:"";position:absolute;inset:1px;border-radius:inherit;pointer-events:none;background:linear-gradient(115deg,rgba(255,255,255,.34),transparent 28%,transparent 66%,rgba(255,255,255,.12));opacity:.8}
-        .cl-mobile-toggle:active{filter:brightness(1.18);box-shadow:inset 0 1px 2px rgba(255,255,255,.4),0 3px 10px rgba(0,0,0,.2)}
+        .cl-mobile-toggle{position:relative;isolation:isolate;overflow:hidden;border:1px solid rgba(255,255,255,.14);background:rgba(42,42,42,.48);-webkit-backdrop-filter:blur(24px) saturate(155%);backdrop-filter:blur(24px) saturate(155%);box-shadow:0 4px 14px rgba(0,0,0,.16);border-radius:50%;color:rgba(255,255,255,.9);transition:background .2s,border-color .2s,transform .2s}
+        .cl-mobile-toggle:before{content:none}
+        .cl-mobile-toggle:active{background:rgba(70,70,70,.58);box-shadow:0 2px 8px rgba(0,0,0,.18)}
         .cl-mobile-toggle:active{transform:scale(.94);background:rgba(255,255,255,.18)}
         .cl-breadcrumb{font-size:13px;font-weight:600;color:rgba(255,255,255,.8)}
         .cl-top-right{display:flex;align-items:center;gap:14px}
-        .cl-chat-action{position:relative;isolation:isolate;overflow:hidden;width:36px;height:36px;display:grid;place-items:center;border:1px solid rgba(255,255,255,.3);border-radius:14px;background:radial-gradient(110% 85% at 18% 0%,rgba(255,255,255,.34),transparent 52%),linear-gradient(155deg,rgba(255,255,255,.2),rgba(255,255,255,.055) 48%,rgba(255,255,255,.13));-webkit-backdrop-filter:blur(28px) saturate(220%);backdrop-filter:blur(28px) saturate(220%);box-shadow:inset 0 1px 1px rgba(255,255,255,.48),inset 0 -1px 0 rgba(255,255,255,.12),0 1px 2px rgba(0,0,0,.16),0 7px 20px rgba(0,0,0,.2);color:rgba(255,255,255,.96);transition:filter .2s,box-shadow .2s,transform .2s}
-        .cl-chat-action:before{content:"";position:absolute;inset:1px;border-radius:inherit;pointer-events:none;background:linear-gradient(118deg,rgba(255,255,255,.36),transparent 30%,transparent 68%,rgba(255,255,255,.1));opacity:.9}
-        .cl-chat-action svg{position:relative;z-index:1;filter:drop-shadow(0 1px 1px rgba(0,0,0,.22))}
-        .cl-chat-action:hover{filter:brightness(1.18) saturate(1.12);border-color:rgba(255,255,255,.48);color:#fff;box-shadow:inset 0 1px 1px rgba(255,255,255,.58),0 0 0 1px rgba(255,255,255,.08),0 9px 26px rgba(0,0,0,.25)}
+        .cl-chat-action{position:relative;isolation:isolate;overflow:hidden;width:36px;height:36px;display:grid;place-items:center;border:1px solid rgba(255,255,255,.14);border-radius:50%;background:rgba(42,42,42,.42);-webkit-backdrop-filter:blur(24px) saturate(155%);backdrop-filter:blur(24px) saturate(155%);box-shadow:0 3px 12px rgba(0,0,0,.16);color:rgba(255,255,255,.92);transition:background .2s,border-color .2s,transform .2s}
+        .cl-chat-action:before{content:none}
+        .cl-chat-action svg{position:relative;z-index:1}
+        .cl-chat-action:hover{background:rgba(75,75,75,.52);border-color:rgba(255,255,255,.22);color:#fff;box-shadow:0 4px 14px rgba(0,0,0,.2)}
         .cl-chat-action:active{transform:scale(.94)}
-        .cl-chat-menu-wrap{position:relative;display:flex;align-items:center;gap:0;padding:3px;border:1px solid rgba(255,255,255,.28);border-radius:999px;background:radial-gradient(120% 90% at 15% 0%,rgba(255,255,255,.22),transparent 50%),linear-gradient(155deg,rgba(255,255,255,.12),rgba(255,255,255,.035));-webkit-backdrop-filter:blur(30px) saturate(210%);backdrop-filter:blur(30px) saturate(210%);box-shadow:inset 0 1px 1px rgba(255,255,255,.3),0 5px 18px rgba(0,0,0,.2)}
+        .cl-chat-menu-wrap{position:relative;display:flex;align-items:center;gap:0;padding:3px;border:1px solid rgba(255,255,255,.14);border-radius:999px;background:rgba(42,42,42,.48);-webkit-backdrop-filter:blur(24px) saturate(155%);backdrop-filter:blur(24px) saturate(155%);box-shadow:0 4px 14px rgba(0,0,0,.18)}
         .cl-chat-menu-wrap .cl-chat-action{width:34px;height:34px;border:0;border-radius:50%;background:transparent;box-shadow:none}
-        .cl-chat-menu-wrap .cl-chat-action:before{inset:1px;border-radius:50%;background:radial-gradient(100% 80% at 25% 0%,rgba(255,255,255,.24),transparent 70%)}
+        .cl-chat-menu-wrap .cl-chat-action:before{content:none}
         .cl-chat-menu-wrap .cl-chat-action:first-child{border-right:1px solid rgba(255,255,255,.18);border-radius:50% 0 0 50%}
         .cl-chat-menu-wrap .cl-chat-action:last-of-type{border-radius:0 50% 50% 0}
         .cl-mobile-toggle{border-radius:50%}
@@ -451,11 +451,11 @@ export default function ClyrionApp({ section }: { section: Section }) {
 
         .cl-notice{width:min(100%,820px);margin:0 0 12px;padding:10px 14px;border-radius:10px;background:rgba(180,31,31,.1);border:1px solid rgba(228,91,85,.25);color:var(--blush);font-size:12px;line-height:1.5}
         .cl-composer-wrap{width:min(100%,768px);flex:none;padding:8px 0 18px}
-        .cl-composer{position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:center;gap:7px;min-height:58px;padding:6px 9px;border:1px solid rgba(255,255,255,.32);border-radius:25px;background:radial-gradient(120% 100% at 12% 0%,rgba(255,255,255,.25),transparent 48%),linear-gradient(155deg,rgba(255,255,255,.17),rgba(255,255,255,.045) 46%,rgba(255,255,255,.105));-webkit-backdrop-filter:blur(34px) saturate(220%);backdrop-filter:blur(34px) saturate(220%);box-shadow:inset 0 1px 1px rgba(255,255,255,.48),inset 0 -1px 0 rgba(255,255,255,.12),0 1px 3px rgba(0,0,0,.18),0 14px 38px rgba(0,0,0,.28);cursor:text;transition:border-color .25s,box-shadow .25s,filter .25s}
-        .cl-composer:before{content:"";position:absolute;inset:1px;border-radius:inherit;pointer-events:none;background:linear-gradient(112deg,rgba(255,255,255,.34),transparent 26%,transparent 66%,rgba(255,255,255,.1));opacity:.9}
-        .cl-composer:after{content:"";position:absolute;top:1px;left:12%;right:12%;height:1px;border-radius:50%;pointer-events:none;background:linear-gradient(90deg,transparent,rgba(255,255,255,.62),transparent);filter:blur(.3px)}
+        .cl-composer{position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:center;gap:7px;min-height:58px;padding:6px 9px;border:1px solid rgba(255,255,255,.15);border-radius:25px;background:rgba(38,38,38,.62);-webkit-backdrop-filter:blur(28px) saturate(160%);backdrop-filter:blur(28px) saturate(160%);box-shadow:0 8px 28px rgba(0,0,0,.24);cursor:text;transition:border-color .25s,background .25s,box-shadow .25s}
+        .cl-composer:before{content:none}
+        .cl-composer:after{content:none}
         .cl-composer>*{position:relative;z-index:1}
-        .cl-composer:focus-within{border-color:rgba(255,255,255,.52);filter:brightness(1.08);box-shadow:inset 0 1px 1px rgba(255,255,255,.58),0 0 0 1px rgba(255,255,255,.12),0 0 0 4px rgba(180,31,31,.12),0 16px 42px rgba(0,0,0,.32)}
+        .cl-composer:focus-within{border-color:rgba(255,255,255,.24);background:rgba(45,45,45,.72);box-shadow:0 10px 30px rgba(0,0,0,.28),0 0 0 3px rgba(180,31,31,.09)}
         .cl-composer textarea{display:block;flex:1;align-self:stretch;min-width:0;width:100%;height:42px;min-height:42px;max-height:42px;margin:0;padding:10px 2px;resize:none;overflow-x:hidden;overflow-y:auto;border:0;outline:0;background:transparent;color:var(--text);font:14px/1.5 "DM Sans",system-ui,sans-serif;cursor:text;touch-action:manipulation}
         .cl-composer textarea::placeholder{color:rgba(255,255,255,.3)}
         @media(max-width:680px){.cl-composer textarea{font-size:16px}}
@@ -497,7 +497,7 @@ export default function ClyrionApp({ section }: { section: Section }) {
           .cl-app.is-collapsed .cl-profile{justify-content:flex-start}
           .cl-app.is-collapsed .cl-collapse{display:block}
           .cl-main{height:100%;min-height:0}
-          .cl-mobile-toggle{display:grid;width:34px;height:34px;place-items:center;border:1px solid rgba(255,255,255,.28);border-radius:50%;background:radial-gradient(100% 80% at 20% 0%,rgba(255,255,255,.2),transparent 70%),rgba(255,255,255,.055);-webkit-backdrop-filter:blur(24px) saturate(190%);backdrop-filter:blur(24px) saturate(190%);color:rgba(255,255,255,.92);font-size:19px;box-shadow:inset 0 1px 1px rgba(255,255,255,.28),0 5px 15px rgba(0,0,0,.18)}
+          .cl-mobile-toggle{display:grid;width:34px;height:34px;place-items:center;border:1px solid rgba(255,255,255,.14);border-radius:50%;background:rgba(42,42,42,.48);-webkit-backdrop-filter:blur(24px) saturate(155%);backdrop-filter:blur(24px) saturate(155%);color:rgba(255,255,255,.92);font-size:19px;box-shadow:0 4px 14px rgba(0,0,0,.18)}
           .cl-status{display:none}
           .cl-chat-action{width:34px;height:34px}
           .cl-connect{padding:8px 14px}
