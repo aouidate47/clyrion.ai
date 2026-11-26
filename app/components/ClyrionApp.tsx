@@ -667,7 +667,7 @@ Clyrion AI | Think clearly. Build what matters.`;
       recognition.onresult = (event) => {
         let finalizedTranscript = "";
         let detectedSpeech = false;
-        for (let index = 0; index < event.results.length; index += 1) {
+        for (let index = event.resultIndex; index < event.results.length; index += 1) {
           const result = event.results[index];
           if (result[0].transcript.trim()) detectedSpeech = true;
           if (result.isFinal) finalizedTranscript += result[0].transcript;
