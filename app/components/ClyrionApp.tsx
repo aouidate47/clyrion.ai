@@ -216,6 +216,8 @@ export default function ClyrionApp({ section }: { section: Section }) {
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [conversationMenuOpen, setConversationMenuOpen] = useState(false);
+  const [conversationSearchOpen, setConversationSearchOpen] = useState(false);
+  const [conversationSearch, setConversationSearch] = useState("");
   const [isPinned, setIsPinned] = useState(false);
   const [draft, setDraft] = useState("");
   const textareaRef = useRef<HTMLTextAreaElement>(null);
@@ -280,6 +282,19 @@ export default function ClyrionApp({ section }: { section: Section }) {
     const distanceFromBottom =
       conversation.scrollHeight - conversation.scrollTop - conversation.clientHeight;
     setShowScrollToBottom(distanceFromBottom > 140);
+  };
+
+  const searchInConversation = (query: string) => {
+    const term = query.trim().toLocaleLowerCase();
+    if (!term) return [];
+    return messages.map((message, index) => ({ message, index })).filter(({ message }) => message.text.toLocaleLowerCase().includes(term));
+  };
+
+  const jumpToSearchResult = (index: number) => {
+    const target = conversationRef.current?.querySelector<HTMLElement>(`[data-message-index="${index}"]`);
+    target?.scrollIntoView({ behavior: "smooth", block: "center" });
+    setConversationMenuOpen(false);
+    setConversationSearchOpen(false);
   };
 
   const scrollConversationToBottom = () => {
@@ -452,6 +467,19 @@ export default function ClyrionApp({ section }: { section: Section }) {
         @keyframes cl-liquid-in{from{opacity:0;transform:translateY(-6px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
         .cl-chat-menu button{width:100%;display:flex;align-items:center;gap:10px;padding:11px;border:0;border-radius:11px;background:transparent;color:rgba(255,255,255,.9);font-size:12px;text-align:left;transition:background .18s,color .18s}
         .cl-chat-menu button:hover{background:linear-gradient(110deg,rgba(255,255,255,.18),rgba(255,255,255,.07));box-shadow:inset 0 1px 0 rgba(255,255,255,.18);color:#fff}
+        .cl-chat-menu{width:260px;padding:7px;border:1px solid rgba(255,255,255,.12);border-radius:16px;background:rgba(28,28,28,.94);-webkit-backdrop-filter:blur(28px) saturate(145%);backdrop-filter:blur(28px) saturate(145%);box-shadow:0 14px 38px rgba(0,0,0,.38)}
+        .cl-chat-menu:before{content:none}
+        .cl-chat-menu button{min-height:38px;padding:9px 10px;border-radius:9px;color:rgba(255,255,255,.78);font-size:12.5px}
+        .cl-chat-menu button:hover{background:rgba(255,255,255,.07);box-shadow:none;color:#fff}
+        .cl-chat-menu .cl-search-action{color:#fff;font-weight:600}
+        .cl-search-panel{padding:7px 4px 5px}
+        .cl-search-panel input{width:100%;height:36px;padding:0 11px;border:1px solid rgba(255,255,255,.13);border-radius:9px;outline:none;background:rgba(255,255,255,.055);color:#fff;font:12px "DM Sans",system-ui,sans-serif}
+        .cl-search-panel input:focus{border-color:rgba(255,255,255,.3)}
+        .cl-search-results{display:flex;flex-direction:column;gap:3px;max-height:220px;overflow:auto;margin-top:7px}
+        .cl-search-results button{display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:left}
+        .cl-search-results button small{color:rgba(255,255,255,.42);font-size:10px}
+        .cl-search-results button span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;color:rgba(255,255,255,.78);font-size:11px;line-height:1.4}
+        .cl-search-results p{margin:7px 9px;color:rgba(255,255,255,.42);font-size:11px}
         .cl-chat-menu button.danger{color:#f07878}
         .cl-chat-menu .cl-menu-separator{height:1px;margin:5px 4px;background:var(--line)}
         .cl-chat-menu .cl-menu-check{margin-left:auto;color:#a3e6a3;font-size:11px}
@@ -616,6 +644,20 @@ export default function ClyrionApp({ section }: { section: Section }) {
                 </button>
                 {conversationMenuOpen && (
                   <div className="cl-chat-menu" role="menu">
+                    <button type="button" role="menuitem" className="cl-search-action" onClick={() => setConversationSearchOpen((open) => !open)}><span aria-hidden="true">⌕</span>Search in conversation</button>
+                    {conversationSearchOpen && (
+                      <div className="cl-search-panel">
+                        <input aria-label="Search conversation" autoFocus value={conversationSearch} onChange={(event) => setConversationSearch(event.target.value)} placeholder="Find a message..." />
+                        {conversationSearch.trim() && (
+                          <div className="cl-search-results">
+                            {searchInConversation(conversationSearch).length ? searchInConversation(conversationSearch).map(({ message, index }) => (
+                              <button key={index} type="button" onClick={() => jumpToSearchResult(index)}><small>{message.role === "user" ? "You" : "Clyrion"}</small><span>{message.text.slice(0, 100)}</span></button>
+                            )) : <p>No matching messages</p>}
+                          </div>
+                        )}
+                      </div>
+                    )}
+                    <div className="cl-menu-separator" />
                     <button type="button" role="menuitem" onClick={shareConversation}><span>↗</span>Share</button>
                     <button type="button" role="menuitem" onClick={() => { setIsPinned((value) => !value); setConversationMenuOpen(false); setNotice(isPinned ? "Conversation unpinned." : "Conversation pinned."); }}><span>⌖</span>Pin conversation{isPinned && <span className="cl-menu-check">Pinned</span>}</button>
                     <button type="button" role="menuitem" onClick={() => { setConversationMenuOpen(false); setNotice("Add to workspace will be available when workspace collections are enabled."); }}><span>＋</span>Add to workspace</button>
@@ -638,7 +680,7 @@ export default function ClyrionApp({ section }: { section: Section }) {
                   <img className="cl-empty-logo" src="/clyrion-mark-red.svg" alt="Clyrion" />
                   <h1 className="cl-empty-title">{greeting}</h1>
                 </div>
-              ) : messages.map((message, index) => <div key={index} className={`cl-message ${message.role}`}>{message.role === "assistant" ? <AssistantMessage text={message.text} /> : message.text}</div>)}
+              ) : messages.map((message, index) => <div key={index} data-message-index={index} className={`cl-message ${message.role}`}>{message.role === "assistant" ? <AssistantMessage text={message.text} /> : message.text}</div>)}
               {isSending && (
                 <div className="cl-thinking-status" role="status" aria-live="polite">
                   <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg>
