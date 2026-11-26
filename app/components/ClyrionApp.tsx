@@ -1111,8 +1111,8 @@ Clyrion AI | Think clearly. Build what matters.`;
         .cl-message-actions svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
         @media(max-width:680px){.cl-message-actions{gap:3px;margin-top:8px}.cl-message-actions button{width:30px;height:30px}}
         .cl-thinking-status{align-self:flex-start;display:flex;align-items:center;gap:9px;margin:0 0 20px;padding:3px 0;color:rgba(255,255,255,.48);font:12px/1.5 "DM Sans",system-ui,sans-serif;letter-spacing:.01em;animation:cl-status-in .22s ease-out}
-        .cl-thinking-status svg{width:15px;height:15px;flex:none;stroke:currentColor;stroke-width:1.7;fill:none;stroke-linecap:round;stroke-linejoin:round;animation:cl-status-pulse 1.8s ease-in-out infinite}
-        @keyframes cl-status-pulse{0%,100%{opacity:.55;transform:rotate(0deg)}50%{opacity:1;transform:rotate(18deg)}}
+        .cl-thinking-status img{width:30px;height:30px;flex:none;object-fit:contain;display:block}
+        .cl-thinking-status span{color:rgba(255,255,255,.68)}
         @keyframes cl-status-in{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
         .cl-assistant-content{width:100%;min-width:0}
         .cl-message-text{white-space:pre-wrap;overflow-wrap:anywhere}
@@ -1150,8 +1150,7 @@ Clyrion AI | Think clearly. Build what matters.`;
         
         .cl-call-screen{position:fixed;inset:0;z-index:120;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:calc(env(safe-area-inset-top) + 24px) 22px calc(env(safe-area-inset-bottom) + 26px);background:radial-gradient(ellipse at 50% 38%,#303030 0%,#151515 48%,#080808 100%);color:#fff}
         .cl-call-top{width:100%;display:flex;align-items:center;justify-content:space-between}
-        .cl-call-orb{width:136px;height:136px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 35% 30%,#555,#292929 62%,#171717);border:1px solid rgba(255,255,255,.12);box-shadow:0 0 70px rgba(255,255,255,.06)}
-        .cl-call-orb span{width:42px;height:42px;border-radius:50%;background:#c0f01f;box-shadow:0 0 36px rgba(192,240,31,.28)}
+        .cl-call-logo-animation{width:min( min(62vw, 260px), 260px);height:min( min(62vw, 260px), 260px);object-fit:contain;display:block;filter:drop-shadow(0 0 34px rgba(255,255,255,.08))}
         .cl-call-caption{max-width:90%;min-height:52px;text-align:center;color:rgba(255,255,255,.72);font-size:16px;line-height:1.5}
         .cl-call-controls{display:flex;align-items:center;justify-content:center;gap:24px}
         .cl-call-control{width:58px;height:58px;border-radius:50%;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.09);color:#fff;display:grid;place-items:center}
@@ -1330,8 +1329,8 @@ Clyrion AI | Think clearly. Build what matters.`;
               </div>)}
               {isSending && (
                 <div className="cl-thinking-status" role="status" aria-live="polite">
-                  <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg>
-                  <span>Reading your message...</span>
+                  <img src="https://clyrion.com/assets/clyrion-thinking-red.gif" alt="" />
+                  <span>Clyrion is thinking...</span>
                 </div>
               )}
             </div>
@@ -1378,7 +1377,7 @@ Clyrion AI | Think clearly. Build what matters.`;
           <button className="cl-call-control" onClick={endVoiceCall} aria-label="End voice conversation"><svg viewBox="0 0 24 24"><path d="M6 9 3.5 12 6 15m12-6 2.5 3-2.5 3M3.5 12h17"/></svg></button>
         </div>
         <div style={{display:"flex",flexDirection:"column",alignItems:"center",gap:28,flex:1,justifyContent:"center",width:"100%"}}>
-          <div className="cl-call-orb" style={{transform:isListening?"scale(1.06)":"scale(1)",transition:"transform .25s"}}><span /></div>
+          <img className="cl-call-logo-animation" src="https://clyrion.com/assets/clyrion-thinking-red.gif" alt="Clyrion animated logo" />
           <div className="cl-call-caption">{isVoicePaused ? "Conversation on hold" : isCallMuted ? "Your microphone is muted" : callTranscript || (isSending ? "Clyrion is thinking…" : isListening ? "Listening. Speak naturally." : "Clyrion is responding…")}</div>
           <div className="cl-voice-wave" style={{height:42,maxWidth:280}} aria-hidden="true">{voiceLevels.map((level,index)=><span key={index} style={{height:`${level}px`,background:"#c0f01f"}} />)}</div>
         </div>
