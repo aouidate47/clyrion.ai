@@ -218,7 +218,7 @@ export default function ClyrionApp({ section }: { section: Section }) {
         @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Lora:wght@500;600&display=swap');
 
         /* Tokens shared with the home-page 3D dashboard */
-        .cl-app{--bg:#111111;--side:#0d0d0d;--panel:#171717;--line:rgba(255,255,255,.07);--text:#F1F1F1;--red:#B41F1F;--red2:#E45B55;--blush:#F2C7BD;display:flex;gap:12px;width:100%;min-height:100vh;padding:12px;background:var(--bg);color:var(--text);font-family:"DM Sans",system-ui,sans-serif;font-size:14px}
+        .cl-app{--bg:#111111;--side:#0d0d0d;--panel:#171717;--line:rgba(255,255,255,.07);--text:#F1F1F1;--red:#B41F1F;--red2:#E45B55;--blush:#F2C7BD;display:flex;gap:12px;width:100%;height:100dvh;min-height:0;overflow:hidden;padding:12px;background:var(--bg);color:var(--text);font-family:"DM Sans",system-ui,sans-serif;font-size:14px}
         .cl-app *{box-sizing:border-box}
         .cl-app button{font-family:inherit;cursor:pointer}
         .cl-app h1,.cl-app h2,.cl-app strong.cl-serif{font-family:"Lora",Georgia,serif}
@@ -257,7 +257,7 @@ export default function ClyrionApp({ section }: { section: Section }) {
         .cl-app.is-collapsed .cl-profile{justify-content:center}
 
         /* Main column */
-        .cl-main{min-width:0;flex:1;display:flex;flex-direction:column;gap:12px;min-height:calc(100vh - 24px)}
+        .cl-main{min-width:0;flex:1;display:flex;flex-direction:column;gap:12px;height:calc(100dvh - 24px);min-height:0;overflow:hidden}
         .cl-topbar{height:44px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 4px}
         .cl-top-left{display:flex;align-items:center;gap:12px}
         .cl-mobile-toggle{display:none}
@@ -270,7 +270,7 @@ export default function ClyrionApp({ section }: { section: Section }) {
         .cl-top-avatar{width:30px;height:30px;display:grid;place-items:center;border-radius:50%;background:linear-gradient(135deg,#B41F1F,#6d1313);color:#fff;font-size:11px;font-weight:600}
 
         /* Chat view */
-        .cl-workspace{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;padding:0 24px;background:var(--panel);border:1px solid var(--line);border-radius:16px}
+        .cl-workspace{flex:1;min-height:0;overflow:hidden;display:flex;flex-direction:column;align-items:center;padding:0 24px;background:var(--panel);border:1px solid var(--line);border-radius:16px}
         .cl-chat-head{width:min(100%,900px);height:59px;flex:none;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line)}
         .cl-model-button{display:flex;align-items:center;gap:8px;padding:8px 10px;border:0;border-radius:8px;background:transparent;color:rgba(255,255,255,.8);font-size:13px;font-weight:600}
         .cl-model-button:hover{background:rgba(255,255,255,.05)}
@@ -278,7 +278,7 @@ export default function ClyrionApp({ section }: { section: Section }) {
         .cl-chat-actions{display:flex;gap:7px}
         .cl-quiet-button{height:32px;padding:0 12px;border:1px solid rgba(255,255,255,.08);border-radius:8px;background:transparent;color:rgba(255,255,255,.6);font-size:12px}
         .cl-quiet-button:hover{border-color:rgba(228,91,85,.5);color:#fff}
-        .cl-conversation{width:min(100%,820px);flex:1;min-height:220px;overflow:auto;display:flex;flex-direction:column;padding:36px 4px 22px}
+        .cl-conversation{width:min(100%,820px);flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;display:flex;flex-direction:column;padding:36px 4px 22px}
         .cl-empty{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:30px 10px 50px}
         .cl-orb{width:49px;height:49px;display:grid;place-items:center;border-radius:16px;background:linear-gradient(145deg,#B41F1F,#6d1313);color:#fff;font:500 25px "Lora",serif;box-shadow:0 8px 25px rgba(180,31,31,.3)}
         .cl-empty h1{margin:21px 0 8px;font:600 30px/1.15 "Lora",Georgia,serif;letter-spacing:-.01em;color:#fff}
@@ -294,7 +294,7 @@ export default function ClyrionApp({ section }: { section: Section }) {
         .cl-composer-wrap{width:min(100%,820px);flex:none;padding:12px 0 22px}
         .cl-composer{padding:13px 14px 10px;border:1px solid rgba(255,255,255,.08);border-radius:16px;background:var(--bg)}
         .cl-composer:focus-within{border-color:rgba(228,91,85,.5);box-shadow:0 0 0 3px rgba(180,31,31,.14)}
-        .cl-composer textarea{display:block;width:100%;min-height:57px;max-height:190px;resize:vertical;border:0;outline:0;background:transparent;color:var(--text);font:14px/1.6 "DM Sans",system-ui,sans-serif}
+        .cl-composer textarea{display:block;width:100%;min-height:57px;max-height:190px;resize:none;overflow-y:auto;border:0;outline:0;background:transparent;color:var(--text);font:14px/1.6 "DM Sans",system-ui,sans-serif}
         .cl-composer textarea::placeholder{color:rgba(255,255,255,.3)}
         .cl-composer-tools{display:flex;align-items:center;justify-content:space-between;gap:10px}
         .cl-tools-left,.cl-tools-right{display:flex;align-items:center;gap:7px}
@@ -330,7 +330,7 @@ export default function ClyrionApp({ section }: { section: Section }) {
           .cl-app.is-collapsed .cl-new,.cl-app.is-collapsed .cl-nav a,.cl-app.is-collapsed .cl-side-action{justify-content:flex-start;padding:0 12px}
           .cl-app.is-collapsed .cl-profile{justify-content:flex-start}
           .cl-app.is-collapsed .cl-collapse{display:block}
-          .cl-main{min-height:calc(100vh - 16px)}
+          .cl-main{height:calc(100dvh - 16px);min-height:0}
           .cl-mobile-toggle{display:grid;width:32px;height:32px;place-items:center;border:0;border-radius:8px;background:transparent;color:rgba(255,255,255,.7);font-size:19px}
           .cl-status{display:none}
           .cl-connect{padding:8px 14px}
