@@ -287,13 +287,6 @@ export default function ClyrionApp({ section }: { section: Section }) {
 
         /* Chat view */
         .cl-workspace{flex:1;min-height:0;overflow:hidden;display:flex;flex-direction:column;align-items:center;padding:0 24px;background:var(--panel);border:1px solid var(--line);border-radius:16px}
-        .cl-chat-head{width:min(100%,900px);height:59px;flex:none;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line)}
-        .cl-model-button{display:flex;align-items:center;gap:8px;padding:8px 10px;border:0;border-radius:8px;background:transparent;color:rgba(255,255,255,.8);font-size:13px;font-weight:600}
-        .cl-model-button:hover{background:rgba(255,255,255,.05)}
-        .cl-model-dot{width:8px;height:8px;border-radius:50%;background:var(--red2);box-shadow:0 0 0 3px rgba(228,91,85,.18)}
-        .cl-chat-actions{display:flex;gap:7px}
-        .cl-quiet-button{height:32px;padding:0 12px;border:1px solid rgba(255,255,255,.08);border-radius:8px;background:transparent;color:rgba(255,255,255,.6);font-size:12px}
-        .cl-quiet-button:hover{border-color:rgba(228,91,85,.5);color:#fff}
         .cl-conversation{width:min(100%,820px);flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;display:flex;flex-direction:column;padding:36px 4px 22px}
         .cl-empty{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:30px 10px 50px}
         .cl-orb{width:49px;height:49px;display:grid;place-items:center;border-radius:16px;background:linear-gradient(145deg,#B41F1F,#6d1313);color:#fff;font:500 25px "Lora",serif;box-shadow:0 8px 25px rgba(180,31,31,.3)}
@@ -352,7 +345,6 @@ export default function ClyrionApp({ section }: { section: Section }) {
           .cl-status{display:none}
           .cl-connect{padding:8px 14px}
           .cl-workspace{padding:0 14px}
-          .cl-chat-head{height:53px}
           .cl-conversation{padding-top:20px}
           .cl-empty h1{font-size:26px}
           .cl-suggestions{grid-template-columns:1fr;max-width:420px}
@@ -412,10 +404,6 @@ export default function ClyrionApp({ section }: { section: Section }) {
 
         {isChatView ? (
           <section className="cl-workspace">
-            <div className="cl-chat-head">
-              <span className="cl-model-button"><i className="cl-model-dot" />{model}</span>
-              <div className="cl-chat-actions"><button className="cl-quiet-button" onClick={startNewChat}>New conversation</button></div>
-            </div>
             <div className="cl-conversation">
               {messages.length === 0 ? (
                 <div className="cl-empty">
