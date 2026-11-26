@@ -563,15 +563,15 @@ export default function ClyrionApp({ section }: { section: Section }) {
         .cl-composer:after{content:none}
         .cl-composer>*{position:relative;z-index:1}
         .cl-composer:focus-within{border-color:rgba(255,255,255,.24);background:rgba(45,45,45,.72);box-shadow:0 10px 30px rgba(0,0,0,.28),0 0 0 3px rgba(180,31,31,.09)}
-        .cl-composer textarea{display:block;flex:1;touch-action:pan-y;-webkit-user-select:text;user-select:text;align-self:stretch;min-width:0;width:100%;height:42px;min-height:42px;max-height:42px;margin:0;padding:10px 2px;resize:none;overflow-x:hidden;overflow-y:auto;border:0;outline:0;background:transparent;color:var(--text);font:14px/1.5 "DM Sans",system-ui,sans-serif;cursor:text;touch-action:manipulation}
+        .cl-composer textarea{display:block;flex:1 1 0;touch-action:pan-y;-webkit-user-select:text;user-select:text;align-self:stretch;min-width:0;width:auto;height:42px;min-height:42px;max-height:42px;margin:0;padding:10px 2px;resize:none;overflow-x:hidden;overflow-y:auto;border:0;outline:0;background:transparent;color:var(--text);font:14px/1.5 "DM Sans",system-ui,sans-serif;cursor:text;touch-action:manipulation}
         .cl-composer textarea::placeholder{color:rgba(255,255,255,.3)}
         @media(max-width:680px){.cl-composer textarea{font-size:16px}}
-        .cl-composer-tools{display:flex;align-items:center;justify-content:space-between;gap:4px;flex:none}
+        .cl-composer-tools{display:flex;align-items:center;justify-content:space-between;gap:4px;flex:0 0 auto;min-width:max-content}
         .cl-tools-left,.cl-tools-right{display:flex;align-items:center;gap:4px}
         .cl-tool{height:28px;padding:0 8px;border:0;border-radius:8px;background:transparent;color:rgba(255,255,255,.45);font-size:12px}
         .cl-tool:hover{background:rgba(255,255,255,.06);color:rgba(255,255,255,.85)}
-        .cl-plus-button{width:30px;padding:0;font-size:22px;line-height:1}
-        .cl-voice-button{width:30px;padding:0;display:grid;place-items:center}
+        .cl-plus-button{width:30px;min-width:30px;flex:0 0 30px;padding:0;font-size:22px;line-height:1}
+        .cl-voice-button{width:30px;min-width:30px;flex:0 0 30px;padding:0;display:grid;place-items:center}
         .cl-voice-button svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
         .cl-send{width:30px;height:30px;border:0;border-radius:50%;background:var(--red);color:#fff;font-size:18px;line-height:1}
         .cl-send:hover{background:#8e1818}
