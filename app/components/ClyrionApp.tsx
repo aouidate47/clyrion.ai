@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState, type ComponentType, type ReactNode, type SVGProps } from "react";
 
 type Section = "workspace" | "chat" | "automation" | "models" | "agents";
-type Message = { role: "user" | "assistant"; text: string; createdAt?: number };
+type Message = { id?: string; role: "user" | "assistant"; text: string; createdAt?: number };
 
 type SpeechRecognitionResultLike = { isFinal: boolean; [index: number]: { transcript: string } };
 type SpeechRecognitionEventLike = { resultIndex: number; results: ArrayLike<SpeechRecognitionResultLike> };
@@ -306,6 +306,9 @@ export default function ClyrionApp({ section }: { section: Section }) {
   const conversationRef = useRef<HTMLDivElement>(null);
   const [messages, setMessages] = useState<Message[]>([]);
   const [openUserMessageMenu, setOpenUserMessageMenu] = useState<number | null>(null);
+  const [pressedUserMessageIndex, setPressedUserMessageIndex] = useState<number | null>(null);
+  const [editingMessageIndex, setEditingMessageIndex] = useState<number | null>(null);
+  const [editingDraft, setEditingDraft] = useState("");
   const messagePressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [isHydrated, setIsHydrated] = useState(false);
   const [model] = useState("Gemini 3.7 Flash");
@@ -449,15 +452,21 @@ export default function ClyrionApp({ section }: { section: Section }) {
   };
 
   const startUserMessagePress = (index: number) => {
-    if (messagePressTimerRef.current) clearTimeout(messagePressTimerRef.current);
-    messagePressTimerRef.current = setTimeout(() => {
+    if (messagePressTimerRef.current) window.clearTimeout(messagePressTimerRef.current);
+    setPressedUserMessageIndex(index);
+    messagePressTimerRef.current = window.setTimeout(() => {
       setOpenUserMessageMenu(index);
+      setPressedUserMessageIndex(index);
+      // Android browsers may expose native vibration. iOS Safari does not
+      // expose the Taptic Engine to web pages, so use a short spring animation.
+      if ("vibrate" in navigator) navigator.vibrate(12);
       messagePressTimerRef.current = null;
-    }, 550);
+    }, 520);
   };
   const endUserMessagePress = () => {
-    if (messagePressTimerRef.current) clearTimeout(messagePressTimerRef.current);
+    if (messagePressTimerRef.current) window.clearTimeout(messagePressTimerRef.current);
     messagePressTimerRef.current = null;
+    setPressedUserMessageIndex((current) => current === openUserMessageMenu ? current : null);
   };
   const copyUserPrompt = async (text: string) => {
     try { await navigator.clipboard.writeText(text); setNotice("Prompt copied."); }
@@ -467,10 +476,63 @@ export default function ClyrionApp({ section }: { section: Section }) {
   const editUserPrompt = (index: number) => {
     const message = messages[index];
     if (!message || message.role !== "user") return;
-    setDraft(message.text);
-    setMessages((current) => current.slice(0, index));
+    setEditingDraft(message.text);
+    setEditingMessageIndex(index);
     setOpenUserMessageMenu(null);
-    window.setTimeout(() => textareaRef.current?.focus(), 50);
+    setPressedUserMessageIndex(null);
+  };
+
+  const cancelEditUserPrompt = () => {
+    setEditingMessageIndex(null);
+    setEditingDraft("");
+  };
+
+  const saveEditedUserPrompt = async () => {
+    const index = editingMessageIndex;
+    const value = editingDraft.trim();
+    const original = index === null ? null : messages[index];
+    if (index === null || !original || original.role !== "user" || !value || isSendingRef.current) return;
+
+    isSendingRef.current = true;
+    setIsSending(true);
+    setEditingMessageIndex(null);
+    setEditingDraft("");
+    setNotice("");
+    setMessages((current) => current.slice(0, index).concat({
+      ...current[index],
+      id: current[index]?.id || crypto.randomUUID(),
+      text: value,
+    }));
+
+    try {
+      const activeSessionId = sessionId || window.localStorage.getItem("clyrion-session-id") || crypto.randomUUID();
+      setSessionId(activeSessionId);
+      window.localStorage.setItem("clyrion-session-id", activeSessionId);
+      const response = await fetch("/api/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          message: value,
+          sessionId: activeSessionId,
+          isEdit: true,
+          editedMessageId: original.id || `message-${index}`,
+        }),
+      });
+      const data = await response.json();
+      if (!response.ok || typeof data.reply !== "string" || !data.reply.trim()) {
+        throw new Error(data.error || "Clyrion could not regenerate a response. Please try again.");
+      }
+      if (typeof data.sessionId === "string" && data.sessionId) {
+        setSessionId(data.sessionId);
+        window.localStorage.setItem("clyrion-session-id", data.sessionId);
+      }
+      setMessages((current) => [...current, { id: crypto.randomUUID(), role: "assistant", text: data.reply }]);
+    } catch (error) {
+      setNotice(error instanceof Error ? error.message : "Could not submit the edited prompt. Please try again.");
+    } finally {
+      isSendingRef.current = false;
+      setIsSending(false);
+    }
   };
   const shareUserPrompt = async (text: string) => {
     const brandedText = `Shared from Clyrion AI Workspace
@@ -670,7 +732,7 @@ Clyrion AI | Think clearly. Build what matters.`;
 
       setSessionId(activeSessionId);
       window.localStorage.setItem("clyrion-session-id", activeSessionId);
-      setMessages((current) => [...current, { role: "user", text: value, createdAt: Date.now() }]);
+      setMessages((current) => [...current, { id: crypto.randomUUID(), role: "user", text: value, createdAt: Date.now() }]);
       setDraft("");
       setNotice("");
 
@@ -690,7 +752,7 @@ Clyrion AI | Think clearly. Build what matters.`;
         window.localStorage.setItem("clyrion-session-id", data.sessionId);
       }
 
-      setMessages((current) => [...current, { role: "assistant", text: data.reply }]);
+      setMessages((current) => [...current, { id: crypto.randomUUID(), role: "assistant", text: data.reply }]);
     } catch (error) {
       const message =
         error instanceof Error ? error.message : "Something went wrong. Please try again.";
@@ -822,12 +884,22 @@ Clyrion AI | Think clearly. Build what matters.`;
         .cl-suggestions button span{float:right;color:var(--red2)}
         .cl-message{max-width:86%;margin:0 0 20px;padding:13px 16px;border-radius:15px;font-family:"Lora","Almarai",Georgia,serif;font-size:14px;line-height:1.7;white-space:pre-wrap}
         .cl-message.user{align-self:flex-end;background:var(--red);color:#fff;border:1px solid rgba(255,255,255,.12);border-radius:22px}
-        .cl-user-message-wrap{position:relative;align-self:flex-end;max-width:86%}
-        .cl-user-message-wrap .cl-message.user{max-width:100%;margin:0;cursor:context-menu;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;touch-action:pan-y}
-        .cl-user-prompt-menu{position:absolute;right:0;top:calc(100% + 8px);z-index:30;width:196px;padding:7px;border:1px solid rgba(255,255,255,.13);border-radius:14px;background:rgba(24,24,24,.97);box-shadow:0 14px 38px rgba(0,0,0,.48);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);font-family:"DM Sans",system-ui,sans-serif}
+        .cl-user-message-wrap{position:relative;align-self:flex-end;max-width:86%;transition:transform .18s cubic-bezier(.2,.8,.2,1),filter .18s}
+        .cl-user-message-wrap .cl-message.user{max-width:100%;margin:0;cursor:context-menu;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;touch-action:pan-y;transition:transform .18s cubic-bezier(.2,.8,.2,1),box-shadow .18s,filter .18s}
+        .cl-user-message-wrap.is-pressed .cl-message.user,.cl-user-message-wrap.is-menu-open .cl-message.user{transform:scale(1.035);box-shadow:0 9px 28px rgba(0,0,0,.34),0 0 0 1px rgba(255,255,255,.16);filter:brightness(1.12);animation:cl-message-haptic .22s ease-out}
+        @keyframes cl-message-haptic{0%{transform:scale(1)}35%{transform:scale(1.045) translateX(-1px)}65%{transform:scale(1.035) translateX(1px)}100%{transform:scale(1.035) translateX(0)}}
+        .cl-user-prompt-menu{position:absolute;right:0;top:calc(100% + 10px);z-index:35;width:224px;padding:7px;border:1px solid rgba(255,255,255,.16);border-radius:18px;background:rgba(28,28,30,.98);box-shadow:0 18px 48px rgba(0,0,0,.58),inset 0 1px 0 rgba(255,255,255,.08);backdrop-filter:blur(30px) saturate(160%);-webkit-backdrop-filter:blur(30px) saturate(160%);font-family:"DM Sans",system-ui,sans-serif;animation:cl-prompt-menu-in .18s cubic-bezier(.2,.8,.2,1)}
+        @keyframes cl-prompt-menu-in{from{opacity:0;transform:translateY(-5px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
         .cl-user-prompt-date{padding:7px 9px 9px;color:rgba(255,255,255,.52);font-size:11px;line-height:1.4;border-bottom:1px solid rgba(255,255,255,.1);margin-bottom:5px}
-        .cl-user-prompt-menu button{display:flex;width:100%;align-items:center;gap:9px;padding:9px;border:0;border-radius:8px;background:transparent;color:rgba(255,255,255,.88);font-size:12px;text-align:left;cursor:pointer}
-        .cl-user-prompt-menu button:hover{background:rgba(255,255,255,.09)}
+        .cl-inline-message-editor{width:min(100%,420px);padding:12px;border:1px solid rgba(255,255,255,.2);border-radius:20px;background:rgba(39,39,39,.98);box-shadow:0 12px 34px rgba(0,0,0,.34)}
+        .cl-inline-message-editor textarea{display:block;width:100%;min-height:72px;max-height:220px;resize:vertical;padding:10px 11px;border:1px solid rgba(255,255,255,.12);border-radius:12px;outline:none;background:rgba(255,255,255,.06);color:#fff;font:14px/1.55 "DM Sans",system-ui,sans-serif}
+        .cl-inline-message-editor textarea:focus{border-color:rgba(228,91,85,.65)}
+        .cl-inline-edit-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:10px}
+        .cl-inline-edit-actions button{min-height:36px;padding:0 12px;border:1px solid rgba(255,255,255,.12);border-radius:10px;background:rgba(255,255,255,.06);color:rgba(255,255,255,.8);font-size:12px}
+        .cl-inline-edit-actions button.primary{border-color:rgba(228,91,85,.5);background:#B41F1F;color:#fff;font-weight:600}
+        .cl-inline-edit-actions button:disabled{opacity:.45;cursor:not-allowed}
+        .cl-user-prompt-menu button{display:flex;width:100%;min-height:43px;align-items:center;gap:9px;padding:10px 12px;border:0;border-radius:11px;background:transparent;color:rgba(255,255,255,.92);font-size:14px;font-weight:500;text-align:left;cursor:pointer;transition:background .15s}
+        .cl-user-prompt-menu button:hover,.cl-user-prompt-menu button:active{background:rgba(255,255,255,.1)}
         .cl-user-prompt-menu button.danger{color:#ff8d8d}
         .cl-user-prompt-menu button svg{width:15px;height:15px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
         .cl-message.assistant{align-self:flex-start;padding-left:0;color:rgba(255,255,255,.85)}
@@ -1041,7 +1113,15 @@ Clyrion AI | Think clearly. Build what matters.`;
                   <img className="cl-empty-logo" src="/clyrion-mark-red.svg" alt="Clyrion" />
                   <h1 className="cl-empty-title">{greeting}</h1>
                 </div>
-              ) : messages.map((message, index) => message.role === "assistant" ? <div key={index} data-message-index={index} className="cl-message assistant"><AssistantMessage text={message.text} /><AssistantActions text={message.text} /></div> : <div key={index} data-message-index={index} className="cl-user-message-wrap"><div className="cl-message user" onPointerDown={() => startUserMessagePress(index)} onPointerUp={endUserMessagePress} onPointerCancel={endUserMessagePress} onTouchStart={() => startUserMessagePress(index)} onTouchEnd={endUserMessagePress} onTouchCancel={endUserMessagePress} onContextMenu={(event) => { event.preventDefault(); endUserMessagePress(); setOpenUserMessageMenu(index); }}>{message.text}</div>{openUserMessageMenu === index && <div className="cl-user-prompt-menu" role="menu" onPointerDown={(event) => event.stopPropagation()}><div className="cl-user-prompt-date">{message.createdAt ? new Date(message.createdAt).toLocaleString([], { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) : "Date and time unavailable"}</div><button type="button" role="menuitem" onClick={() => copyUserPrompt(message.text)}>Copy prompt</button><button type="button" role="menuitem" onClick={() => editUserPrompt(index)}>Edit prompt</button><button type="button" role="menuitem" onClick={() => shareUserPrompt(message.text)}>Share prompt</button><button type="button" role="menuitem" className="danger" onClick={() => deleteUserPrompt(index)}>Delete</button></div>}</div>)}
+              ) : messages.map((message, index) => message.role === "assistant" ? <div key={message.id || index} data-message-index={index} className="cl-message assistant"><AssistantMessage text={message.text} /><AssistantActions text={message.text} /></div> : <div key={message.id || index} data-message-index={index} className={`cl-user-message-wrap${pressedUserMessageIndex === index ? " is-pressed" : ""}${openUserMessageMenu === index ? " is-menu-open" : ""}`}>
+                {editingMessageIndex === index ? (
+                  <div className="cl-inline-message-editor">
+                    <textarea aria-label="Edit your message" autoFocus value={editingDraft} onChange={(event) => setEditingDraft(event.target.value)} onKeyDown={(event) => { if (event.key === "Enter" && !event.shiftKey) { event.preventDefault(); void saveEditedUserPrompt(); } if (event.key === "Escape") cancelEditUserPrompt(); }} />
+                    <div className="cl-inline-edit-actions"><button type="button" onClick={cancelEditUserPrompt}>Cancel</button><button type="button" className="primary" disabled={!editingDraft.trim() || isSending} onClick={() => void saveEditedUserPrompt()}>{isSending ? "Updating..." : "Save & regenerate"}</button></div>
+                  </div>
+                ) : <div className="cl-message user" onPointerDown={(event) => { if (event.pointerType !== "mouse" || event.button === 0) startUserMessagePress(index); }} onPointerUp={endUserMessagePress} onPointerCancel={endUserMessagePress} onContextMenu={(event) => { event.preventDefault(); endUserMessagePress(); setPressedUserMessageIndex(index); setOpenUserMessageMenu(index); }}>{message.text}</div>}
+                {openUserMessageMenu === index && editingMessageIndex !== index && <div className="cl-user-prompt-menu" role="menu" onPointerDown={(event) => event.stopPropagation()}><div className="cl-user-prompt-date">{message.createdAt ? new Date(message.createdAt).toLocaleString([], { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) : "Date and time unavailable"}</div><button type="button" role="menuitem" onClick={() => copyUserPrompt(message.text)}>Copy</button><button type="button" role="menuitem" onClick={() => editUserPrompt(index)}>Edit</button><button type="button" role="menuitem" onClick={() => shareUserPrompt(message.text)}>Share</button><button type="button" role="menuitem" className="danger" onClick={() => deleteUserPrompt(index)}>Delete</button></div>}
+              </div>)}
               {isSending && (
                 <div className="cl-thinking-status" role="status" aria-live="polite">
                   <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg>
