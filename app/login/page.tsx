@@ -1,8 +1,7 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 
 function GoogleIcon() {
@@ -28,9 +27,17 @@ export default function LoginPage() {
   const [email, setEmail] = useState("");
   const [notice, setNotice] = useState("");
   const [busy, setBusy] = useState(false);
-  const searchParams = useSearchParams();
-  const next = searchParams.get("next");
-  const safeNext = next && next.startsWith("/") && !next.startsWith("//") ? next : "/";
+  const [safeNext, setSafeNext] = useState("/");
+  const [authError, setAuthError] = useState(false);
+  const [authNotConfigured, setAuthNotConfigured] = useState(false);
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const next = params.get("next");
+    if (next && next.startsWith("/") && !next.startsWith("//")) setSafeNext(next);
+    setAuthError(params.has("error"));
+    setAuthNotConfigured(params.get("reason") === "auth-not-configured");
+  }, []);
 
   async function signInWithProvider(provider: "google" | "apple") {
     setBusy(true);
@@ -115,8 +122,8 @@ export default function LoginPage() {
           </form>
 
           {notice && <p role="status" className="mt-4 rounded-xl border border-white/10 bg-white/[0.04] px-4 py-3 text-sm leading-relaxed text-white/80">{notice}</p>}
-          {searchParams.get("error") && <p role="alert" className="mt-4 rounded-xl border border-red-400/20 bg-red-400/10 px-4 py-3 text-sm text-red-100">Sign-in could not be completed. Please try again.</p>}
-          {searchParams.get("reason") === "auth-not-configured" && <p role="alert" className="mt-4 rounded-xl border border-amber-300/20 bg-amber-300/10 px-4 py-3 text-sm text-amber-100">Authentication is not configured yet. Add the Supabase environment variables in Vercel to enable sign-in.</p>}
+          {authError && <p role="alert" className="mt-4 rounded-xl border border-red-400/20 bg-red-400/10 px-4 py-3 text-sm text-red-100">Sign-in could not be completed. Please try again.</p>}
+          {authNotConfigured && <p role="alert" className="mt-4 rounded-xl border border-amber-300/20 bg-amber-300/10 px-4 py-3 text-sm text-amber-100">Authentication is not configured yet. Add the Supabase environment variables in Vercel to enable sign-in.</p>}
 
           <p className="mt-[13px] text-center text-[12px] leading-relaxed text-[#999999]">
             By continuing, you acknowledge Clyrion&rsquo;s{" "}
