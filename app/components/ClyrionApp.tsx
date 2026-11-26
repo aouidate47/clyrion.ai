@@ -1007,7 +1007,7 @@ Clyrion AI | Think clearly. Build what matters.`;
         .cl-code-block .punctuation{color:#c5a0e8}
 
         .cl-notice{width:min(100%,820px);margin:0 0 12px;padding:10px 14px;border-radius:10px;background:rgba(180,31,31,.1);border:1px solid rgba(228,91,85,.25);color:var(--blush);font-size:12px;line-height:1.5}
-        .cl-composer-wrap{width:min(100%,768px);flex:none;padding:8px 0 18px}
+        .cl-composer-wrap{width:min(100%,680px);flex:none;padding:8px 0 18px}
         .cl-composer{position:relative;z-index:6;isolation:isolate;overflow:hidden;display:flex;touch-action:manipulation;align-items:center;gap:7px;min-height:58px;padding:6px 9px;border:1px solid rgba(255,255,255,.14);border-radius:25px;background:rgba(30,30,30,.28);-webkit-backdrop-filter:blur(32px) saturate(170%);backdrop-filter:blur(32px) saturate(170%);box-shadow:0 8px 28px rgba(0,0,0,.2);cursor:text;transition:border-color .25s,background .25s,box-shadow .25s}
         .cl-composer:before{content:none}
         .cl-composer:after{content:none}
@@ -1021,8 +1021,8 @@ Clyrion AI | Think clearly. Build what matters.`;
         .cl-tool{height:28px;padding:0 8px;border:0;border-radius:8px;background:transparent;color:rgba(255,255,255,.45);font-size:12px}
         .cl-tool:hover{background:rgba(255,255,255,.06);color:rgba(255,255,255,.85)}
         .cl-plus-button{width:30px;min-width:30px;flex:0 0 30px;padding:0;font-size:22px;line-height:1}
-        .cl-voice-button{width:30px;min-width:30px;flex:0 0 30px;padding:0;display:grid;place-items:center}
-        .cl-voice-button svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+        .cl-voice-button{width:40px;height:40px;min-width:40px;flex:0 0 40px;padding:0;display:grid;place-items:center;border-radius:50%}
+        .cl-voice-button svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .cl-voice-button.is-listening{color:#ff6666;background:rgba(220,45,45,.16);border-radius:50%;animation:cl-mic-pulse 1.35s ease-in-out infinite}
         .cl-voice-button.is-listening svg{stroke:#ff7777}
         .cl-voice-button.is-paused{color:#fff;background:rgba(255,255,255,.1);border-radius:50%}
@@ -1037,7 +1037,7 @@ Clyrion AI | Think clearly. Build what matters.`;
         .cl-composer.is-voice-active>.cl-voice-status{order:1}
         .cl-composer.is-voice-active>.cl-composer-tools:last-child{order:2}
         @keyframes cl-mic-pulse{0%,100%{box-shadow:0 0 0 0 rgba(230,65,65,.18)}50%{box-shadow:0 0 0 6px rgba(230,65,65,0)}}
-        .cl-send{width:30px;height:30px;border:0;border-radius:50%;background:var(--red);color:#fff;font-size:18px;line-height:1}
+        .cl-send{width:40px;height:40px;min-width:40px;border:0;border-radius:50%;background:var(--red);color:#fff;font-size:23px;line-height:1}
         .cl-send:hover{background:#8e1818}
         .cl-send:disabled{opacity:.4;cursor:not-allowed}
         .cl-disclaimer{margin:8px 0 0;text-align:center;color:rgba(255,255,255,.3);font-size:11px}
@@ -1091,7 +1091,7 @@ Clyrion AI | Think clearly. Build what matters.`;
         .cl-main.is-chat-view>.cl-topbar>*{pointer-events:auto}
         .cl-main.is-chat-view>.cl-workspace{position:absolute;inset:0;padding:0 24px;background:transparent}
         .cl-main.is-chat-view .cl-conversation{height:100%;padding:68px 4px 154px}
-        .cl-main.is-chat-view .cl-composer-wrap{position:absolute;left:50%;bottom:0;z-index:8;transform:translateX(-50%);width:min(100%,768px);padding:8px 0 18px;pointer-events:none}
+        .cl-main.is-chat-view .cl-composer-wrap{position:absolute;left:50%;bottom:0;z-index:8;transform:translateX(-50%);width:min(100%,680px);padding:8px 0 18px;pointer-events:none}
         .cl-main.is-chat-view .cl-composer,.cl-main.is-chat-view .cl-disclaimer{pointer-events:auto}
         .cl-main.is-chat-view .cl-composer{background:rgba(30,30,30,.28);-webkit-backdrop-filter:blur(34px) saturate(175%);backdrop-filter:blur(34px) saturate(175%)}
         .cl-main.is-chat-view .cl-composer:focus-within{background:rgba(45,45,45,.38);-webkit-backdrop-filter:blur(36px) saturate(180%);backdrop-filter:blur(36px) saturate(180%)}
