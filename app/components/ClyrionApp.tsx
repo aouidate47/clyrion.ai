@@ -195,6 +195,7 @@ export default function ClyrionApp({ section }: { section: Section }) {
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const conversationRef = useRef<HTMLDivElement>(null);
   const [messages, setMessages] = useState<Message[]>([]);
+  const [isHydrated, setIsHydrated] = useState(false);
   const [model] = useState("Gemini 3.7 Flash");
   const [notice, setNotice] = useState("");
   const [sessionId, setSessionId] = useState("");
@@ -207,6 +208,36 @@ export default function ClyrionApp({ section }: { section: Section }) {
     const interval = window.setInterval(updateGreeting, 60_000);
     return () => window.clearInterval(interval);
   }, []);
+
+  useEffect(() => {
+    try {
+      const savedSessionId = window.localStorage.getItem("clyrion-session-id") || "";
+      const savedMessages = window.localStorage.getItem("clyrion-messages");
+      if (savedSessionId) setSessionId(savedSessionId);
+      if (savedMessages) {
+        const parsed: unknown = JSON.parse(savedMessages);
+        if (
+          Array.isArray(parsed) &&
+          parsed.every((item) =>
+            item &&
+            (item.role === "user" || item.role === "assistant") &&
+            typeof item.text === "string"
+          )
+        ) {
+          setMessages(parsed as Message[]);
+        }
+      }
+    } catch {
+      window.localStorage.removeItem("clyrion-messages");
+    } finally {
+      setIsHydrated(true);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!isHydrated) return;
+    window.localStorage.setItem("clyrion-messages", JSON.stringify(messages));
+  }, [messages, isHydrated]);
 
   useEffect(() => {
     const conversation = conversationRef.current;
