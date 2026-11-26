@@ -469,7 +469,7 @@ export default function ClyrionApp({ section }: { section: Section }) {
                   <img className="cl-empty-logo" src="/clyrion-mark-red.svg" alt="Clyrion" />
                   <h1 className="cl-empty-title">{greeting}</h1>
                 </div>
-              ) : messages.map((message, index) => <div key={index} className={`cl-message ${message.role}`}>{message.text}</div>)}
+              ) : messages.map((message, index) => <div key={index} className={`cl-message ${message.role}`}>{message.role === "assistant" ? <AssistantMessage text={message.text} /> : message.text}</div>)}
             </div>
             {notice && <div className="cl-notice" role="status">{notice}</div>}
             <div className="cl-composer-wrap">
