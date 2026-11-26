@@ -1,11 +1,15 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    // All user-owned workspace data must live below users/{uid}.
+    // A signed-in user can access only their own profile document.
+    match /users/{userId} {
+      allow read, write: if request.auth != null && request.auth.uid == userId;
+    }
+    // User-owned app data and integrations must be nested under their UID.
     match /users/{userId}/{document=**} {
       allow read, write: if request.auth != null && request.auth.uid == userId;
     }
-    // Deny access to all collections that do not have an explicit rule.
+    // Deny access to every collection not explicitly covered above.
     match /{document=**} {
       allow read, write: if false;
     }
