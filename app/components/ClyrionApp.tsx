@@ -6,6 +6,23 @@ import { useEffect, useRef, useState, type ComponentType, type ReactNode, type S
 type Section = "workspace" | "chat" | "automation" | "models" | "agents";
 type Message = { role: "user" | "assistant"; text: string };
 
+type SpeechRecognitionResultLike = { isFinal: boolean; [index: number]: { transcript: string } };
+type SpeechRecognitionEventLike = { resultIndex: number; results: ArrayLike<SpeechRecognitionResultLike> };
+type SpeechRecognitionLike = {
+  lang: string;
+  continuous: boolean;
+  interimResults: boolean;
+  onresult: ((event: SpeechRecognitionEventLike) => void) | null;
+  onerror: ((event: { error?: string }) => void) | null;
+  onend: (() => void) | null;
+  start: () => void;
+  stop: () => void;
+};
+type SpeechRecognitionWindow = Window & {
+  SpeechRecognition?: new () => SpeechRecognitionLike;
+  webkitSpeechRecognition?: new () => SpeechRecognitionLike;
+};
+
 function getFounderGreeting() {
   const hour = new Date().getHours();
   if (hour >= 5 && hour < 12) return "good morning founder";
@@ -285,6 +302,8 @@ export default function ClyrionApp({ section }: { section: Section }) {
   const isSendingRef = useRef(false);
   const [showScrollToBottom, setShowScrollToBottom] = useState(false);
   const [greeting, setGreeting] = useState("good morning founder");
+  const [isListening, setIsListening] = useState(false);
+  const speechRecognitionRef = useRef<SpeechRecognitionLike | null>(null);
 
   useEffect(() => {
     if (!conversationMenuOpen) return;
@@ -464,6 +483,67 @@ export default function ClyrionApp({ section }: { section: Section }) {
     setNotice("");
     setIsSending(false);
   };
+
+  const toggleVoiceInput = () => {
+    if (isListening && speechRecognitionRef.current) {
+      speechRecognitionRef.current.stop();
+      return;
+    }
+
+    const speechWindow = window as SpeechRecognitionWindow;
+    const Recognition = speechWindow.SpeechRecognition || speechWindow.webkitSpeechRecognition;
+    if (!Recognition) {
+      setNotice("Voice input is not supported in this browser. Try the latest Safari or Chrome.");
+      return;
+    }
+
+    try {
+      const recognition = new Recognition();
+      recognition.lang = "en-US";
+      recognition.continuous = true;
+      recognition.interimResults = true;
+      recognition.onresult = (event) => {
+        let finalTranscript = "";
+        for (let index = event.resultIndex; index < event.results.length; index += 1) {
+          const result = event.results[index];
+          if (result.isFinal) finalTranscript += result[0].transcript;
+        }
+        if (finalTranscript.trim()) {
+          setDraft((current) => {
+            const prefix = current && !/\\s$/.test(current) ? " " : "";
+            return current + prefix + finalTranscript.trim();
+          });
+        }
+      };
+      recognition.onerror = (event) => {
+        setIsListening(false);
+        speechRecognitionRef.current = null;
+        const message = event.error === "not-allowed"
+          ? "Microphone access is blocked. Allow microphone access in your browser settings."
+          : event.error === "no-speech"
+            ? "No speech detected. Tap the microphone and try again."
+            : "Voice input stopped. Please try again.";
+        setNotice(message);
+      };
+      recognition.onend = () => {
+        setIsListening(false);
+        speechRecognitionRef.current = null;
+      };
+      speechRecognitionRef.current = recognition;
+      setNotice("");
+      setIsListening(true);
+      recognition.start();
+    } catch {
+      speechRecognitionRef.current = null;
+      setIsListening(false);
+      setNotice("Could not start the microphone. Check microphone permission and try again.");
+    }
+  };
+
+  useEffect(() => () => {
+    speechRecognitionRef.current?.stop();
+    speechRecognitionRef.current = null;
+  }, []);
 
   const sendMessage = async () => {
     const value = draft.trim();
@@ -678,6 +758,9 @@ export default function ClyrionApp({ section }: { section: Section }) {
         .cl-plus-button{width:30px;min-width:30px;flex:0 0 30px;padding:0;font-size:22px;line-height:1}
         .cl-voice-button{width:30px;min-width:30px;flex:0 0 30px;padding:0;display:grid;place-items:center}
         .cl-voice-button svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.cl-voice-button.is-listening{color:#ff6666;background:rgba(220,45,45,.16);border-radius:50%;animation:cl-mic-pulse 1.35s ease-in-out infinite}
+        .cl-voice-button.is-listening svg{stroke:#ff7777}
+        @keyframes cl-mic-pulse{0%,100%{box-shadow:0 0 0 0 rgba(230,65,65,.18)}50%{box-shadow:0 0 0 6px rgba(230,65,65,0)}}
         .cl-send{width:30px;height:30px;border:0;border-radius:50%;background:var(--red);color:#fff;font-size:18px;line-height:1}
         .cl-send:hover{background:#8e1818}
         .cl-send:disabled{opacity:.4;cursor:not-allowed}
@@ -852,7 +935,7 @@ export default function ClyrionApp({ section }: { section: Section }) {
                 </div>
                 <textarea ref={textareaRef} rows={1} value={draft} onChange={(event) => setDraft(event.target.value)} onKeyDown={(event) => { if (event.key === "Enter" && !event.shiftKey) { event.preventDefault(); sendMessage(); } }} placeholder="Message Clyrion..." aria-label="Message Clyrion" />
                 <div className="cl-composer-tools">
-                  <div className="cl-tools-right"><button className="cl-tool cl-voice-button" onClick={() => setNotice("Voice input will be available soon.")} aria-label="Voice input" title="Voice input"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="12" rx="3" /><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3m-4 0h8" /></svg></button><button className="cl-send" onClick={sendMessage} disabled={!draft.trim() || isSending} aria-label="Send message" title="Send">{isSending ? "…" : "↑"}</button></div>
+                  <div className="cl-tools-right"><button className={`cl-tool cl-voice-button${isListening ? " is-listening" : ""}`} onClick={toggleVoiceInput} aria-label={isListening ? "Stop voice input" : "Start voice input"} aria-pressed={isListening} title={isListening ? "Stop listening" : "Speak your message"}><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="12" rx="3" /><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3m-4 0h8" /></svg></button><button className="cl-send" onClick={sendMessage} disabled={!draft.trim() || isSending} aria-label="Send message" title="Send">{isSending ? "…" : "↑"}</button></div>
                 </div>
               </div>
               <p className="cl-disclaimer">Clyrion can make mistakes. Verify important information.</p>
