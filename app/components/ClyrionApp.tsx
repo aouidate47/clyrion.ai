@@ -479,6 +479,10 @@ export default function ClyrionApp({ section }: { section: Section }) {
         .cl-message{max-width:86%;margin:0 0 20px;padding:13px 16px;border-radius:15px;font-family:"Lora","Almarai",Georgia,serif;font-size:14px;line-height:1.7;white-space:pre-wrap}
         .cl-message.user{align-self:flex-end;background:#5B1824;color:#E6A6B4;border:1px solid rgba(230,166,180,.12);border-bottom-right-radius:5px}
         .cl-message.assistant{align-self:flex-start;padding-left:0;color:rgba(255,255,255,.85)}
+        .cl-thinking-status{align-self:flex-start;display:flex;align-items:center;gap:9px;margin:0 0 20px;padding:3px 0;color:rgba(255,255,255,.48);font:12px/1.5 "DM Sans",system-ui,sans-serif;letter-spacing:.01em;animation:cl-status-in .22s ease-out}
+        .cl-thinking-status svg{width:15px;height:15px;flex:none;stroke:currentColor;stroke-width:1.7;fill:none;stroke-linecap:round;stroke-linejoin:round;animation:cl-status-pulse 1.8s ease-in-out infinite}
+        @keyframes cl-status-pulse{0%,100%{opacity:.55;transform:rotate(0deg)}50%{opacity:1;transform:rotate(18deg)}}
+        @keyframes cl-status-in{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
         .cl-assistant-content{width:100%;min-width:0}
         .cl-message-text{white-space:pre-wrap;overflow-wrap:anywhere}
         .cl-message-text+.cl-message-text{margin-top:10px}
@@ -632,6 +636,12 @@ export default function ClyrionApp({ section }: { section: Section }) {
                   <h1 className="cl-empty-title">{greeting}</h1>
                 </div>
               ) : messages.map((message, index) => <div key={index} className={`cl-message ${message.role}`}>{message.role === "assistant" ? <AssistantMessage text={message.text} /> : message.text}</div>)}
+              {isSending && (
+                <div className="cl-thinking-status" role="status" aria-live="polite">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg>
+                  <span>Reading your message...</span>
+                </div>
+              )}
             </div>
             {showScrollToBottom && messages.length > 0 && (
               <button className="cl-scroll-bottom" type="button" onClick={scrollConversationToBottom} aria-label="Scroll to latest message" title="Go to latest message">
