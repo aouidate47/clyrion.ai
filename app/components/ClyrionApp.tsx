@@ -666,6 +666,27 @@ export default function ClyrionApp({ section }: { section: Section }) {
           .cl-card h2{margin-top:13px}
           .cl-scrim{position:fixed;inset:0;border:0;background:rgba(0,0,0,.6);z-index:45}
         }
+
+        /* Chat overlays: let the conversation scroll underneath the floating controls. */
+        .cl-main.is-chat-view{position:relative;gap:0}
+        .cl-main.is-chat-view>.cl-topbar{position:absolute;top:0;left:0;right:0;z-index:90;height:54px;padding:0 4px;background:transparent;pointer-events:none}
+        .cl-main.is-chat-view>.cl-topbar>*{pointer-events:auto}
+        .cl-main.is-chat-view>.cl-workspace{position:absolute;inset:0;padding:0 24px;background:transparent}
+        .cl-main.is-chat-view .cl-conversation{height:100%;padding:68px 4px 154px}
+        .cl-main.is-chat-view .cl-composer-wrap{position:absolute;left:50%;bottom:0;z-index:8;transform:translateX(-50%);width:min(100%,768px);padding:8px 0 18px;pointer-events:none}
+        .cl-main.is-chat-view .cl-composer,.cl-main.is-chat-view .cl-disclaimer{pointer-events:auto}
+        .cl-main.is-chat-view .cl-composer{background:rgba(30,30,30,.28);-webkit-backdrop-filter:blur(34px) saturate(175%);backdrop-filter:blur(34px) saturate(175%)}
+        .cl-main.is-chat-view .cl-composer:focus-within{background:rgba(45,45,45,.38);-webkit-backdrop-filter:blur(36px) saturate(180%);backdrop-filter:blur(36px) saturate(180%)}
+        .cl-main.is-chat-view .cl-scroll-bottom{bottom:112px}
+        .cl-main.is-chat-view .cl-notice{position:absolute;left:50%;bottom:88px;z-index:9;transform:translateX(-50%);margin:0}
+        .cl-main.is-chat-view .cl-mobile-toggle{background:rgba(32,32,32,.22);border-color:rgba(255,255,255,.13);-webkit-backdrop-filter:blur(28px) saturate(165%);backdrop-filter:blur(28px) saturate(165%);box-shadow:0 3px 12px rgba(0,0,0,.12)}
+        @media(max-width:680px){
+          .cl-main.is-chat-view>.cl-workspace{padding:0 14px}
+          .cl-main.is-chat-view .cl-conversation{padding-top:66px;padding-bottom:142px}
+          .cl-main.is-chat-view .cl-composer-wrap{padding:8px 0 10px}
+          .cl-main.is-chat-view .cl-scroll-bottom{bottom:100px}
+          .cl-main.is-chat-view .cl-notice{bottom:78px;width:calc(100% - 28px)}
+        }
       `}</style>
 
       <aside className="cl-sidebar">
@@ -699,7 +720,7 @@ export default function ClyrionApp({ section }: { section: Section }) {
       </aside>
       {mobileOpen && <button type="button" className="cl-scrim" onClick={() => setMobileOpen(false)} aria-label="Close navigation" />}
 
-      <main className="cl-main">
+      <main className={`cl-main${isChatView ? " is-chat-view" : ""}`}>
         <header className="cl-topbar">
           <div className="cl-top-left">
             <button type="button" className="cl-mobile-toggle" onClick={() => setMobileOpen((v) => !v)} aria-label="Open sidebar"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3.5" y="4" width="17" height="16" rx="2"/><path d="M9 4v16M13 8h4M13 12h4M13 16h4"/></svg></button>
