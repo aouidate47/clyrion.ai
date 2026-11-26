@@ -456,23 +456,38 @@ export default function ClyrionApp({ section }: { section: Section }) {
   const regenerateAssistant = async (messageIndex: number) => {
     const previousUser = [...messages.slice(0, messageIndex)].reverse().find((message) => message.role === "user");
     if (!previousUser || isSendingRef.current) return;
+
+    const activeSessionId = sessionId || window.localStorage.getItem("clyrion-session-id") || "";
+    if (!activeSessionId) {
+      setNotice("This conversation session is unavailable. Start a new conversation and try again.");
+      return;
+    }
+
     isSendingRef.current = true;
     setIsSending(true);
+    setNotice("");
     try {
       const response = await fetch("/api/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ message: previousUser.text, sessionId }),
+        body: JSON.stringify({ message: previousUser.text, sessionId: activeSessionId }),
       });
       const data = await response.json();
-      if (!response.ok || typeof data.reply !== "string" || !data.reply.trim()) throw new Error(data.error || "Could not regenerate this response.");
-      setMessages((current) => current.map((message, index) => index === messageIndex ? { role: "assistant", text: data.reply } : message));
-      if (typeof data.sessionId === "string" && data.sessionId) {
+      if (!response.ok || typeof data.reply !== "string" || !data.reply.trim()) {
+        throw new Error(data.error || "Could not generate another response. Please try again.");
+      }
+
+      setMessages((current) => current.map((message, index) =>
+        index === messageIndex && message.role === "assistant"
+          ? { role: "assistant", text: data.reply }
+          : message
+      ));
+      if (typeof data.sessionId === "string" && data.sessionId.trim()) {
         setSessionId(data.sessionId);
         window.localStorage.setItem("clyrion-session-id", data.sessionId);
       }
     } catch (error) {
-      setNotice(error instanceof Error ? error.message : "Could not regenerate this response.");
+      setNotice(error instanceof Error ? error.message : "Could not generate another response. Please try again.");
     } finally {
       isSendingRef.current = false;
       setIsSending(false);
@@ -651,9 +666,10 @@ export default function ClyrionApp({ section }: { section: Section }) {
         .cl-message.user{align-self:flex-end;background:var(--red);color:#fff;border:1px solid rgba(255,255,255,.12);border-radius:22px}
         .cl-message.assistant{align-self:flex-start;padding-left:0;color:rgba(255,255,255,.85)}
         .cl-message-actions{display:flex;align-items:center;gap:5px;margin-top:10px;padding-top:2px;font-family:"DM Sans",system-ui,sans-serif}
-        .cl-message-actions button{width:29px;height:29px;display:grid;place-items:center;padding:0;border:1px solid transparent;border-radius:8px;background:transparent;color:rgba(255,255,255,.42);cursor:pointer;transition:color .16s,background .16s,border-color .16s}
-        .cl-message-actions button:hover{color:rgba(255,255,255,.9);background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.08)}
-        .cl-message-actions button.is-selected{color:var(--red2);background:rgba(228,91,85,.12);border-color:rgba(228,91,85,.2)}
+        .cl-message-actions button{width:29px;height:29px;display:grid;place-items:center;padding:0;border:0;border-radius:0;background:transparent;color:rgba(255,255,255,.42);box-shadow:none;outline:none;-webkit-tap-highlight-color:transparent;cursor:pointer;transition:color .16s}
+        .cl-message-actions button:hover,.cl-message-actions button:active{color:rgba(255,255,255,.92);background:transparent;border:0;box-shadow:none}
+        .cl-message-actions button:focus,.cl-message-actions button:focus-visible{outline:none;box-shadow:none}
+        .cl-message-actions button.is-selected{color:var(--red2);background:transparent;border:0;box-shadow:none}
         .cl-message-actions svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
         @media(max-width:680px){.cl-message-actions{gap:3px;margin-top:8px}.cl-message-actions button{width:30px;height:30px}}
         .cl-thinking-status{align-self:flex-start;display:flex;align-items:center;gap:9px;margin:0 0 20px;padding:3px 0;color:rgba(255,255,255,.48);font:12px/1.5 "DM Sans",system-ui,sans-serif;letter-spacing:.01em;animation:cl-status-in .22s ease-out}
