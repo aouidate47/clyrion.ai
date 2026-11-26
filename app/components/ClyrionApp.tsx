@@ -1123,7 +1123,7 @@ Clyrion AI | Think clearly. Build what matters.`;
         @media(max-width:680px){.cl-message-actions{gap:3px;margin-top:8px}.cl-message-actions button{width:30px;height:30px}}
         .cl-thinking-status{align-self:flex-start;display:flex;align-items:center;gap:9px;margin:0 0 20px;padding:3px 0;color:rgba(255,255,255,.48);font:12px/1.5 "DM Sans",system-ui,sans-serif;letter-spacing:.01em;animation:cl-status-in .22s ease-out}
         .cl-thinking-status img{width:30px;height:30px;flex:none;object-fit:contain;display:block}
-        .cl-thinking-dot{width:8px;height:8px;flex:none;border-radius:50%;background:#f2f2f2;animation:cl-dot-pulse 1s ease-in-out infinite}
+        .cl-thinking-dot{width:8px;height:8px;flex:none;border-radius:50%;background:#E45B55;animation:cl-dot-pulse 1s ease-in-out infinite}
         .cl-call-thinking-dot{width:12px;height:12px}
         @keyframes cl-dot-pulse{0%,100%{opacity:.22;transform:scale(.82)}50%{opacity:1;transform:scale(1)}}
         .cl-thinking-status span{color:rgba(255,255,255,.68)}
