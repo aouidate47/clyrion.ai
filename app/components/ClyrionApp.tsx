@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState, type ComponentType, type ReactNode, type SVGProps } from "react";
+import { useEffect, useRef, useState, type ComponentType, type ReactNode, type SVGProps } from "react";
 
 type Section = "workspace" | "chat" | "automation" | "models" | "agents";
 type Message = { role: "user" | "assistant"; text: string };
@@ -158,12 +158,21 @@ export default function ClyrionApp({ section }: { section: Section }) {
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [draft, setDraft] = useState("");
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
   const [messages, setMessages] = useState<Message[]>([]);
   const [model] = useState("Gemini 3.7 Flash");
   const [notice, setNotice] = useState("");
   const [sessionId, setSessionId] = useState("");
   const [isSending, setIsSending] = useState(false);
   const [greeting, setGreeting] = useState("good morning founder");
+
+  useEffect(() => {
+    const textarea = textareaRef.current;
+    if (!textarea) return;
+    textarea.style.height = "22px";
+    textarea.style.height = `${Math.min(textarea.scrollHeight, 120)}px`;
+    textarea.style.overflowY = textarea.scrollHeight > 120 ? "auto" : "hidden";
+  }, [draft]);
 
   useEffect(() => {
     const updateGreeting = () => setGreeting(getFounderGreeting());
@@ -302,9 +311,9 @@ export default function ClyrionApp({ section }: { section: Section }) {
         .cl-message.assistant{align-self:flex-start;padding-left:0;color:rgba(255,255,255,.85)}
         .cl-notice{width:min(100%,820px);margin:0 0 12px;padding:10px 14px;border-radius:10px;background:rgba(180,31,31,.1);border:1px solid rgba(228,91,85,.25);color:var(--blush);font-size:12px;line-height:1.5}
         .cl-composer-wrap{width:min(100%,768px);flex:none;padding:8px 0 18px}
-        .cl-composer{padding:10px 14px 9px;border:1px solid rgba(255,255,255,.1);border-radius:24px;background:var(--bg)}
+        .cl-composer{padding:7px 12px 7px;border:1px solid rgba(255,255,255,.1);border-radius:22px;background:var(--bg)}
         .cl-composer:focus-within{border-color:rgba(228,91,85,.5);box-shadow:0 0 0 3px rgba(180,31,31,.14)}
-        .cl-composer textarea{display:block;width:100%;min-height:28px;max-height:160px;resize:none;overflow-y:auto;border:0;outline:0;background:transparent;color:var(--text);font:14px/1.5 "DM Sans",system-ui,sans-serif}
+        .cl-composer textarea{display:block;width:100%;height:22px;min-height:22px;max-height:120px;resize:none;overflow-y:hidden;border:0;outline:0;background:transparent;color:var(--text);font:14px/1.5 "DM Sans",system-ui,sans-serif;transition:height .1s ease}
         .cl-composer textarea::placeholder{color:rgba(255,255,255,.3)}
         .cl-composer-tools{display:flex;align-items:center;justify-content:space-between;gap:10px}
         .cl-tools-left,.cl-tools-right{display:flex;align-items:center;gap:7px}
@@ -416,7 +425,7 @@ export default function ClyrionApp({ section }: { section: Section }) {
             {notice && <div className="cl-notice" role="status">{notice}</div>}
             <div className="cl-composer-wrap">
               <div className="cl-composer">
-                <textarea value={draft} onChange={(event) => setDraft(event.target.value)} onKeyDown={(event) => { if (event.key === "Enter" && !event.shiftKey) { event.preventDefault(); sendMessage(); } }} placeholder="Message Clyrion..." aria-label="Message Clyrion" disabled={isSending} />
+                <textarea ref={textareaRef} rows={1} value={draft} onChange={(event) => setDraft(event.target.value)} onKeyDown={(event) => { if (event.key === "Enter" && !event.shiftKey) { event.preventDefault(); sendMessage(); } }} placeholder="Message Clyrion..." aria-label="Message Clyrion" disabled={isSending} />
                 <div className="cl-composer-tools">
                   <div className="cl-tools-left"><button className="cl-tool cl-plus-button" onClick={() => setNotice("Attachments and additional actions will be available here soon.")} aria-label="Add attachment" title="Add">＋</button></div>
                   <div className="cl-tools-right"><button className="cl-tool cl-voice-button" onClick={() => setNotice("Voice input will be available soon.")} aria-label="Voice input" title="Voice input"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="12" rx="3" /><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3m-4 0h8" /></svg></button><button className="cl-send" onClick={sendMessage} disabled={!draft.trim() || isSending} aria-label="Send message" title="Send">{isSending ? "…" : "↑"}</button></div>
