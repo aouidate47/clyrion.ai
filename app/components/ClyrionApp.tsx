@@ -321,7 +321,7 @@ export default function ClyrionApp({ section }: { section: Section }) {
   const speechRecognitionRef = useRef<SpeechRecognitionLike | null>(null);
   const voicePauseRequestedRef = useRef(false);
   const voiceBaseDraftRef = useRef("");
-  const voiceSilenceTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const voiceSilenceTimerRef = useRef<number | null>(null);
 
   const resizeComposer = (textarea: HTMLTextAreaElement) => {
     const maxHeight = 150;
