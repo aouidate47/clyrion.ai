@@ -282,6 +282,7 @@ export default function ClyrionApp({ section }: { section: Section }) {
         .cl-empty{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:30px 10px 50px}
         .cl-orb{width:49px;height:49px;display:grid;place-items:center;border-radius:16px;background:linear-gradient(145deg,#B41F1F,#6d1313);color:#fff;font:500 25px "Lora",serif;box-shadow:0 8px 25px rgba(180,31,31,.3)}
         .cl-empty-logo{display:block;width:96px;height:96px;object-fit:contain;background:transparent;flex:none}
+        .cl-empty-title{margin:18px 0 0;font:500 22px/1.3 "Lora",Georgia,serif;letter-spacing:.01em;color:rgba(255,255,255,.82)}
         .cl-empty p{max-width:440px;margin:0;color:rgba(255,255,255,.45);font-size:13.5px;line-height:1.7}
         .cl-suggestions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;width:min(100%,560px);margin-top:25px}
         .cl-suggestions button{min-height:54px;padding:10px 14px;border:1px solid rgba(255,255,255,.08);border-radius:12px;background:rgba(255,255,255,.03);color:rgba(255,255,255,.7);text-align:left;font-size:13px;line-height:1.45;transition:border-color .15s,background .15s}
@@ -403,6 +404,7 @@ export default function ClyrionApp({ section }: { section: Section }) {
               {messages.length === 0 ? (
                 <div className="cl-empty">
                   <img className="cl-empty-logo" src="/clyrion-mark-red.svg" alt="Clyrion" />
+                  <h1 className="cl-empty-title">good morning founder</h1>
                 </div>
               ) : messages.map((message, index) => <div key={index} className={`cl-message ${message.role}`}>{message.text}</div>)}
             </div>
