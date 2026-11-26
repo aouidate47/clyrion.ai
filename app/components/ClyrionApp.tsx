@@ -286,7 +286,7 @@ export default function ClyrionApp({ section }: { section: Section }) {
         .cl-top-avatar{width:30px;height:30px;display:grid;place-items:center;border-radius:50%;background:linear-gradient(135deg,#B41F1F,#6d1313);color:#fff;font-size:11px;font-weight:600}
 
         /* Chat view */
-        .cl-workspace{flex:1;min-height:0;overflow:hidden;display:flex;flex-direction:column;align-items:center;padding:0 24px;background:var(--panel);border:1px solid var(--line);border-radius:16px}
+        .cl-workspace{flex:1;min-height:0;overflow:hidden;display:flex;flex-direction:column;align-items:center;padding:0 24px;background:transparent;border:0;border-radius:0}
         .cl-conversation{width:min(100%,820px);flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;display:flex;flex-direction:column;padding:36px 4px 22px}
         .cl-empty{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:30px 10px 50px}
         .cl-orb{width:49px;height:49px;display:grid;place-items:center;border-radius:16px;background:linear-gradient(145deg,#B41F1F,#6d1313);color:#fff;font:500 25px "Lora",serif;box-shadow:0 8px 25px rgba(180,31,31,.3)}
