@@ -216,6 +216,7 @@ export default function ClyrionApp({ section }: { section: Section }) {
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [conversationMenuOpen, setConversationMenuOpen] = useState(false);
+  const conversationMenuRef = useRef<HTMLDivElement>(null);
   const [conversationSearchOpen, setConversationSearchOpen] = useState(false);
   const [conversationSearch, setConversationSearch] = useState("");
   const [isPinned, setIsPinned] = useState(false);
@@ -231,6 +232,24 @@ export default function ClyrionApp({ section }: { section: Section }) {
   const isSendingRef = useRef(false);
   const [showScrollToBottom, setShowScrollToBottom] = useState(false);
   const [greeting, setGreeting] = useState("good morning founder");
+
+  useEffect(() => {
+    if (!conversationMenuOpen) return;
+    const handleOutsideInteraction = (event: PointerEvent) => {
+      if (!conversationMenuRef.current?.contains(event.target as Node)) {
+        setConversationMenuOpen(false);
+      }
+    };
+    const handleMenuKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setConversationMenuOpen(false);
+    };
+    document.addEventListener("pointerdown", handleOutsideInteraction);
+    document.addEventListener("keydown", handleMenuKeyDown);
+    return () => {
+      document.removeEventListener("pointerdown", handleOutsideInteraction);
+      document.removeEventListener("keydown", handleMenuKeyDown);
+    };
+  }, [conversationMenuOpen]);
 
   useEffect(() => {
     const updateGreeting = () => setGreeting(getFounderGreeting());
@@ -641,7 +660,7 @@ export default function ClyrionApp({ section }: { section: Section }) {
           </div>
           <div className="cl-top-right">
             {isChatView && (
-              <div className="cl-chat-menu-wrap">
+              <div className="cl-chat-menu-wrap" ref={conversationMenuRef}>
                 <button type="button" className="cl-chat-action" onClick={startNewChat} aria-label="New conversation" title="New conversation">
                   <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 20h4l11-11a2.1 2.1 0 0 0-4-4L4 16v4Z"/><path d="m13.5 6.5 4 4"/></svg>
                 </button>
