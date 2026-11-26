@@ -323,6 +323,7 @@ export default function ClyrionApp({ section }: { section: Section }) {
   const [isVoiceCall, setIsVoiceCall] = useState(false);
   const [callTranscript, setCallTranscript] = useState("");
   const [isCallMuted, setIsCallMuted] = useState(false);
+  const [isAssistantSpeaking, setIsAssistantSpeaking] = useState(false);
   const callModeRef = useRef(false);
   const callBufferRef = useRef("");
   const callTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -630,7 +631,9 @@ export default function ClyrionApp({ section }: { section: Section }) {
         window.speechSynthesis.cancel();
         const utterance = new SpeechSynthesisUtterance(data.reply);
         utterance.rate = 1;
+        setIsAssistantSpeaking(true);
         utterance.onend = () => {
+          setIsAssistantSpeaking(false);
           if (callModeRef.current && !isCallMuted && !isVoicePaused) {
             callWaitingRef.current = false;
             startVoiceRecognition("");
@@ -892,6 +895,14 @@ Clyrion AI | Think clearly. Build what matters.`;
     if (typeof window !== "undefined" && window.speechSynthesis) window.speechSynthesis.pause();
     setIsListening(false);
     setIsVoicePaused(true);
+  };
+
+  const interruptAssistant = () => {
+    if (typeof window !== "undefined" && window.speechSynthesis) window.speechSynthesis.cancel();
+    setIsAssistantSpeaking(false);
+    callWaitingRef.current = false;
+    setIsVoicePaused(false);
+    startVoiceRecognition("");
   };
 
   const resumeVoiceCall = () => {
@@ -1363,7 +1374,7 @@ Clyrion AI | Think clearly. Build what matters.`;
       {isVoiceCall && <div className="cl-call-screen" role="dialog" aria-modal="true" aria-label="Clyrion voice conversation">
         <div className="cl-call-top">
           <button className="cl-call-control" onClick={holdVoiceCall} aria-label="Minimize and hold voice call"><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button>
-          <div style={{textAlign:"center"}}><strong style={{display:"block",fontSize:16}}>Clyrion</strong><span style={{fontSize:12,color:"rgba(255,255,255,.48)"}}>{isVoicePaused ? "On hold" : isCallMuted ? "Microphone muted" : isSending ? "Thinking…" : isListening ? "Listening" : "Speaking"}</span></div>
+          <div style={{textAlign:"center"}}><strong style={{display:"block",fontSize:16}}>Clyrion</strong><span style={{fontSize:12,color:"rgba(255,255,255,.48)"}}>{isVoicePaused ? "On hold" : isCallMuted ? "Microphone muted" : isSending ? "Thinking…" : isListening ? "Listening" : isAssistantSpeaking ? "Speaking" : "Ready"}</span></div>
           <button className="cl-call-control" onClick={endVoiceCall} aria-label="End voice conversation"><svg viewBox="0 0 24 24"><path d="M6 9 3.5 12 6 15m12-6 2.5 3-2.5 3M3.5 12h17"/></svg></button>
         </div>
         <div style={{display:"flex",flexDirection:"column",alignItems:"center",gap:28,flex:1,justifyContent:"center",width:"100%"}}>
@@ -1373,7 +1384,7 @@ Clyrion AI | Think clearly. Build what matters.`;
         </div>
         <div className="cl-call-controls">
           <button className={`cl-call-control${isCallMuted?" is-muted":""}`} onClick={toggleCallMute} aria-label={isCallMuted?"Unmute microphone":"Mute microphone"}><svg viewBox="0 0 24 24">{isCallMuted?<><path d="M9 9v3a3 3 0 0 0 5.1 2.1M15 9V6a3 3 0 0 0-5.7-1.3"/><path d="M5 11a7 7 0 0 0 12 4.9M12 18v3m-4 0h8M3 3l18 18"/></>:<><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3m-4 0h8"/></>}</svg></button>
-          <button className="cl-call-control is-primary" onClick={isVoicePaused?resumeVoiceCall:holdVoiceCall} aria-label={isVoicePaused?"Resume conversation":"Hold conversation"}><svg viewBox="0 0 24 24">{isVoicePaused?<path d="m9 5 10 7-10 7V5Z"/>:<path d="M8 5v14M16 5v14"/>}</svg></button>
+          <button className="cl-call-control is-primary" onClick={isAssistantSpeaking?interruptAssistant:isVoicePaused?resumeVoiceCall:holdVoiceCall} aria-label={isAssistantSpeaking?"Interrupt assistant and speak":isVoicePaused?"Resume conversation":"Hold conversation"}><svg viewBox="0 0 24 24">{isAssistantSpeaking?<path d="M12 5v14M5 12h14"/>:isVoicePaused?<path d="m9 5 10 7-10 7V5Z"/>:<path d="M8 5v14M16 5v14"/>}</svg></button>
           <button className="cl-call-control is-end" onClick={endVoiceCall} aria-label="End conversation"><svg viewBox="0 0 24 24"><path d="M4.5 14.5a11 11 0 0 1 15 0M7 17l-2.5 2.5M17 17l2.5 2.5"/></svg></button>
         </div>
       </div>}
