@@ -203,6 +203,47 @@ function AssistantText({ text }: { text: string }) {
   })}</div>;
 }
 
+function AssistantActions({ text, onRepeat }: { text: string; onRepeat: () => void }) {
+  const [feedback, setFeedback] = useState<"like" | "dislike" | null>(null);
+  const [speaking, setSpeaking] = useState(false);
+  const [paused, setPaused] = useState(false);
+  const toggleSpeech = () => {
+    if (!("speechSynthesis" in window)) return;
+    if (window.speechSynthesis.speaking) {
+      if (window.speechSynthesis.paused) { window.speechSynthesis.resume(); setPaused(false); }
+      else { window.speechSynthesis.pause(); setPaused(true); }
+      return;
+    }
+    const utterance = new SpeechSynthesisUtterance(text);
+    utterance.onend = () => { setSpeaking(false); setPaused(false); };
+    utterance.onerror = () => { setSpeaking(false); setPaused(false); };
+    setSpeaking(true);
+    window.speechSynthesis.speak(utterance);
+  };
+  const copyMessage = async () => {
+    try { await navigator.clipboard.writeText(text); }
+    catch {
+      const field = document.createElement("textarea");
+      field.value = text; field.style.position = "fixed"; field.style.opacity = "0";
+      document.body.appendChild(field); field.select(); document.execCommand("copy"); field.remove();
+    }
+  };
+  const shareMessage = async () => {
+    try {
+      if (navigator.share) await navigator.share({ title: "Clyrion response", text });
+      else await navigator.clipboard.writeText(text);
+    } catch (error) { if (error instanceof Error && error.name === "AbortError") return; }
+  };
+  return <div className="cl-message-actions" aria-label="Assistant message actions">
+    <button type="button" aria-label="Copy response" title="Copy" onClick={copyMessage}><svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></svg></button>
+    <button type="button" aria-label="Share response" title="Share" onClick={shareMessage}><svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="m8.2 10.8 7.6-4.5m-7.6 7.4 7.6 4.5"/></svg></button>
+    <button type="button" aria-label={paused ? "Resume voice playback" : speaking ? "Pause voice playback" : "Read response aloud"} title={paused ? "Resume" : speaking ? "Pause" : "Read aloud"} onClick={toggleSpeech}><svg viewBox="0 0 24 24">{speaking ? paused ? <path d="m9 5 10 7-10 7V5Z"/> : <path d="M8 5v14M16 5v14"/> : <><path d="M4 10v4h4l5 4V6l-5 4H4Z"/><path d="M17 9a5 5 0 0 1 0 6m2-9a9 9 0 0 1 0 12"/></>}</svg></button>
+    <button type="button" aria-label="Like response" title="Good response" aria-pressed={feedback === "like"} className={feedback === "like" ? "is-selected" : ""} onClick={() => setFeedback(feedback === "like" ? null : "like")}><svg viewBox="0 0 24 24"><path d="M7 10v11H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3Zm0 0 5-8 1.5 1.5a3 3 0 0 1 .7 3L13 10h5.5a3 3 0 0 1 2.9 3.8l-1.8 6A3 3 0 0 1 16.7 22H7"/></svg></button>
+    <button type="button" aria-label="Dislike response" title="Bad response" aria-pressed={feedback === "dislike"} className={feedback === "dislike" ? "is-selected" : ""} onClick={() => setFeedback(feedback === "dislike" ? null : "dislike")}><svg viewBox="0 0 24 24"><path d="M7 14V3H4a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h3Zm0 0 5 8 1.5-1.5a3 3 0 0 0 .7-3L13 14h5.5a3 3 0 0 0 2.9-3.8l-1.8-6A3 3 0 0 0 16.7 2H7"/></svg></button>
+    <button type="button" aria-label="Regenerate response" title="Regenerate" onClick={onRepeat}><svg viewBox="0 0 24 24"><path d="M20 7v5h-5M4 17v-5h5"/><path d="M5.6 9A7 7 0 0 1 18 6l2 6M4 12l2 6a7 7 0 0 0 12.4-3"/></svg></button>
+  </div>;
+}
+
 function AssistantMessage({ text }: { text: string }) {
   const segments = text.split(/(\x60\x60\x60[\w+#.-]*\n?[\s\S]*?\x60\x60\x60)/g);
   return <div className="cl-assistant-content">{segments.map((segment, index) => {
@@ -412,6 +453,32 @@ export default function ClyrionApp({ section }: { section: Section }) {
     setIsSending(false);
   };
 
+  const regenerateAssistant = async (messageIndex: number) => {
+    const previousUser = [...messages.slice(0, messageIndex)].reverse().find((message) => message.role === "user");
+    if (!previousUser || isSendingRef.current) return;
+    isSendingRef.current = true;
+    setIsSending(true);
+    try {
+      const response = await fetch("/api/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ message: previousUser.text, sessionId }),
+      });
+      const data = await response.json();
+      if (!response.ok || typeof data.reply !== "string" || !data.reply.trim()) throw new Error(data.error || "Could not regenerate this response.");
+      setMessages((current) => current.map((message, index) => index === messageIndex ? { role: "assistant", text: data.reply } : message));
+      if (typeof data.sessionId === "string" && data.sessionId) {
+        setSessionId(data.sessionId);
+        window.localStorage.setItem("clyrion-session-id", data.sessionId);
+      }
+    } catch (error) {
+      setNotice(error instanceof Error ? error.message : "Could not regenerate this response.");
+    } finally {
+      isSendingRef.current = false;
+      setIsSending(false);
+    }
+  };
+
   const sendMessage = async () => {
     const value = draft.trim();
     if (!value || isSendingRef.current) return;
@@ -583,6 +650,12 @@ export default function ClyrionApp({ section }: { section: Section }) {
         .cl-message{max-width:86%;margin:0 0 20px;padding:13px 16px;border-radius:15px;font-family:"Lora","Almarai",Georgia,serif;font-size:14px;line-height:1.7;white-space:pre-wrap}
         .cl-message.user{align-self:flex-end;background:var(--red);color:#fff;border:1px solid rgba(255,255,255,.12);border-radius:22px}
         .cl-message.assistant{align-self:flex-start;padding-left:0;color:rgba(255,255,255,.85)}
+        .cl-message-actions{display:flex;align-items:center;gap:5px;margin-top:10px;padding-top:2px;font-family:"DM Sans",system-ui,sans-serif}
+        .cl-message-actions button{width:29px;height:29px;display:grid;place-items:center;padding:0;border:1px solid transparent;border-radius:8px;background:transparent;color:rgba(255,255,255,.42);cursor:pointer;transition:color .16s,background .16s,border-color .16s}
+        .cl-message-actions button:hover{color:rgba(255,255,255,.9);background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.08)}
+        .cl-message-actions button.is-selected{color:var(--red2);background:rgba(228,91,85,.12);border-color:rgba(228,91,85,.2)}
+        .cl-message-actions svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+        @media(max-width:680px){.cl-message-actions{gap:3px;margin-top:8px}.cl-message-actions button{width:30px;height:30px}}
         .cl-thinking-status{align-self:flex-start;display:flex;align-items:center;gap:9px;margin:0 0 20px;padding:3px 0;color:rgba(255,255,255,.48);font:12px/1.5 "DM Sans",system-ui,sans-serif;letter-spacing:.01em;animation:cl-status-in .22s ease-out}
         .cl-thinking-status svg{width:15px;height:15px;flex:none;stroke:currentColor;stroke-width:1.7;fill:none;stroke-linecap:round;stroke-linejoin:round;animation:cl-status-pulse 1.8s ease-in-out infinite}
         @keyframes cl-status-pulse{0%,100%{opacity:.55;transform:rotate(0deg)}50%{opacity:1;transform:rotate(18deg)}}
@@ -772,7 +845,7 @@ export default function ClyrionApp({ section }: { section: Section }) {
                   <img className="cl-empty-logo" src="/clyrion-mark-red.svg" alt="Clyrion" />
                   <h1 className="cl-empty-title">{greeting}</h1>
                 </div>
-              ) : messages.map((message, index) => <div key={index} data-message-index={index} className={`cl-message ${message.role}`}>{message.role === "assistant" ? <AssistantMessage text={message.text} /> : message.text}</div>)}
+              ) : messages.map((message, index) => <div key={index} data-message-index={index} className={`cl-message ${message.role}`}>{message.role === "assistant" ? <><AssistantMessage text={message.text} /><AssistantActions text={message.text} onRepeat={() => regenerateAssistant(index)} /></> : message.text}</div>)}
               {isSending && (
                 <div className="cl-thinking-status" role="status" aria-live="polite">
                   <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg>
