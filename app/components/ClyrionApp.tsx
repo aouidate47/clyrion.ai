@@ -203,7 +203,7 @@ function AssistantText({ text }: { text: string }) {
   })}</div>;
 }
 
-function AssistantActions({ text, onRepeat }: { text: string; onRepeat: () => void }) {
+function AssistantActions({ text }: { text: string }) {
   const [feedback, setFeedback] = useState<"like" | "dislike" | null>(null);
   const [speaking, setSpeaking] = useState(false);
   const [paused, setPaused] = useState(false);
@@ -240,7 +240,6 @@ function AssistantActions({ text, onRepeat }: { text: string; onRepeat: () => vo
     <button type="button" aria-label={paused ? "Resume voice playback" : speaking ? "Pause voice playback" : "Read response aloud"} title={paused ? "Resume" : speaking ? "Pause" : "Read aloud"} onClick={toggleSpeech}><svg viewBox="0 0 24 24">{speaking ? paused ? <path d="m9 5 10 7-10 7V5Z"/> : <path d="M8 5v14M16 5v14"/> : <><path d="M4 10v4h4l5 4V6l-5 4H4Z"/><path d="M17 9a5 5 0 0 1 0 6m2-9a9 9 0 0 1 0 12"/></>}</svg></button>
     <button type="button" aria-label="Like response" title="Good response" aria-pressed={feedback === "like"} className={feedback === "like" ? "is-selected" : ""} onClick={() => setFeedback(feedback === "like" ? null : "like")}><svg viewBox="0 0 24 24"><path d="M7 10v11H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3Zm0 0 5-8 1.5 1.5a3 3 0 0 1 .7 3L13 10h5.5a3 3 0 0 1 2.9 3.8l-1.8 6A3 3 0 0 1 16.7 22H7"/></svg></button>
     <button type="button" aria-label="Dislike response" title="Bad response" aria-pressed={feedback === "dislike"} className={feedback === "dislike" ? "is-selected" : ""} onClick={() => setFeedback(feedback === "dislike" ? null : "dislike")}><svg viewBox="0 0 24 24"><path d="M7 14V3H4a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h3Zm0 0 5 8 1.5-1.5a3 3 0 0 0 .7-3L13 14h5.5a3 3 0 0 0 2.9-3.8l-1.8-6A3 3 0 0 0 16.7 2H7"/></svg></button>
-    <button type="button" aria-label="Regenerate response" title="Regenerate" onClick={onRepeat}><svg viewBox="0 0 24 24"><path d="M20 7v5h-5M4 17v-5h5"/><path d="M5.6 9A7 7 0 0 1 18 6l2 6M4 12l2 6a7 7 0 0 0 12.4-3"/></svg></button>
   </div>;
 }
 
@@ -457,50 +456,7 @@ export default function ClyrionApp({ section }: { section: Section }) {
     const previousUser = [...messages.slice(0, messageIndex)].reverse().find((message) => message.role === "user");
     if (!previousUser || isSendingRef.current) return;
 
-    const activeSessionId = sessionId || window.localStorage.getItem("clyrion-session-id") || "";
-    if (!activeSessionId) {
-      setNotice("This conversation session is unavailable. Start a new conversation and try again.");
-      return;
-    }
-
-    isSendingRef.current = true;
-    setIsSending(true);
-    setNotice("");
-    try {
-      const response = await fetch("/api/chat", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ message: previousUser.text, sessionId: activeSessionId }),
-      });
-      const data = await response.json();
-      if (!response.ok || typeof data.reply !== "string" || !data.reply.trim()) {
-        throw new Error(data.error || "Could not generate another response. Please try again.");
-      }
-
-      setMessages((current) => current.map((message, index) =>
-        index === messageIndex && message.role === "assistant"
-          ? { role: "assistant", text: data.reply }
-          : message
-      ));
-      if (typeof data.sessionId === "string" && data.sessionId.trim()) {
-        setSessionId(data.sessionId);
-        window.localStorage.setItem("clyrion-session-id", data.sessionId);
-      }
-    } catch (error) {
-      setNotice(error instanceof Error ? error.message : "Could not generate another response. Please try again.");
-    } finally {
-      isSendingRef.current = false;
-      setIsSending(false);
-    }
-  };
-
-  const sendMessage = async () => {
-    const value = draft.trim();
-    if (!value || isSendingRef.current) return;
-
-    // Lock synchronously to prevent duplicate submissions, but put every
-    // operation after the lock inside try/finally so no setup error can
-    // leave the composer permanently stuck.
+    const activeSessionId = s   // leave the composer permanently stuck.
     isSendingRef.current = true;
     setIsSending(true);
 
@@ -861,7 +817,7 @@ export default function ClyrionApp({ section }: { section: Section }) {
                   <img className="cl-empty-logo" src="/clyrion-mark-red.svg" alt="Clyrion" />
                   <h1 className="cl-empty-title">{greeting}</h1>
                 </div>
-              ) : messages.map((message, index) => <div key={index} data-message-index={index} className={`cl-message ${message.role}`}>{message.role === "assistant" ? <><AssistantMessage text={message.text} /><AssistantActions text={message.text} onRepeat={() => regenerateAssistant(index)} /></> : message.text}</div>)}
+              ) : messages.map((message, index) => <div key={index} data-message-index={index} className={`cl-message ${message.role}`}>{message.role === "assistant" ? <><AssistantMessage text={message.text} /><AssistantActions text={message.text} /></> : message.text}</div>)}
               {isSending && (
                 <div className="cl-thinking-status" role="status" aria-live="polite">
                   <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg>
