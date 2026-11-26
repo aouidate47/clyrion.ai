@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { adminAuth } from "@/lib/firebase/admin";
+import { adminAuth, adminDb } from "@/lib/firebase/admin";
 
 export const runtime = "nodejs";
 const COOKIE_NAME = "__session";
@@ -11,7 +11,17 @@ export async function POST(request: NextRequest) {
     if (typeof body.idToken !== "string" || !body.idToken) {
       return NextResponse.json({ error: "Missing Firebase ID token." }, { status: 400 });
     }
-    await adminAuth().verifyIdToken(body.idToken);
+    const decodedToken = await adminAuth().verifyIdToken(body.idToken);
+    const profileRef = adminDb().collection("users").doc(decodedToken.uid);
+    const profile = await profileRef.get();
+    await profileRef.set({
+      uid: decodedToken.uid,
+      email: decodedToken.email ?? null,
+      displayName: decodedToken.name ?? null,
+      photoURL: decodedToken.picture ?? null,
+      lastLoginAt: new Date(),
+      ...(profile.exists ? {} : { createdAt: new Date() }),
+    }, { merge: true });
     const sessionCookie = await adminAuth().createSessionCookie(body.idToken, { expiresIn: EXPIRES_IN });
     const response = NextResponse.json({ ok: true });
     response.cookies.set(COOKIE_NAME, sessionCookie, {
