@@ -468,19 +468,20 @@ export default function ClyrionApp({ section }: { section: Section }) {
         @keyframes cl-liquid-in{from{opacity:0;transform:translateY(-6px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
         .cl-chat-menu button{width:100%;display:flex;align-items:center;gap:10px;padding:11px;border:0;border-radius:11px;background:transparent;color:rgba(255,255,255,.9);font-size:12px;text-align:left;transition:background .18s,color .18s}
         .cl-chat-menu button:hover{background:linear-gradient(110deg,rgba(255,255,255,.18),rgba(255,255,255,.07));box-shadow:inset 0 1px 0 rgba(255,255,255,.18);color:#fff}
-        .cl-chat-menu{width:260px;padding:7px;border:1px solid rgba(255,255,255,.12);border-radius:16px;background:rgba(28,28,28,.94);-webkit-backdrop-filter:blur(28px) saturate(145%);backdrop-filter:blur(28px) saturate(145%);box-shadow:0 14px 38px rgba(0,0,0,.38)}
+        .cl-chat-menu{width:284px;max-width:calc(100vw - 24px);padding:10px;border:1px solid rgba(255,255,255,.16);border-radius:18px;background:#202020;-webkit-backdrop-filter:blur(24px) saturate(140%);backdrop-filter:blur(24px) saturate(140%);box-shadow:0 18px 48px rgba(0,0,0,.62),inset 0 1px 0 rgba(255,255,255,.06)}
         .cl-chat-menu:before{content:none}
-        .cl-chat-menu button{min-height:38px;padding:9px 10px;border-radius:9px;color:rgba(255,255,255,.78);font-size:12.5px}
-        .cl-chat-menu button:hover{background:rgba(255,255,255,.07);box-shadow:none;color:#fff}
+        .cl-chat-menu button{min-height:46px;padding:11px 12px;border-radius:11px;color:rgba(255,255,255,.92);font-size:15px;font-weight:500;line-height:1.35;gap:12px}
+        .cl-chat-menu button svg{width:18px;height:18px;flex:0 0 18px}
+        .cl-chat-menu button:hover{background:rgba(255,255,255,.09);box-shadow:none;color:#fff}
         .cl-chat-menu .cl-search-action{color:#fff;font-weight:600}
         .cl-search-panel{padding:7px 4px 5px}
-        .cl-search-panel input{width:100%;height:36px;padding:0 11px;border:1px solid rgba(255,255,255,.13);border-radius:9px;outline:none;background:rgba(255,255,255,.055);color:#fff;font:12px "DM Sans",system-ui,sans-serif}
+        .cl-search-panel input{width:100%;height:42px;padding:0 12px;border:1px solid rgba(255,255,255,.16);border-radius:10px;outline:none;background:rgba(255,255,255,.07);color:#fff;font:14px "DM Sans",system-ui,sans-serif}
         .cl-search-panel input:focus{border-color:rgba(255,255,255,.3)}
         .cl-search-results{display:flex;flex-direction:column;gap:3px;max-height:220px;overflow:auto;margin-top:7px}
         .cl-search-results button{display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:left}
-        .cl-search-results button small{color:rgba(255,255,255,.42);font-size:10px}
-        .cl-search-results button span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;color:rgba(255,255,255,.78);font-size:11px;line-height:1.4}
-        .cl-search-results p{margin:7px 9px;color:rgba(255,255,255,.42);font-size:11px}
+        .cl-search-results button small{color:rgba(255,255,255,.52);font-size:12px}
+        .cl-search-results button span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;color:rgba(255,255,255,.84);font-size:13px;line-height:1.45}
+        .cl-search-results p{margin:8px 10px;color:rgba(255,255,255,.55);font-size:13px}
         .cl-chat-menu button.danger{color:#f07878}
         .cl-chat-menu .cl-menu-separator{height:1px;margin:5px 4px;background:var(--line)}
         .cl-chat-menu .cl-menu-check{margin-left:auto;color:#a3e6a3;font-size:11px}
