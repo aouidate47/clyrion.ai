@@ -214,11 +214,26 @@ function AssistantActions({ text }: { text: string }) {
       else { window.speechSynthesis.pause(); setPaused(true); }
       return;
     }
+    const speech = window.speechSynthesis;
+    const voices = speech.getVoices();
+    const isArabic = /[\\u0600-\\u06FF]/.test(text);
+    const preferredLanguage = isArabic ? "ar" : "en";
+    const matchingVoices = voices.filter((voice) =>
+      voice.lang.toLowerCase().startsWith(preferredLanguage)
+    );
+    const naturalVoice = matchingVoices.find((voice) =>
+      /natural|neural|online|aria|jenny|ava|samantha|google|premium/i.test(voice.name)
+    );
     const utterance = new SpeechSynthesisUtterance(text);
+    utterance.voice = naturalVoice || matchingVoices.find((voice) => voice.default) || matchingVoices[0] || null;
+    utterance.lang = utterance.voice?.lang || (isArabic ? "ar" : "en-US");
+    utterance.rate = 1.04;
+    utterance.pitch = 1;
+    utterance.volume = 1;
     utterance.onend = () => { setSpeaking(false); setPaused(false); };
     utterance.onerror = () => { setSpeaking(false); setPaused(false); };
     setSpeaking(true);
-    window.speechSynthesis.speak(utterance);
+    speech.speak(utterance);
   };
   const copyMessage = async () => {
     try { await navigator.clipboard.writeText(text); }
