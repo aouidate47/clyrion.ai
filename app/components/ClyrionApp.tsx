@@ -155,7 +155,7 @@ const sectionData = {
 };
 
 
-const CODE_TOKEN = /(\/\/[^\n]*|\/\*[\s\S]*?\*\/|#[^\n]*|<!DOCTYPE[^>]*>|<!--[ \s\S]*?-->|<\/?[A-Za-z][\w:-]*|\/?>|[A-Za-z_:][\w:.-]*(?=\s*=)|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|\x60(?:\\.|[^\x60\\])*\x60|\b(?:const|let|var|function|return|if|else|for|while|async|await|import|from|export|default|class|extends|new|this|throw|try|catch|finally|interface|type|enum|public|private|static|readonly|true|false|null|undefined|def|print|pass|in|is|not|and|or|None|True|False)\b|\b\d+(?:\.\d+)?\b|[{}()[\];,.<>:=+*/!?-])/g;
+const CODE_TOKEN = /(\/\/[^\n]*|\/\*[\s\S]*?\*\/|#[^\n]*|<!DOCTYPE[^>]*>|<!--[ \s\S]*?-->|<\/?[A-Za-z][\w:-]*|\/?>|[A-Za-z_:][\w:.-]*(?=\s*=)|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|\x60(?:\\.|[^\x60\\])*\x60|\b(?:const|let|var|function|return|if|else|for|while|async|await|import|from|export|default|class|extends|new|this|throw|try|catch|finally|interface|type|enum|public|private|static|readonly|true|false|null|undefined|def|print|pass|in|is|not|and|or|None|True|False)\b|\b\d+(?:\.\d+)?\b|[{}()[\];,.<>:=+\/!?-])/g;
 
 function highlightCode(source: string) {
   const parts: ReactNode[] = [];
@@ -170,7 +170,7 @@ function highlightCode(source: string) {
     else if (/^\d/.test(token)) kind = "number";
     else if (/^(<\/?|\/?>|<!DOCTYPE)/i.test(token)) kind = "tag";
     else if (/^(const|let|var|function|return|if|else|for|while|async|await|import|from|export|default|class|extends|new|this|throw|try|catch|finally|interface|type|enum|public|private|static|readonly|def|print|pass|in|is|not|and|or)\b/.test(token)) kind = "keyword";
-    else if (/^[{}()[\];,.<>:=+*/!?-]$/.test(token)) kind = "punctuation";
+    else if (/^[{}()[\];,.<>:=+\/!?-]$/.test(token)) kind = "punctuation";
     else if (/^[A-Za-z_:]/.test(token)) kind = "attribute";
     parts.push(<span className={kind} key={index + "-" + token}>{token}</span>);
     last = index + token.length;
@@ -226,6 +226,7 @@ export default function ClyrionApp({ section }: { section: Section }) {
   const [notice, setNotice] = useState("");
   const [sessionId, setSessionId] = useState("");
   const [isSending, setIsSending] = useState(false);
+  const isSendingRef = useRef(false);
   const [showScrollToBottom, setShowScrollToBottom] = useState(false);
   const [greeting, setGreeting] = useState("good morning founder");
 
@@ -337,7 +338,8 @@ export default function ClyrionApp({ section }: { section: Section }) {
 
   const sendMessage = async () => {
     const value = draft.trim();
-    if (!value || isSending) return;
+    if (!value || isSendingRef.current) return;
+    isSendingRef.current = true;
 
     const activeSessionId =
       sessionId ||
@@ -374,6 +376,7 @@ export default function ClyrionApp({ section }: { section: Section }) {
         error instanceof Error ? error.message : "Something went wrong. Please try again.";
       setNotice(message);
     } finally {
+      isSendingRef.current = false;
       setIsSending(false);
     }
   };
@@ -386,7 +389,7 @@ export default function ClyrionApp({ section }: { section: Section }) {
         /* Tokens shared with the home-page 3D dashboard */
         .cl-app{--bg:#212121;--side:#171717;--panel:#2a2a2a;--line:rgba(255,255,255,.07);--text:#F1F1F1;--red:#B41F1F;--red2:#E45B55;--blush:#F2C7BD;position:fixed;inset:0;display:flex;gap:12px;width:100%;height:100vh;height:100dvh;min-height:0;overflow:hidden;overscroll-behavior:none;padding:12px;background:var(--bg);color:var(--text);font-family:"DM Sans","Almarai",system-ui,sans-serif;font-size:14px}
         .cl-app *{box-sizing:border-box}
-        .cl-app button{font-family:inherit;cursor:pointer}
+        .cl-app button{font-family:inherit;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
         .cl-app h1,.cl-app h2,.cl-app strong.cl-serif{font-family:"Lora",Georgia,serif}
 
         /* Sidebar */
@@ -460,8 +463,8 @@ export default function ClyrionApp({ section }: { section: Section }) {
         .cl-top-avatar{width:30px;height:30px;display:grid;place-items:center;border-radius:50%;background:linear-gradient(135deg,#B41F1F,#6d1313);color:#fff;font-size:11px;font-weight:600}
 
         /* Chat view */
-        .cl-workspace{position:relative;flex:1;min-height:0;height:0;overflow:hidden;display:flex;flex-direction:column;align-items:center;padding:0 24px;background:transparent;border:0;border-radius:0}
-        .cl-conversation{width:min(100%,820px);flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;display:flex;flex-direction:column;padding:36px 4px 22px}
+        .cl-workspace{position:relative;flex:1 1 0;min-width:0;min-height:0;height:auto;overflow:hidden;display:flex;flex-direction:column;align-items:center;padding:0 24px;background:transparent;border:0;border-radius:0;touch-action:pan-y}
+        .cl-conversation{width:min(100%,820px);flex:1 1 0;min-width:0;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;display:flex;flex-direction:column;padding:36px 4px 22px}
         .cl-scroll-bottom{position:absolute;z-index:5;left:50%;bottom:102px;transform:translateX(-50%);width:38px;height:38px;display:grid;place-items:center;border:1px solid rgba(255,255,255,.16);border-radius:50%;background:rgba(42,42,42,.82);-webkit-backdrop-filter:blur(22px) saturate(150%);backdrop-filter:blur(22px) saturate(150%);color:rgba(255,255,255,.9);box-shadow:0 5px 18px rgba(0,0,0,.28);cursor:pointer;transition:background .2s,border-color .2s,opacity .2s}
         .cl-scroll-bottom:hover{background:rgba(65,65,65,.94);border-color:rgba(255,255,255,.28)}
         .cl-scroll-bottom svg{width:17px;height:17px;stroke:currentColor;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round}
@@ -500,12 +503,12 @@ export default function ClyrionApp({ section }: { section: Section }) {
 
         .cl-notice{width:min(100%,820px);margin:0 0 12px;padding:10px 14px;border-radius:10px;background:rgba(180,31,31,.1);border:1px solid rgba(228,91,85,.25);color:var(--blush);font-size:12px;line-height:1.5}
         .cl-composer-wrap{width:min(100%,768px);flex:none;padding:8px 0 18px}
-        .cl-composer{position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:center;gap:7px;min-height:58px;padding:6px 9px;border:1px solid rgba(255,255,255,.15);border-radius:25px;background:rgba(38,38,38,.62);-webkit-backdrop-filter:blur(28px) saturate(160%);backdrop-filter:blur(28px) saturate(160%);box-shadow:0 8px 28px rgba(0,0,0,.24);cursor:text;transition:border-color .25s,background .25s,box-shadow .25s}
+        .cl-composer{position:relative;z-index:6;isolation:isolate;overflow:hidden;display:flex;touch-action:manipulation;align-items:center;gap:7px;min-height:58px;padding:6px 9px;border:1px solid rgba(255,255,255,.15);border-radius:25px;background:rgba(38,38,38,.62);-webkit-backdrop-filter:blur(28px) saturate(160%);backdrop-filter:blur(28px) saturate(160%);box-shadow:0 8px 28px rgba(0,0,0,.24);cursor:text;transition:border-color .25s,background .25s,box-shadow .25s}
         .cl-composer:before{content:none}
         .cl-composer:after{content:none}
         .cl-composer>*{position:relative;z-index:1}
         .cl-composer:focus-within{border-color:rgba(255,255,255,.24);background:rgba(45,45,45,.72);box-shadow:0 10px 30px rgba(0,0,0,.28),0 0 0 3px rgba(180,31,31,.09)}
-        .cl-composer textarea{display:block;flex:1;align-self:stretch;min-width:0;width:100%;height:42px;min-height:42px;max-height:42px;margin:0;padding:10px 2px;resize:none;overflow-x:hidden;overflow-y:auto;border:0;outline:0;background:transparent;color:var(--text);font:14px/1.5 "DM Sans",system-ui,sans-serif;cursor:text;touch-action:manipulation}
+        .cl-composer textarea{display:block;flex:1;touch-action:pan-y;-webkit-user-select:text;user-select:text;align-self:stretch;min-width:0;width:100%;height:42px;min-height:42px;max-height:42px;margin:0;padding:10px 2px;resize:none;overflow-x:hidden;overflow-y:auto;border:0;outline:0;background:transparent;color:var(--text);font:14px/1.5 "DM Sans",system-ui,sans-serif;cursor:text;touch-action:manipulation}
         .cl-composer textarea::placeholder{color:rgba(255,255,255,.3)}
         @media(max-width:680px){.cl-composer textarea{font-size:16px}}
         .cl-composer-tools{display:flex;align-items:center;justify-content:space-between;gap:4px;flex:none}
