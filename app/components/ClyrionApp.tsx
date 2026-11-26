@@ -299,7 +299,7 @@ export default function ClyrionApp({ section }: { section: Section }) {
         .cl-suggestions button:hover{border-color:rgba(228,91,85,.5);background:rgba(255,255,255,.05);color:#fff}
         .cl-suggestions button span{float:right;color:var(--red2)}
         .cl-message{max-width:86%;margin:0 0 20px;padding:13px 16px;border-radius:15px;font-size:14px;line-height:1.7;white-space:pre-wrap}
-        .cl-message.user{align-self:flex-end;background:rgba(255,255,255,.08);color:#fff;border-bottom-right-radius:5px}
+        .cl-message.user{align-self:flex-end;background:var(--red);color:#fff;border-bottom-right-radius:5px}
         .cl-message.assistant{align-self:flex-start;padding-left:0;color:rgba(255,255,255,.85)}
         .cl-notice{width:min(100%,820px);margin:0 0 12px;padding:10px 14px;border-radius:10px;background:rgba(180,31,31,.1);border:1px solid rgba(228,91,85,.25);color:var(--blush);font-size:12px;line-height:1.5}
         .cl-composer-wrap{width:min(100%,768px);flex:none;padding:8px 0 18px}
