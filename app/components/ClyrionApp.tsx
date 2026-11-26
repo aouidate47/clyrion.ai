@@ -320,6 +320,13 @@ export default function ClyrionApp({ section }: { section: Section }) {
   const [greeting, setGreeting] = useState("good morning founder");
   const [isListening, setIsListening] = useState(false);
   const [isVoicePaused, setIsVoicePaused] = useState(false);
+  const [isVoiceCall, setIsVoiceCall] = useState(false);
+  const [callTranscript, setCallTranscript] = useState("");
+  const [isCallMuted, setIsCallMuted] = useState(false);
+  const callModeRef = useRef(false);
+  const callBufferRef = useRef("");
+  const callTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const callWaitingRef = useRef(false);
   const [voiceLevels, setVoiceLevels] = useState<number[]>(() => Array(48).fill(2));
   const speechRecognitionRef = useRef<SpeechRecognitionLike | null>(null);
   const voicePauseRequestedRef = useRef(false);
@@ -619,6 +626,18 @@ export default function ClyrionApp({ section }: { section: Section }) {
         window.localStorage.setItem("clyrion-session-id", data.sessionId);
       }
       setMessages((current) => [...current, { id: crypto.randomUUID(), role: "assistant", text: data.reply }]);
+      if (callModeRef.current && typeof window !== "undefined" && window.speechSynthesis) {
+        window.speechSynthesis.cancel();
+        const utterance = new SpeechSynthesisUtterance(data.reply);
+        utterance.rate = 1;
+        utterance.onend = () => {
+          if (callModeRef.current && !isCallMuted && !isVoicePaused) {
+            callWaitingRef.current = false;
+            startVoiceRecognition("");
+          }
+        };
+        window.speechSynthesis.speak(utterance);
+      }
     } catch (error) {
       setNotice(error instanceof Error ? error.message : "Could not submit the edited prompt. Please try again.");
     } finally {
@@ -742,6 +761,29 @@ Clyrion AI | Think clearly. Build what matters.`;
           if (result.isFinal) finalizedTranscript += result[0].transcript;
         }
         const spokenText = finalizedTranscript.trim();
+        if (callModeRef.current) {
+          if (spokenText) {
+            callBufferRef.current = [callBufferRef.current, spokenText].filter(Boolean).join(" ").trim();
+            setCallTranscript(callBufferRef.current);
+          }
+          const interim = Array.from(event.results).slice(event.resultIndex).map((result) => result[0]?.transcript || "").join("").trim();
+          if (interim) setCallTranscript([callBufferRef.current, interim].filter(Boolean).join(" "));
+          if (callTimeoutRef.current) clearTimeout(callTimeoutRef.current);
+          if (callBufferRef.current.trim()) {
+            callTimeoutRef.current = setTimeout(() => {
+              const message = callBufferRef.current.trim();
+              if (!message || !callModeRef.current || callWaitingRef.current) return;
+              callWaitingRef.current = true;
+              voicePauseRequestedRef.current = true;
+              speechRecognitionRef.current?.stop();
+              setIsListening(false);
+              setCallTranscript("");
+              callBufferRef.current = "";
+              void sendMessage(message);
+            }, 1150);
+          }
+          return;
+        }
         if (spokenText) {
           const prefix = voiceBaseDraftRef.current && !/\\s$/.test(voiceBaseDraftRef.current) ? " " : "";
           const nextDraft = voiceBaseDraftRef.current + prefix + spokenText;
@@ -798,13 +840,76 @@ Clyrion AI | Think clearly. Build what matters.`;
     startVoiceRecognition(draft);
   };
 
-  useEffect(() => () => {
+  const beginVoiceCall = () => {
+    if (isSendingRef.current) return;
+    callModeRef.current = true;
+    callWaitingRef.current = false;
+    callBufferRef.current = "";
+    setCallTranscript("");
+    setIsCallMuted(false);
+    setIsVoiceCall(true);
+    setIsVoicePaused(false);
+    startVoiceRecognition("");
+  };
+
+  const endVoiceCall = () => {
+    callModeRef.current = false;
+    callWaitingRef.current = false;
+    voicePauseRequestedRef.current = true;
+    if (callTimeoutRef.current) clearTimeout(callTimeoutRef.current);
+    callTimeoutRef.current = null;
     speechRecognitionRef.current?.stop();
+    speechRecognitionRef.current = null;
+    if (typeof window !== "undefined" && window.speechSynthesis) window.speechSynthesis.cancel();
+    setIsVoiceCall(false);
+    setIsListening(false);
+    setIsVoicePaused(false);
+    setCallTranscript("");
+    callBufferRef.current = "";
+  };
+
+  const toggleCallMute = () => {
+    if (isCallMuted) {
+      setIsCallMuted(false);
+      callWaitingRef.current = false;
+      startVoiceRecognition("");
+      return;
+    }
+    setIsCallMuted(true);
+    voicePauseRequestedRef.current = true;
+    speechRecognitionRef.current?.stop();
+    speechRecognitionRef.current = null;
+    setIsListening(false);
+  };
+
+  const holdVoiceCall = () => {
+    if (callTimeoutRef.current) clearTimeout(callTimeoutRef.current);
+    callTimeoutRef.current = null;
+    callWaitingRef.current = false;
+    voicePauseRequestedRef.current = true;
+    speechRecognitionRef.current?.stop();
+    speechRecognitionRef.current = null;
+    if (typeof window !== "undefined" && window.speechSynthesis) window.speechSynthesis.pause();
+    setIsListening(false);
+    setIsVoicePaused(true);
+  };
+
+  const resumeVoiceCall = () => {
+    if (typeof window !== "undefined" && window.speechSynthesis) window.speechSynthesis.resume();
+    setIsVoicePaused(false);
+    callWaitingRef.current = false;
+    startVoiceRecognition("");
+  };
+
+  useEffect(() => () => {
+    if (callTimeoutRef.current) clearTimeout(callTimeoutRef.current);
+    speechRecognitionRef.current?.stop();
+    if (typeof window !== "undefined" && window.speechSynthesis) window.speechSynthesis.cancel();
     speechRecognitionRef.current = null;
   }, []);
 
-  const sendMessage = async () => {
-    const value = draft.trim();
+  const sendMessage = async (messageOverride?: string) => {
+    const value = (messageOverride ?? draft).trim();
     if (!value || isSendingRef.current) return;
 
     // Lock synchronously so rapid taps cannot submit duplicate messages or
@@ -1030,6 +1135,19 @@ Clyrion AI | Think clearly. Build what matters.`;
         .cl-plus-button{box-sizing:border-box;width:42px;height:42px;min-width:42px;min-height:42px;max-width:42px;max-height:42px;flex:0 0 42px;padding:0;display:grid;place-items:center;border:1px solid rgba(255,255,255,.13);border-radius:50%;background:rgba(32,32,32,.22);-webkit-backdrop-filter:blur(28px) saturate(165%);backdrop-filter:blur(28px) saturate(165%);box-shadow:0 3px 12px rgba(0,0,0,.12);color:rgba(255,255,255,.94);font-size:24px;line-height:1;transition:background .2s,border-color .2s,transform .2s}.cl-plus-button:hover{background:rgba(75,75,75,.34);border-color:rgba(255,255,255,.22);color:#fff}.cl-plus-button:active{transform:scale(.94)}
         .cl-voice-button{box-sizing:border-box;width:42px;height:42px;min-width:42px;min-height:42px;max-width:42px;max-height:42px;flex:0 0 42px;padding:0;display:grid;place-items:center;border:1px solid rgba(255,255,255,.13);border-radius:50%;background:rgba(32,32,32,.22);-webkit-backdrop-filter:blur(28px) saturate(165%);backdrop-filter:blur(28px) saturate(165%);box-shadow:0 3px 12px rgba(0,0,0,.12);color:rgba(255,255,255,.94);font-size:24px;line-height:1;transition:background .2s,border-color .2s,transform .2s}.cl-voice-button:hover{background:rgba(75,75,75,.34);border-color:rgba(255,255,255,.22);color:#fff}.cl-voice-button:active{transform:scale(.94)}
         .cl-voice-button svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+        .cl-call-button{width:42px;height:42px;min-width:42px;border:1px solid rgba(255,255,255,.13);border-radius:50%;display:grid;place-items:center;background:rgba(32,32,32,.22);color:#fff}
+        .cl-call-button svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+        .cl-call-screen{position:fixed;inset:0;z-index:120;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:calc(env(safe-area-inset-top) + 24px) 22px calc(env(safe-area-inset-bottom) + 26px);background:radial-gradient(ellipse at 50% 38%,#303030 0%,#151515 48%,#080808 100%);color:#fff}
+        .cl-call-top{width:100%;display:flex;align-items:center;justify-content:space-between}
+        .cl-call-orb{width:136px;height:136px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 35% 30%,#555,#292929 62%,#171717);border:1px solid rgba(255,255,255,.12);box-shadow:0 0 70px rgba(255,255,255,.06)}
+        .cl-call-orb span{width:42px;height:42px;border-radius:50%;background:#c0f01f;box-shadow:0 0 36px rgba(192,240,31,.28)}
+        .cl-call-caption{max-width:90%;min-height:52px;text-align:center;color:rgba(255,255,255,.72);font-size:16px;line-height:1.5}
+        .cl-call-controls{display:flex;align-items:center;justify-content:center;gap:24px}
+        .cl-call-control{width:58px;height:58px;border-radius:50%;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.09);color:#fff;display:grid;place-items:center}
+        .cl-call-control svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+        .cl-call-control.is-end{background:#c93434;border-color:#c93434}
+        .cl-call-control.is-primary{width:68px;height:68px;background:#fff;color:#171717}
+        .cl-call-control.is-muted{background:#555}
         .cl-voice-button.is-listening,.cl-voice-button.is-paused{color:rgba(255,255,255,.94);background:rgba(32,32,32,.22);border-color:rgba(255,255,255,.13);animation:none}
         .cl-voice-button.is-listening svg,.cl-voice-button.is-paused svg{stroke:currentColor}
         .cl-voice-status{display:flex;align-items:center;flex:1 1 auto;min-width:0;height:42px;padding:0 2px;overflow:hidden}
@@ -1222,7 +1340,7 @@ Clyrion AI | Think clearly. Build what matters.`;
                 </div>}
                 <textarea ref={textareaRef} rows={1} value={draft} onChange={(event) => { const target = event.currentTarget; setDraft(event.target.value); resizeComposer(target); window.requestAnimationFrame(() => resizeComposer(target)); }} onKeyDown={(event) => { if (event.key === "Enter" && !event.shiftKey) { event.preventDefault(); sendMessage(); } }} placeholder={isListening || isVoicePaused ? "" : "Message Clyrion..."} aria-label="Message Clyrion" />
                 <div className="cl-composer-tools">
-                  <div className="cl-tools-right"><button className={`cl-tool cl-voice-button${isListening ? " is-listening" : isVoicePaused ? " is-paused" : ""}`} onClick={toggleVoiceInput} aria-label={isListening ? "Pause voice input" : isVoicePaused ? "Resume voice input" : "Start voice input"} aria-pressed={isListening} title={isListening ? "Pause listening" : isVoicePaused ? "Resume listening" : "Speak your message"}><svg viewBox="0 0 24 24" aria-hidden="true">{isListening ? <path d="M8 5v14M16 5v14" /> : isVoicePaused ? <path d="m9 5 10 7-10 7V5Z" /> : <><rect x="9" y="3" width="6" height="12" rx="3" /><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3m-4 0h8" /></>}</svg></button><button className="cl-send" onClick={() => editingMessageIndex !== null ? void saveEditedUserPrompt() : sendMessage()} disabled={editingMessageIndex !== null ? !editingDraft.trim() || isSending : !draft.trim() || isSending} aria-label={editingMessageIndex !== null ? "Update prompt and regenerate response" : "Send message"} title={editingMessageIndex !== null ? "Update prompt" : "Send"}>{isSending ? "…" : "↑"}</button></div>
+                  <div className="cl-tools-right"><button className="cl-call-button" onClick={beginVoiceCall} aria-label="Start live voice conversation" title="Talk with Clyrion"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v2m0 14v2M5 12H3m18 0h-2M6.5 6.5 5 5m14 14-1.5-1.5M17.5 6.5 19 5M5 19l1.5-1.5"/><circle cx="12" cy="12" r="5"/></svg></button><button className={`cl-tool cl-voice-button${isListening ? " is-listening" : isVoicePaused ? " is-paused" : ""}`} onClick={toggleVoiceInput} aria-label={isListening ? "Pause voice input" : isVoicePaused ? "Resume voice input" : "Start voice input"} aria-pressed={isListening} title={isListening ? "Pause listening" : isVoicePaused ? "Resume listening" : "Speak your message"}><svg viewBox="0 0 24 24" aria-hidden="true">{isListening ? <path d="M8 5v14M16 5v14" /> : isVoicePaused ? <path d="m9 5 10 7-10 7V5Z" /> : <><rect x="9" y="3" width="6" height="12" rx="3" /><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3m-4 0h8" /></>}</svg></button><button className="cl-send" onClick={() => editingMessageIndex !== null ? void saveEditedUserPrompt() : sendMessage()} disabled={editingMessageIndex !== null ? !editingDraft.trim() || isSending : !draft.trim() || isSending} aria-label={editingMessageIndex !== null ? "Update prompt and regenerate response" : "Send message"} title={editingMessageIndex !== null ? "Update prompt" : "Send"}>{isSending ? "…" : "↑"}</button></div>
                 </div>
               </div>
               <p className="cl-disclaimer">Clyrion can make mistakes. Verify important information.</p>
@@ -1242,6 +1360,23 @@ Clyrion AI | Think clearly. Build what matters.`;
           </section>
         )}
       </main>
+      {isVoiceCall && <div className="cl-call-screen" role="dialog" aria-modal="true" aria-label="Clyrion voice conversation">
+        <div className="cl-call-top">
+          <button className="cl-call-control" onClick={holdVoiceCall} aria-label="Minimize and hold voice call"><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button>
+          <div style={{textAlign:"center"}}><strong style={{display:"block",fontSize:16}}>Clyrion</strong><span style={{fontSize:12,color:"rgba(255,255,255,.48)"}}>{isVoicePaused ? "On hold" : isCallMuted ? "Microphone muted" : isSending ? "Thinking…" : isListening ? "Listening" : "Speaking"}</span></div>
+          <button className="cl-call-control" onClick={endVoiceCall} aria-label="End voice conversation"><svg viewBox="0 0 24 24"><path d="M6 9 3.5 12 6 15m12-6 2.5 3-2.5 3M3.5 12h17"/></svg></button>
+        </div>
+        <div style={{display:"flex",flexDirection:"column",alignItems:"center",gap:28,flex:1,justifyContent:"center",width:"100%"}}>
+          <div className="cl-call-orb" style={{transform:isListening?"scale(1.06)":"scale(1)",transition:"transform .25s"}}><span /></div>
+          <div className="cl-call-caption">{isVoicePaused ? "Conversation on hold" : isCallMuted ? "Your microphone is muted" : callTranscript || (isSending ? "Clyrion is thinking…" : isListening ? "Listening. Speak naturally." : "Clyrion is responding…")}</div>
+          <div className="cl-voice-wave" style={{height:42,maxWidth:280}} aria-hidden="true">{voiceLevels.map((level,index)=><span key={index} style={{height:`${level}px`,background:"#c0f01f"}} />)}</div>
+        </div>
+        <div className="cl-call-controls">
+          <button className={`cl-call-control${isCallMuted?" is-muted":""}`} onClick={toggleCallMute} aria-label={isCallMuted?"Unmute microphone":"Mute microphone"}><svg viewBox="0 0 24 24">{isCallMuted?<><path d="M9 9v3a3 3 0 0 0 5.1 2.1M15 9V6a3 3 0 0 0-5.7-1.3"/><path d="M5 11a7 7 0 0 0 12 4.9M12 18v3m-4 0h8M3 3l18 18"/></>:<><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3m-4 0h8"/></>}</svg></button>
+          <button className="cl-call-control is-primary" onClick={isVoicePaused?resumeVoiceCall:holdVoiceCall} aria-label={isVoicePaused?"Resume conversation":"Hold conversation"}><svg viewBox="0 0 24 24">{isVoicePaused?<path d="m9 5 10 7-10 7V5Z"/>:<path d="M8 5v14M16 5v14"/>}</svg></button>
+          <button className="cl-call-control is-end" onClick={endVoiceCall} aria-label="End conversation"><svg viewBox="0 0 24 24"><path d="M4.5 14.5a11 11 0 0 1 15 0M7 17l-2.5 2.5M17 17l2.5 2.5"/></svg></button>
+        </div>
+      </div>}
     </div>
   );
 }
