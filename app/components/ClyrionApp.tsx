@@ -469,10 +469,10 @@ export default function ClyrionApp({ section }: { section: Section }) {
         @keyframes cl-liquid-in{from{opacity:0;transform:translateY(-6px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
         .cl-chat-menu button{width:100%;display:flex;align-items:center;gap:10px;padding:11px;border:0;border-radius:11px;background:transparent;color:rgba(255,255,255,.9);font-size:12px;text-align:left;transition:background .18s,color .18s}
         .cl-chat-menu button:hover{background:linear-gradient(110deg,rgba(255,255,255,.18),rgba(255,255,255,.07));box-shadow:inset 0 1px 0 rgba(255,255,255,.18);color:#fff}
-        .cl-chat-menu{width:284px;max-width:calc(100vw - 24px);padding:10px;border:1px solid rgba(255,255,255,.16);border-radius:18px;background:#202020;-webkit-backdrop-filter:blur(24px) saturate(140%);backdrop-filter:blur(24px) saturate(140%);box-shadow:0 18px 48px rgba(0,0,0,.62),inset 0 1px 0 rgba(255,255,255,.06)}
+        .cl-chat-menu{position:absolute;z-index:100;width:284px;max-width:calc(100vw - 24px);padding:10px;border:1px solid rgba(255,255,255,.18);border-radius:18px;background:#171717!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-shadow:0 20px 56px rgba(0,0,0,.78),inset 0 1px 0 rgba(255,255,255,.07)}
         .cl-chat-menu:before{content:none}
         .cl-chat-menu button{min-height:46px;padding:11px 12px;border-radius:11px;color:rgba(255,255,255,.92);font-size:15px;font-weight:500;line-height:1.35;gap:12px}
-        .cl-chat-menu button svg{width:18px;height:18px;flex:0 0 18px}
+        .cl-chat-menu button svg{width:19px;height:19px;flex:0 0 19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;opacity:.94}
         .cl-chat-menu button:hover{background:rgba(255,255,255,.09);box-shadow:none;color:#fff}
         .cl-chat-menu .cl-search-action{color:#fff;font-weight:600}
         .cl-search-panel{padding:7px 4px 5px}
@@ -645,7 +645,7 @@ export default function ClyrionApp({ section }: { section: Section }) {
                 </button>
                 {conversationMenuOpen && (
                   <div className="cl-chat-menu" role="menu">
-                    <button type="button" role="menuitem" className="cl-search-action" onClick={() => setConversationSearchOpen((open) => !open)}><span aria-hidden="true">⌕</span>Search in conversation</button>
+                    <button type="button" role="menuitem" className="cl-search-action" onClick={() => setConversationSearchOpen((open) => !open)}><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4.2 4.2"/></svg>Search in conversation</button>
                     {conversationSearchOpen && (
                       <div className="cl-search-panel">
                         <input aria-label="Search conversation" autoFocus value={conversationSearch} onChange={(event) => setConversationSearch(event.target.value)} placeholder="Find a message..." />
@@ -659,13 +659,13 @@ export default function ClyrionApp({ section }: { section: Section }) {
                       </div>
                     )}
                     <div className="cl-menu-separator" />
-                    <button type="button" role="menuitem" onClick={shareConversation}><span>↗</span>Share</button>
-                    <button type="button" role="menuitem" onClick={() => { setIsPinned((value) => !value); setConversationMenuOpen(false); setNotice(isPinned ? "Conversation unpinned." : "Conversation pinned."); }}><span>⌖</span>Pin conversation{isPinned && <span className="cl-menu-check">Pinned</span>}</button>
-                    <button type="button" role="menuitem" onClick={() => { setConversationMenuOpen(false); setNotice("Add to workspace will be available when workspace collections are enabled."); }}><span>＋</span>Add to workspace</button>
-                    <button type="button" role="menuitem" onClick={archiveConversation}><span>□</span>Archive</button>
+                    <button type="button" role="menuitem" onClick={shareConversation}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V3m0 0L7.5 7.5M12 3l4.5 4.5"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>Share</button>
+                    <button type="button" role="menuitem" onClick={() => { setIsPinned((value) => !value); setConversationMenuOpen(false); setNotice(isPinned ? "Conversation unpinned." : "Conversation pinned."); }}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 3 8 0-1 6 3 3v2H6v-2l3-3-1-6Z"/><path d="M12 14v7"/></svg>Pin conversation{isPinned && <span className="cl-menu-check">Pinned</span>}</button>
+                    <button type="button" role="menuitem" onClick={() => { setConversationMenuOpen(false); setNotice("Add to workspace will be available when workspace collections are enabled."); }}><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M12 8v8M8 12h8"/></svg>Add to workspace</button>
+                    <button type="button" role="menuitem" onClick={archiveConversation}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h18v13H3zM2 4h20v3H2z"/><path d="M9 11h6"/></svg>Archive</button>
                     <div className="cl-menu-separator" />
-                    <button type="button" role="menuitem" onClick={() => { setConversationMenuOpen(false); setNotice("Team sharing will be available when team workspaces are enabled."); }}><span>♧</span>Share with team</button>
-                    <button type="button" role="menuitem" className="danger" onClick={deleteConversation}><span>⌫</span>Delete</button>
+                    <button type="button" role="menuitem" onClick={() => { setConversationMenuOpen(false); setNotice("Team sharing will be available when team workspaces are enabled."); }}><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.3"/><path d="M3 20v-1.5A5.5 5.5 0 0 1 8.5 13h1A5.5 5.5 0 0 1 15 18.5V20zM15.5 14a4.5 4.5 0 0 1 5.5 4.4V20h-4"/></svg>Share with team</button>
+                    <button type="button" role="menuitem" className="danger" onClick={deleteConversation}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 3h4l1 4H9l1-4ZM6 7l1 14h10l1-14"/><path d="M10 11v6m4-6v6"/></svg>Delete</button>
                   </div>
                 )}
               </div>
