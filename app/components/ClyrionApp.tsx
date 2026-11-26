@@ -469,9 +469,16 @@ export default function ClyrionApp({ section }: { section: Section }) {
     window.setTimeout(() => textareaRef.current?.focus(), 50);
   };
   const shareUserPrompt = async (text: string) => {
+    const brandedText = `Shared from Clyrion AI Workspace
+Explore Clyrion: https://clyrion.ai
+
+${text}
+
+—
+Clyrion AI | Think clearly. Build what matters.`;
     try {
-      if (navigator.share) await navigator.share({ title: "Prompt from Clyrion AI Workspace", text: getBrandedShareText(text), url: "https://clyrion.ai" });
-      else { await navigator.clipboard.writeText(getBrandedShareText(text)); setNotice("Branded prompt copied to clipboard."); }
+      if (navigator.share) await navigator.share({ title: "Prompt from Clyrion AI Workspace", text: brandedText, url: "https://clyrion.ai" });
+      else { await navigator.clipboard.writeText(brandedText); setNotice("Branded prompt copied to clipboard."); }
     } catch (error) { if (error instanceof Error && error.name !== "AbortError") setNotice("Could not share this prompt."); }
     setOpenUserMessageMenu(null);
   };
