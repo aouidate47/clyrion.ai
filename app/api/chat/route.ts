@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { createClient } from "@/lib/supabase/server";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -11,6 +12,13 @@ type ChatRequest = {
 };
 
 export async function POST(request: NextRequest) {
+  const supabase = await createClient();
+  const { data: { user }, error: authError } = await supabase.auth.getUser();
+
+  if (authError || !user) {
+    return NextResponse.json({ error: "Please sign in to use Clyrion." }, { status: 401 });
+  }
+
   const webhookUrl = process.env.N8N_WEBHOOK_URL;
   const webhookSecret = process.env.N8N_WEBHOOK_SECRET;
 
@@ -60,20 +68,13 @@ export async function POST(request: NextRequest) {
       },
       body: JSON.stringify({
         message: body.message.trim(),
-        sessionId: body.sessionId,
+        userId: user.id,
+        sessionId: `${user.id}:${body.sessionId}`,
         isEdit: body.isEdit === true,
         ...(body.isEdit === true && typeof body.editedMessageId === "string"
           ? { editedMessageId: body.editedMessageId.slice(0, 200) }
           : {}),
-        companyContext: {
-          company: "Clyrion AI",
-          team: [
-            { name: "Ayoub Aouidate", role: "Founder & CEO", country: "Morocco" },
-            { name: "Youseff Elhefali", role: "COO", country: "Morocco" },
-            { name: "Hamza", role: "CTO", country: "Morocco" },
-            { name: "Muhamed Zeyad", role: "CTO", country: "Pakistan" },
-          ],
-        },
+
       }),
       cache: "no-store",
       signal: AbortSignal.timeout(45_000),
