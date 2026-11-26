@@ -327,17 +327,19 @@ export default function ClyrionApp({ section }: { section: Section }) {
   const voiceSilenceTimerRef = useRef<number | null>(null);
 
   const resizeComposer = (textarea: HTMLTextAreaElement) => {
-    const maxHeight = 150;
+    const voiceMode = isListening || isVoicePaused;
+    const maxHeight = voiceMode ? 280 : 150;
+    const minHeight = voiceMode ? 240 : 42;
     textarea.style.height = "1px";
     const contentHeight = textarea.scrollHeight;
-    const nextHeight = Math.max(42, Math.min(contentHeight, maxHeight));
+    const nextHeight = Math.max(minHeight, Math.min(contentHeight, maxHeight));
     textarea.style.height = `${nextHeight}px`;
     textarea.style.overflowY = contentHeight > maxHeight ? "auto" : "hidden";
   };
 
   useEffect(() => {
     if (textareaRef.current) resizeComposer(textareaRef.current);
-  }, [draft]);
+  }, [draft, isListening, isVoicePaused]);
 
   useEffect(() => {
     if (!conversationMenuOpen) return;
@@ -959,6 +961,11 @@ Clyrion AI | Think clearly. Build what matters.`;
         .cl-composer:focus-within{border-color:rgba(255,255,255,.24);background:rgba(45,45,45,.72);box-shadow:0 10px 30px rgba(0,0,0,.28),0 0 0 3px rgba(180,31,31,.09)}
         .cl-composer textarea{position:relative;z-index:2;display:block;box-sizing:border-box;flex:1 1 auto;pointer-events:auto;touch-action:auto;-webkit-user-select:text;user-select:text;align-self:center;min-width:0;width:100%;height:42px;min-height:42px;max-height:150px;margin:0;padding:8px 2px;resize:none;overflow-x:hidden;overflow-y:hidden;border:0;outline:0;background:transparent;color:var(--text);font:14px/1.5 "DM Sans",system-ui,sans-serif;cursor:text;transition:height .12s ease}
         .cl-composer textarea::placeholder{color:rgba(255,255,255,.3)}
+        .cl-composer.is-voice-mode{min-height:300px;max-height:340px;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:8px;padding:10px 12px}
+        .cl-composer.is-voice-mode textarea{align-self:stretch;flex:1 1 auto;min-height:240px;max-height:280px;line-height:1.5;overflow-y:auto;white-space:pre-wrap;overflow-wrap:anywhere}
+        .cl-composer.is-voice-mode .cl-composer-tools{width:100%;flex:0 0 auto}
+        .cl-composer.is-voice-mode .cl-tools-left{justify-content:flex-start}
+        .cl-composer.is-voice-mode .cl-tools-right{justify-content:flex-end}
         @media(max-width:680px){.cl-composer textarea{font-size:16px}}
         .cl-composer-tools{display:flex;align-items:center;justify-content:space-between;gap:4px;flex:0 0 auto;min-width:max-content}
         .cl-tools-left,.cl-tools-right{display:flex;align-items:center;gap:4px}
@@ -1157,7 +1164,7 @@ Clyrion AI | Think clearly. Build what matters.`;
             )}
             {notice && <div className="cl-notice" role="status">{notice}</div>}
             <div className="cl-composer-wrap">
-              <div className="cl-composer">
+              <div className={`cl-composer${isListening || isVoicePaused ? " is-voice-mode" : ""}`}>
                 <div className="cl-composer-tools">
                   <div className="cl-tools-left"><button className="cl-tool cl-plus-button" onClick={() => setNotice("Attachments and additional actions will be available here soon.")} aria-label="Add attachment" title="Add">＋</button></div>
                 </div>
@@ -1165,7 +1172,7 @@ Clyrion AI | Think clearly. Build what matters.`;
                   <span className={`cl-voice-wave${isListening ? " is-active" : ""}${isListening && !voiceHasSpeech ? " is-silent" : ""}`} aria-hidden="true">{Array.from({ length: 18 }, (_, index) => <span key={index} />)}</span>
                   <span className="cl-voice-status-label">{isVoicePaused ? "Voice paused · edit your draft" : voiceHasSpeech ? "Listening · capturing speech" : "Listening · waiting for speech"}</span>
                 </div>}
-                <textarea ref={textareaRef} rows={1} value={draft} onChange={(event) => { const target = event.currentTarget; setDraft(event.target.value); resizeComposer(target); window.requestAnimationFrame(() => resizeComposer(target)); }} onKeyDown={(event) => { if (event.key === "Enter" && !event.shiftKey) { event.preventDefault(); sendMessage(); } }} placeholder="Message Clyrion..." aria-label="Message Clyrion" />
+                <textarea ref={textareaRef} rows={isListening || isVoicePaused ? 10 : 1} value={draft} onChange={(event) => { const target = event.currentTarget; setDraft(event.target.value); resizeComposer(target); window.requestAnimationFrame(() => resizeComposer(target)); }} onKeyDown={(event) => { if (event.key === "Enter" && !event.shiftKey) { event.preventDefault(); sendMessage(); } }} placeholder={isListening ? "Your speech will appear here as you talk..." : "Message Clyrion..."} aria-label="Message Clyrion" />
                 <div className="cl-composer-tools">
                   <div className="cl-tools-right"><button className={`cl-tool cl-voice-button${isListening ? " is-listening" : isVoicePaused ? " is-paused" : ""}`} onClick={toggleVoiceInput} aria-label={isListening ? "Pause voice input" : isVoicePaused ? "Resume voice input" : "Start voice input"} aria-pressed={isListening} title={isListening ? "Pause listening" : isVoicePaused ? "Resume listening" : "Speak your message"}><svg viewBox="0 0 24 24" aria-hidden="true">{isListening ? <path d="M8 5v14M16 5v14" /> : isVoicePaused ? <path d="m9 5 10 7-10 7V5Z" /> : <><rect x="9" y="3" width="6" height="12" rx="3" /><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3m-4 0h8" /></>}</svg></button><button className="cl-send" onClick={sendMessage} disabled={!draft.trim() || isSending} aria-label="Send message" title="Send">{isSending ? "…" : "↑"}</button></div>
                 </div>
