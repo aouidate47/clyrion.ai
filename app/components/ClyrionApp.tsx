@@ -1097,7 +1097,7 @@ Clyrion AI | Think clearly. Build what matters.`;
         .cl-suggestions button{min-height:54px;padding:10px 14px;border:1px solid rgba(255,255,255,.08);border-radius:12px;background:rgba(255,255,255,.03);color:rgba(255,255,255,.7);text-align:left;font-size:13px;line-height:1.45;transition:border-color .15s,background .15s}
         .cl-suggestions button:hover{border-color:rgba(228,91,85,.5);background:rgba(255,255,255,.05);color:#fff}
         .cl-suggestions button span{float:right;color:var(--red2)}
-        .cl-message{max-width:86%;margin:0 0 20px;padding:13px 16px;border-radius:15px;font-family:"Lora","Almarai",Georgia,serif;font-size:14px;line-height:1.7;white-space:pre-wrap}
+        .cl-message{max-width:86%;margin:0 0 20px;padding:13px 16px;border-radius:15px;font-family:"Lora","Almarai",Georgia,serif;font-size:16px;line-height:1.75;white-space:pre-wrap}
         .cl-message.user{align-self:flex-end;background:var(--red);color:#fff;border:1px solid rgba(255,255,255,.12);border-radius:22px}
         .cl-user-message-wrap{position:relative;align-self:flex-end;max-width:86%;transition:transform .18s cubic-bezier(.2,.8,.2,1),filter .18s}.cl-user-message-wrap.is-editing{z-index:12}
         .cl-user-message-wrap .cl-message.user{max-width:100%;margin:0;cursor:context-menu;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;touch-action:pan-y;transition:transform .18s cubic-bezier(.2,.8,.2,1),box-shadow .18s,filter .18s}
