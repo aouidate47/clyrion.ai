@@ -462,7 +462,7 @@ export default function ClyrionApp({ section }: { section: Section }) {
         .cl-chat-menu-wrap .cl-chat-action svg{width:22px;height:22px}
         .cl-chat-menu-wrap .cl-chat-action:first-child{border-right:0;border-radius:50%}
         .cl-chat-menu-wrap .cl-chat-action:last-of-type{border-radius:50%}
-        .cl-mobile-toggle{border-radius:50%}
+        .cl-mobile-toggle{width:42px;height:42px;border-radius:50%;transform:translateY(5px)}
         .cl-chat-menu{position:absolute;isolation:isolate;overflow:hidden;top:44px;right:0;z-index:70;width:232px;padding:8px;border:1px solid rgba(255,255,255,.3);border-radius:20px;background:radial-gradient(130% 75% at 8% 0%,rgba(255,255,255,.22),transparent 52%),linear-gradient(145deg,rgba(48,48,48,.76),rgba(17,17,17,.82));-webkit-backdrop-filter:blur(36px) saturate(220%);backdrop-filter:blur(36px) saturate(220%);box-shadow:inset 0 1px 1px rgba(255,255,255,.38),inset 0 -1px 0 rgba(255,255,255,.08),0 2px 5px rgba(0,0,0,.18),0 22px 60px rgba(0,0,0,.52);animation:cl-liquid-in .2s cubic-bezier(.2,.8,.2,1)}
         .cl-chat-menu:before{content:"";position:absolute;inset:1px;border-radius:inherit;pointer-events:none;background:linear-gradient(120deg,rgba(255,255,255,.25),transparent 24%,transparent 70%,rgba(255,255,255,.08));z-index:-1}
         @keyframes cl-liquid-in{from{opacity:0;transform:translateY(-6px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
@@ -578,7 +578,7 @@ export default function ClyrionApp({ section }: { section: Section }) {
           .cl-app.is-collapsed .cl-profile{justify-content:flex-start}
           .cl-app.is-collapsed .cl-collapse{display:block}
           .cl-main{height:100%;min-height:0}
-          .cl-mobile-toggle{display:grid;width:40px;height:40px;place-items:center;border:1px solid rgba(255,255,255,.14);border-radius:50%;background:rgba(42,42,42,.48);-webkit-backdrop-filter:blur(24px) saturate(155%);backdrop-filter:blur(24px) saturate(155%);color:rgba(255,255,255,.92);font-size:19px;box-shadow:0 4px 14px rgba(0,0,0,.18)}
+          .cl-mobile-toggle{display:grid;width:42px;height:42px;place-items:center;border:1px solid rgba(255,255,255,.14);border-radius:50%;transform:translateY(5px);background:rgba(42,42,42,.48);-webkit-backdrop-filter:blur(24px) saturate(155%);backdrop-filter:blur(24px) saturate(155%);color:rgba(255,255,255,.92);font-size:19px;box-shadow:0 4px 14px rgba(0,0,0,.18)}
           .cl-status{display:none}
           .cl-chat-action{width:40px;height:40px}
           .cl-connect{padding:8px 14px}
@@ -630,7 +630,7 @@ export default function ClyrionApp({ section }: { section: Section }) {
       <main className="cl-main">
         <header className="cl-topbar">
           <div className="cl-top-left">
-            <button type="button" className="cl-mobile-toggle" onClick={() => setMobileOpen((v) => !v)} aria-label="Open sidebar"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3.5" y="4" width="17" height="16" rx="2"/><path d="M9 4v16M13 8h4M13 12h4M13 16h4"/></svg></button>
+            <button type="button" className="cl-mobile-toggle" onClick={() => setMobileOpen((v) => !v)} aria-label="Open sidebar"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3.5" y="4" width="17" height="16" rx="2"/><path d="M9 4v16M13 8h4M13 12h4M13 16h4"/></svg></button>
           </div>
           <div className="cl-top-right">
             {isChatView && (
