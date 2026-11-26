@@ -320,7 +320,7 @@ export default function ClyrionApp({ section }: { section: Section }) {
   const [greeting, setGreeting] = useState("good morning founder");
   const [isListening, setIsListening] = useState(false);
   const [isVoicePaused, setIsVoicePaused] = useState(false);
-  const [voiceLevels, setVoiceLevels] = useState<number[]>(() => Array(18).fill(3));
+  const [voiceLevels, setVoiceLevels] = useState<number[]>(() => Array(48).fill(3));
   const speechRecognitionRef = useRef<SpeechRecognitionLike | null>(null);
   const voicePauseRequestedRef = useRef(false);
   const voiceBaseDraftRef = useRef("");
@@ -340,7 +340,7 @@ export default function ClyrionApp({ section }: { section: Section }) {
 
   useEffect(() => {
     if (!isListening || !navigator.mediaDevices?.getUserMedia) {
-      setVoiceLevels(Array(18).fill(3));
+      setVoiceLevels(Array(48).fill(3));
       return;
     }
 
@@ -366,9 +366,9 @@ export default function ClyrionApp({ section }: { section: Section }) {
         const updateLevels = () => {
           if (cancelled) return;
           analyser.getByteTimeDomainData(samples);
-          const bars = Array.from({ length: 18 }, (_, barIndex) => {
-            const start = Math.floor((barIndex / 18) * samples.length);
-            const end = Math.floor(((barIndex + 1) / 18) * samples.length);
+          const bars = Array.from({ length: 48 }, (_, barIndex) => {
+            const start = Math.floor((barIndex / 48) * samples.length);
+            const end = Math.floor(((barIndex + 1) / 48) * samples.length);
             let energy = 0;
             for (let sampleIndex = start; sampleIndex < end; sampleIndex += 1) {
               const amplitude = (samples[sampleIndex] - 128) / 128;
@@ -383,7 +383,7 @@ export default function ClyrionApp({ section }: { section: Section }) {
         if (audioContext.state === "suspended") await audioContext.resume();
         if (!cancelled) frame = window.requestAnimationFrame(updateLevels);
       } catch {
-        if (!cancelled) setVoiceLevels(Array(18).fill(3));
+        if (!cancelled) setVoiceLevels(Array(48).fill(3));
       }
     };
 
@@ -1025,11 +1025,15 @@ Clyrion AI | Think clearly. Build what matters.`;
         .cl-voice-button.is-listening svg{stroke:#ff7777}
         .cl-voice-button.is-paused{color:#fff;background:rgba(255,255,255,.1);border-radius:50%}
         .cl-voice-button.is-paused svg{stroke:#fff}
-        .cl-voice-status{display:flex;align-items:center;gap:9px;padding:2px 2px 8px;color:rgba(255,255,255,.58);font-size:11px;letter-spacing:.01em}
-        .cl-voice-status-label{min-width:104px}
-        .cl-voice-wave{height:20px;display:flex;align-items:center;gap:3px}
-        .cl-voice-wave span{display:block;width:2px;height:4px;border-radius:3px;background:#e45b55;opacity:.8}
-        .cl-voice-wave span{transition:height 55ms linear,opacity 55ms linear}
+        .cl-voice-status{display:flex;align-items:center;flex:1 1 auto;min-width:0;height:42px;padding:0 2px;overflow:hidden}
+        .cl-voice-wave{width:100%;height:100%;display:flex;align-items:center;justify-content:space-between;gap:2px}
+        .cl-voice-wave span{display:block;flex:1 1 0;width:auto;min-width:2px;max-width:5px;height:3px;border-radius:999px;background:#ed514b;opacity:.95;transition:height 55ms linear}
+        .cl-composer.is-voice-active{gap:7px}
+        .cl-composer.is-voice-active>.cl-composer-tools:first-child{display:flex;flex:0 0 auto}
+        .cl-composer.is-voice-active>.cl-composer-tools:first-child .cl-tools-left{display:flex}
+        .cl-composer.is-voice-active>textarea{display:none}
+        .cl-composer.is-voice-active>.cl-voice-status{order:1}
+        .cl-composer.is-voice-active>.cl-composer-tools:last-child{order:2}
         @keyframes cl-mic-pulse{0%,100%{box-shadow:0 0 0 0 rgba(230,65,65,.18)}50%{box-shadow:0 0 0 6px rgba(230,65,65,0)}}
         .cl-send{width:30px;height:30px;border:0;border-radius:50%;background:var(--red);color:#fff;font-size:18px;line-height:1}
         .cl-send:hover{background:#8e1818}
@@ -1207,7 +1211,7 @@ Clyrion AI | Think clearly. Build what matters.`;
             )}
             {notice && <div className="cl-notice" role="status">{notice}</div>}
             <div className="cl-composer-wrap">
-              <div className="cl-composer">
+              <div className={`cl-composer${isListening || isVoicePaused ? " is-voice-active" : ""}`}>
                 <div className="cl-composer-tools">
                   <div className="cl-tools-left"><button className="cl-tool cl-plus-button" onClick={() => setNotice("Attachments and additional actions will be available here soon.")} aria-label="Add attachment" title="Add">＋</button></div>
                 </div>
