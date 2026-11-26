@@ -452,11 +452,12 @@ export default function ClyrionApp({ section }: { section: Section }) {
     setIsSending(false);
   };
 
-  const regenerateAssistant = async (messageIndex: number) => {
-    const previousUser = [...messages.slice(0, messageIndex)].reverse().find((message) => message.role === "user");
-    if (!previousUser || isSendingRef.current) return;
+  const sendMessage = async () => {
+    const value = draft.trim();
+    if (!value || isSendingRef.current) return;
 
-    const activeSessionId = s   // leave the composer permanently stuck.
+    // Lock synchronously so rapid taps cannot submit duplicate messages or
+    // leave the composer permanently stuck.
     isSendingRef.current = true;
     setIsSending(true);
 
