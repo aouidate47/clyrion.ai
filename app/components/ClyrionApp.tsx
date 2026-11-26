@@ -509,7 +509,7 @@ export default function ClyrionApp({ section }: { section: Section }) {
                 <div className="cl-composer-tools">
                   <div className="cl-tools-left"><button className="cl-tool cl-plus-button" onClick={() => setNotice("Attachments and additional actions will be available here soon.")} aria-label="Add attachment" title="Add">＋</button></div>
                 </div>
-                <textarea ref={textareaRef} rows={1} value={draft} onChange={(event) => setDraft(event.target.value)} onKeyDown={(event) => { if (event.key === "Enter" && !event.shiftKey) { event.preventDefault(); sendMessage(); } }} placeholder="Message Clyrion..." aria-label="Message Clyrion" disabled={isSending} />
+                <textarea ref={textareaRef} rows={1} value={draft} onChange={(event) => setDraft(event.target.value)} onKeyDown={(event) => { if (event.key === "Enter" && !event.shiftKey) { event.preventDefault(); sendMessage(); } }} placeholder="Message Clyrion..." aria-label="Message Clyrion" />
                 <div className="cl-composer-tools">
                   <div className="cl-tools-right"><button className="cl-tool cl-voice-button" onClick={() => setNotice("Voice input will be available soon.")} aria-label="Voice input" title="Voice input"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="12" rx="3" /><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3m-4 0h8" /></svg></button><button className="cl-send" onClick={sendMessage} disabled={!draft.trim() || isSending} aria-label="Send message" title="Send">{isSending ? "…" : "↑"}</button></div>
                 </div>
