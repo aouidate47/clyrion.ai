@@ -6,6 +6,8 @@ export const dynamic = "force-dynamic";
 type ChatRequest = {
   message?: unknown;
   sessionId?: unknown;
+  isEdit?: unknown;
+  editedMessageId?: unknown;
 };
 
 export async function POST(request: NextRequest) {
@@ -59,6 +61,10 @@ export async function POST(request: NextRequest) {
       body: JSON.stringify({
         message: body.message.trim(),
         sessionId: body.sessionId,
+        isEdit: body.isEdit === true,
+        ...(body.isEdit === true && typeof body.editedMessageId === "string"
+          ? { editedMessageId: body.editedMessageId.slice(0, 200) }
+          : {}),
         companyContext: {
           company: "Clyrion AI",
           team: [
