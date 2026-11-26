@@ -973,6 +973,7 @@ Clyrion AI | Think clearly. Build what matters.`;
         .cl-inline-message-editor{position:absolute;top:0;right:0;z-index:14;box-sizing:border-box;display:flex;flex-direction:column;width:min(420px,calc(100vw - 40px));max-width:calc(100vw - 40px);min-width:0;padding:12px;border:1px solid rgba(255,255,255,.2);border-radius:20px;background:rgba(39,39,39,.98);box-shadow:0 12px 34px rgba(0,0,0,.48)}
         .cl-inline-message-editor textarea{box-sizing:border-box;display:block;width:100%;min-width:0;min-height:72px;max-height:220px;resize:vertical;padding:10px 11px;border:1px solid rgba(255,255,255,.12);border-radius:12px;outline:none;background:rgba(255,255,255,.06);color:#fff;font:14px/1.55 "DM Sans",system-ui,sans-serif}
         .cl-inline-message-editor textarea:focus{border-color:rgba(228,91,85,.65)}
+        @media(max-width:680px){.cl-inline-message-editor textarea{font-size:16px!important;line-height:1.5}}
         .cl-inline-edit-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:10px}
         .cl-inline-edit-actions button{min-height:36px;padding:0 12px;border:1px solid rgba(255,255,255,.12);border-radius:10px;background:rgba(255,255,255,.06);color:rgba(255,255,255,.8);font-size:12px}
         .cl-inline-edit-actions button.primary{border-color:rgba(228,91,85,.5);background:#B41F1F;color:#fff;font-weight:600}
