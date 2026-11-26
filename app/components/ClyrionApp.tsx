@@ -1,10 +1,18 @@
 "use client";
 
 import Link from "next/link";
-import { useState, type ComponentType, type ReactNode, type SVGProps } from "react";
+import { useEffect, useState, type ComponentType, type ReactNode, type SVGProps } from "react";
 
 type Section = "workspace" | "chat" | "automation" | "models" | "agents";
 type Message = { role: "user" | "assistant"; text: string };
+
+function getFounderGreeting() {
+  const hour = new Date().getHours();
+  if (hour >= 5 && hour < 12) return "good morning founder";
+  if (hour >= 12 && hour < 18) return "good afternoon founder";
+  if (hour >= 18 && hour < 22) return "good evening founder";
+  return "hello, night owl";
+}
 
 /* -------------------------------------------------------------------------- */
 /*  Clyrion product icons (same set as the home page / Products menu)          */
@@ -155,6 +163,14 @@ export default function ClyrionApp({ section }: { section: Section }) {
   const [notice, setNotice] = useState("");
   const [sessionId, setSessionId] = useState("");
   const [isSending, setIsSending] = useState(false);
+  const [greeting, setGreeting] = useState("good morning founder");
+
+  useEffect(() => {
+    const updateGreeting = () => setGreeting(getFounderGreeting());
+    updateGreeting();
+    const interval = window.setInterval(updateGreeting, 60_000);
+    return () => window.clearInterval(interval);
+  }, []);
 
   const isChatView = section === "workspace" || section === "chat";
   const page = isChatView ? null : sectionData[section];
@@ -404,7 +420,7 @@ export default function ClyrionApp({ section }: { section: Section }) {
               {messages.length === 0 ? (
                 <div className="cl-empty">
                   <img className="cl-empty-logo" src="/clyrion-mark-red.svg" alt="Clyrion" />
-                  <h1 className="cl-empty-title">good morning founder</h1>
+                  <h1 className="cl-empty-title">{greeting}</h1>
                 </div>
               ) : messages.map((message, index) => <div key={index} className={`cl-message ${message.role}`}>{message.text}</div>)}
             </div>
