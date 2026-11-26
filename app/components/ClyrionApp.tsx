@@ -320,7 +320,7 @@ export default function ClyrionApp({ section }: { section: Section }) {
   const [greeting, setGreeting] = useState("good morning founder");
   const [isListening, setIsListening] = useState(false);
   const [isVoicePaused, setIsVoicePaused] = useState(false);
-  const [voiceLevels, setVoiceLevels] = useState<number[]>(() => Array(48).fill(3));
+  const [voiceLevels, setVoiceLevels] = useState<number[]>(() => Array(48).fill(2));
   const speechRecognitionRef = useRef<SpeechRecognitionLike | null>(null);
   const voicePauseRequestedRef = useRef(false);
   const voiceBaseDraftRef = useRef("");
@@ -340,7 +340,7 @@ export default function ClyrionApp({ section }: { section: Section }) {
 
   useEffect(() => {
     if (!isListening || !navigator.mediaDevices?.getUserMedia) {
-      setVoiceLevels(Array(48).fill(3));
+      setVoiceLevels(Array(48).fill(2));
       return;
     }
 
@@ -359,31 +359,33 @@ export default function ClyrionApp({ section }: { section: Section }) {
         audioContext = new AudioContext();
         const source = audioContext.createMediaStreamSource(stream);
         const analyser = audioContext.createAnalyser();
-        analyser.fftSize = 512;
-        analyser.smoothingTimeConstant = 0.72;
+        analyser.fftSize = 1024;
+        analyser.smoothingTimeConstant = 0.78;
         source.connect(analyser);
         const samples = new Uint8Array(analyser.fftSize);
+
         const updateLevels = () => {
           if (cancelled) return;
           analyser.getByteTimeDomainData(samples);
-          const bars = Array.from({ length: 48 }, (_, barIndex) => {
-            const start = Math.floor((barIndex / 48) * samples.length);
-            const end = Math.floor(((barIndex + 1) / 48) * samples.length);
-            let energy = 0;
-            for (let sampleIndex = start; sampleIndex < end; sampleIndex += 1) {
-              const amplitude = (samples[sampleIndex] - 128) / 128;
-              energy += amplitude * amplitude;
-            }
-            const rms = Math.sqrt(energy / Math.max(1, end - start));
-            return Math.max(3, Math.min(19, 3 + rms * 115));
-          });
-          setVoiceLevels(bars);
+          let energy = 0;
+          for (let i = 0; i < samples.length; i += 1) {
+            const amplitude = (samples[i] - 128) / 128;
+            energy += amplitude * amplitude;
+          }
+          const rms = Math.sqrt(energy / samples.length);
+          const aboveNoise = Math.max(0, rms - 0.012);
+          const intensity = Math.min(1, aboveNoise / 0.17);
+          const nextHeight = 2 + Math.pow(intensity, 0.82) * 28;
+
+          // Shift the waveform history left and append the newest mic level.
+          setVoiceLevels((previous) => [...previous.slice(1), nextHeight]);
           frame = window.requestAnimationFrame(updateLevels);
         };
+
         if (audioContext.state === "suspended") await audioContext.resume();
         if (!cancelled) frame = window.requestAnimationFrame(updateLevels);
       } catch {
-        if (!cancelled) setVoiceLevels(Array(48).fill(3));
+        if (!cancelled) setVoiceLevels(Array(48).fill(2));
       }
     };
 
@@ -1026,8 +1028,8 @@ Clyrion AI | Think clearly. Build what matters.`;
         .cl-voice-button.is-paused{color:#fff;background:rgba(255,255,255,.1);border-radius:50%}
         .cl-voice-button.is-paused svg{stroke:#fff}
         .cl-voice-status{display:flex;align-items:center;flex:1 1 auto;min-width:0;height:42px;padding:0 2px;overflow:hidden}
-        .cl-voice-wave{width:100%;height:100%;display:flex;align-items:center;justify-content:space-between;gap:2px}
-        .cl-voice-wave span{display:block;flex:1 1 0;width:auto;min-width:2px;max-width:5px;height:3px;border-radius:999px;background:#ed514b;opacity:.95;transition:height 55ms linear}
+        .cl-voice-wave{width:100%;height:100%;display:flex;align-items:center;justify-content:stretch;gap:2px;overflow:hidden}
+        .cl-voice-wave span{display:block;flex:1 1 0;width:0;min-width:2px;max-width:5px;height:2px;flex-shrink:0;border-radius:999px;background:#ed514b;opacity:.95;transition:height 45ms linear}
         .cl-composer.is-voice-active{gap:7px}
         .cl-composer.is-voice-active>.cl-composer-tools:first-child{display:flex;flex:0 0 auto}
         .cl-composer.is-voice-active>.cl-composer-tools:first-child .cl-tools-left{display:flex}
