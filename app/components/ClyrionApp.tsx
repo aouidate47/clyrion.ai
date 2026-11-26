@@ -451,6 +451,26 @@ export default function ClyrionApp({ section }: { section: Section }) {
     setShowScrollToBottom(distanceFromBottom > 140);
   };
 
+  const playMessageHoldFeedback = () => {
+    try {
+      const audio = new window.AudioContext();
+      const oscillator = audio.createOscillator();
+      const gain = audio.createGain();
+      oscillator.type = "sine";
+      oscillator.frequency.setValueAtTime(760, audio.currentTime);
+      gain.gain.setValueAtTime(0.0001, audio.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.018, audio.currentTime + 0.004);
+      gain.gain.exponentialRampToValueAtTime(0.0001, audio.currentTime + 0.045);
+      oscillator.connect(gain);
+      gain.connect(audio.destination);
+      oscillator.start();
+      oscillator.stop(audio.currentTime + 0.05);
+      oscillator.onended = () => { void audio.close(); };
+    } catch {
+      // Audio feedback is optional; the visual and supported vibration cues remain.
+    }
+  };
+
   const startUserMessagePress = (index: number) => {
     if (messagePressTimerRef.current) window.clearTimeout(messagePressTimerRef.current);
     setPressedUserMessageIndex(index);
@@ -460,6 +480,7 @@ export default function ClyrionApp({ section }: { section: Section }) {
       // Android browsers may expose native vibration. iOS Safari does not
       // expose the Taptic Engine to web pages, so use a short spring animation.
       if ("vibrate" in navigator) navigator.vibrate(12);
+      playMessageHoldFeedback();
       messagePressTimerRef.current = null;
     }, 520);
   };
