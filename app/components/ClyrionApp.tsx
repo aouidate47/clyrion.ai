@@ -1018,7 +1018,7 @@ Clyrion AI | Think clearly. Build what matters.`;
         .cl-profile small{display:block;margin-top:2px;color:rgba(255,255,255,.4);font-size:11px}
 
         .cl-app.is-collapsed .cl-brand strong,.cl-app.is-collapsed .cl-new span:not(.cl-plus),.cl-app.is-collapsed .cl-side-label,.cl-app.is-collapsed .cl-nav a span:not(.cl-icon),.cl-app.is-collapsed .cl-side-action span:not(.cl-icon),.cl-app.is-collapsed .cl-recent,.cl-app.is-collapsed .cl-profile>div:not(.cl-avatar){display:none}
-        .cl-app.is-collapsed .cl-brand{justify-content:space-between;gap:2px;padding:4px 0 12px}.cl-app.is-collapsed .cl-brand img{width:24px;height:24px}.cl-app.is-collapsed .cl-collapse{display:grid;flex:none;width:28px;height:28px;padding:0}.cl-app.is-collapsed .cl-collapse svg{width:20px;height:20px}
+        .cl-brand-toggle{display:none}.cl-app.is-collapsed .cl-brand{justify-content:center;gap:0;padding:4px 0 12px}.cl-app.is-collapsed .cl-brand>img,.cl-app.is-collapsed .cl-collapse{display:none}.cl-app.is-collapsed .cl-brand-toggle{position:relative;display:grid;place-items:center;width:38px;height:38px;flex:none;padding:0;border:0;border-radius:10px;background:transparent;color:rgba(255,255,255,.82);cursor:pointer}.cl-brand-toggle img{width:24px;height:24px;object-fit:contain;transition:opacity .14s}.cl-brand-toggle svg{position:absolute;width:22px;height:22px;opacity:0;transition:opacity .14s}.cl-brand-toggle:hover{background:#1b1b1b}.cl-brand-toggle:hover img{opacity:0}.cl-brand-toggle:hover svg{opacity:1}.cl-brand-toggle:focus-visible{outline:2px solid rgba(255,255,255,.65);outline-offset:2px}
         .cl-app.is-collapsed .cl-new,.cl-app.is-collapsed .cl-nav a,.cl-app.is-collapsed .cl-side-action{justify-content:center;padding:0}
         .cl-app.is-collapsed .cl-profile{justify-content:center}
 
@@ -1270,9 +1270,18 @@ Clyrion AI | Think clearly. Build what matters.`;
 
       <aside className="cl-sidebar">
         <div className="cl-brand">
-          <img src="/clyrion-mark-red.svg" alt="" />
-          <strong>Clyrion</strong>
-          <button type="button" className="cl-collapse" onClick={() => setCollapsed((v) => !v)} aria-label="Toggle sidebar" title="Collapse sidebar"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3.5" y="4" width="17" height="16" rx="2"/><path d="M9 4v16"/></svg></button>
+          {collapsed ? (
+            <button type="button" className="cl-brand-toggle" onClick={() => setCollapsed(false)} aria-label="Expand sidebar" title="Expand sidebar">
+              <img src="/clyrion-mark-red.svg" alt="" />
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3.5" y="4" width="17" height="16" rx="2"/><path d="M9 4v16"/></svg>
+            </button>
+          ) : (
+            <>
+              <img src="/clyrion-mark-red.svg" alt="" />
+              <strong>Clyrion</strong>
+              <button type="button" className="cl-collapse" onClick={() => setCollapsed(true)} aria-label="Collapse sidebar" title="Collapse sidebar"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3.5" y="4" width="17" height="16" rx="2"/><path d="M9 4v16"/></svg></button>
+            </>
+          )}
         </div>
         <button type="button" className="cl-new" onClick={startNewChat}><span className="cl-plus">＋</span><span>New chat</span></button>
         <div className="cl-side-label">YOUR WORKSPACE</div>
