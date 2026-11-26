@@ -4,12 +4,10 @@ import { useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
-  createUserWithEmailAndPassword,
   isSignInWithEmailLink,
   sendSignInLinkToEmail,
   signInWithEmailLink,
   signInWithPopup,
-  signOut,
 } from "firebase/auth";
 import { getAppleProvider, getFirebaseAuth, getGoogleProvider } from "@/lib/firebase/client";
 
@@ -35,7 +33,9 @@ export default function LoginPage() {
       body: JSON.stringify({ idToken: await user.getIdToken() }),
     });
     if (!response.ok) throw new Error("Clyrion could not establish a secure session. Check Firebase Admin configuration.");
-    router.replace(safeNext);
+    const next = new URLSearchParams(window.location.search).get("next");
+    const destination = next && next.startsWith("/") && !next.startsWith("//") ? next : safeNext;
+    router.replace(destination);
     router.refresh();
   }
 
