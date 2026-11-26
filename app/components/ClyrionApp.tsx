@@ -167,14 +167,6 @@ export default function ClyrionApp({ section }: { section: Section }) {
   const [greeting, setGreeting] = useState("good morning founder");
 
   useEffect(() => {
-    const textarea = textareaRef.current;
-    if (!textarea) return;
-    textarea.style.height = "22px";
-    textarea.style.height = `${Math.min(textarea.scrollHeight, 120)}px`;
-    textarea.style.overflowY = textarea.scrollHeight > 120 ? "auto" : "hidden";
-  }, [draft]);
-
-  useEffect(() => {
     const updateGreeting = () => setGreeting(getFounderGreeting());
     updateGreeting();
     const interval = window.setInterval(updateGreeting, 60_000);
@@ -313,7 +305,7 @@ export default function ClyrionApp({ section }: { section: Section }) {
         .cl-composer-wrap{width:min(100%,768px);flex:none;padding:8px 0 18px}
         .cl-composer{display:flex;align-items:flex-end;gap:7px;padding:5px 8px;border:1px solid rgba(255,255,255,.1);border-radius:20px;background:var(--bg)}
         .cl-composer:focus-within{border-color:rgba(228,91,85,.5);box-shadow:0 0 0 3px rgba(180,31,31,.14)}
-        .cl-composer textarea{display:block;flex:1;min-width:0;width:100%;height:22px;min-height:22px;max-height:120px;margin:4px 0;resize:none;overflow-y:hidden;border:0;outline:0;background:transparent;color:var(--text);font:14px/1.5 "DM Sans",system-ui,sans-serif;transition:height .1s ease}
+        .cl-composer textarea{display:block;flex:1;min-width:0;width:100%;height:22px;min-height:22px;max-height:22px;margin:4px 0;resize:none;overflow-x:hidden;overflow-y:auto;border:0;outline:0;background:transparent;color:var(--text);font:14px/1.5 "DM Sans",system-ui,sans-serif}
         .cl-composer textarea::placeholder{color:rgba(255,255,255,.3)}
         .cl-composer-tools{display:flex;align-items:center;justify-content:space-between;gap:4px;flex:none}
         .cl-tools-left,.cl-tools-right{display:flex;align-items:center;gap:4px}
