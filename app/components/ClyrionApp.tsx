@@ -474,7 +474,7 @@ export default function ClyrionApp({ section }: { section: Section }) {
         .cl-chat-menu{isolation:isolate;z-index:121!important;background:#171717!important;background-color:#171717!important;background-image:none!important;opacity:1!important;overflow:hidden}
         .cl-chat-menu:before{content:""!important;position:absolute;inset:0;z-index:0;border-radius:inherit;background:#171717!important;opacity:1!important;pointer-events:none}
         .cl-chat-menu>*{position:relative;z-index:1}
-        .cl-chat-menu{position:absolute;z-index:100;width:284px;max-width:calc(100vw - 24px);padding:10px;border:1px solid rgba(255,255,255,.18);border-radius:18px;background:#171717!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-shadow:0 20px 56px rgba(0,0,0,.78),inset 0 1px 0 rgba(255,255,255,.07)}
+        .cl-chat-menu{position:absolute;top:calc(100% + 10px);right:0;z-index:100;width:284px;max-width:calc(100vw - 24px);padding:10px;border:1px solid rgba(255,255,255,.18);border-radius:18px;background:#171717!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-shadow:0 20px 56px rgba(0,0,0,.78),inset 0 1px 0 rgba(255,255,255,.07)}
         .cl-chat-menu:before{content:none}
         .cl-chat-menu button{min-height:46px;padding:11px 12px;border-radius:11px;color:rgba(255,255,255,.92);font-size:15px;font-weight:500;line-height:1.35;gap:12px}
         .cl-chat-menu button svg{width:19px;height:19px;flex:0 0 19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;opacity:.94}
