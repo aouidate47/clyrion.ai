@@ -538,7 +538,7 @@ Clyrion AI | Think clearly. Build what matters.`;
         }
       };
       recognition.onerror = (event) => {
-        if (voicePauseRequestedRef.current) return;
+        if (speechRecognitionRef.current !== recognition || voicePauseRequestedRef.current) return;
         setIsListening(false);
         setIsVoicePaused(false);
         speechRecognitionRef.current = null;
@@ -550,6 +550,7 @@ Clyrion AI | Think clearly. Build what matters.`;
         setNotice(message);
       };
       recognition.onend = () => {
+        if (speechRecognitionRef.current !== recognition) return;
         speechRecognitionRef.current = null;
         setIsListening(false);
         if (voicePauseRequestedRef.current) {
