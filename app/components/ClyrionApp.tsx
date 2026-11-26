@@ -281,7 +281,7 @@ export default function ClyrionApp({ section }: { section: Section }) {
         .cl-conversation{width:min(100%,820px);flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;display:flex;flex-direction:column;padding:36px 4px 22px}
         .cl-empty{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:30px 10px 50px}
         .cl-orb{width:49px;height:49px;display:grid;place-items:center;border-radius:16px;background:linear-gradient(145deg,#B41F1F,#6d1313);color:#fff;font:500 25px "Lora",serif;box-shadow:0 8px 25px rgba(180,31,31,.3)}
-        .cl-empty h1{margin:21px 0 8px;font:600 30px/1.15 "Lora",Georgia,serif;letter-spacing:-.01em;color:#fff}
+        .cl-empty-logo{display:block;width:96px;height:96px;object-fit:contain;background:transparent;flex:none}
         .cl-empty p{max-width:440px;margin:0;color:rgba(255,255,255,.45);font-size:13.5px;line-height:1.7}
         .cl-suggestions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;width:min(100%,560px);margin-top:25px}
         .cl-suggestions button{min-height:54px;padding:10px 14px;border:1px solid rgba(255,255,255,.08);border-radius:12px;background:rgba(255,255,255,.03);color:rgba(255,255,255,.7);text-align:left;font-size:13px;line-height:1.45;transition:border-color .15s,background .15s}
@@ -402,14 +402,7 @@ export default function ClyrionApp({ section }: { section: Section }) {
             <div className="cl-conversation">
               {messages.length === 0 ? (
                 <div className="cl-empty">
-                  <div className="cl-orb">✳</div>
-                  <h1>What can I help you with?</h1>
-                  <p>Ask a question, explore an idea, write something or work through a task. Your AI workspace starts here.</p>
-                  <div className="cl-suggestions">
-                    {["Help me plan a new project", "Summarize a document", "Research a topic", "Write or improve something"].map((suggestion) => (
-                      <button type="button" key={suggestion} onClick={() => setDraft(suggestion)}>{suggestion} <span>↗</span></button>
-                    ))}
-                  </div>
+                  <img className="cl-empty-logo" src="/clyrion-mark-red.svg" alt="Clyrion" />
                 </div>
               ) : messages.map((message, index) => <div key={index} className={`cl-message ${message.role}`}>{message.text}</div>)}
             </div>
