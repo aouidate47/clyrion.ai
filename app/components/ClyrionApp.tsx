@@ -990,29 +990,29 @@ Clyrion AI | Think clearly. Build what matters.`;
         .cl-app h1,.cl-app h2,.cl-app strong.cl-serif{font-family:"Lora",Georgia,serif}
 
         /* Sidebar */
-        .cl-sidebar{width:230px;flex:0 0 230px;position:sticky;top:12px;height:calc(100vh - 24px);display:flex;flex-direction:column;gap:4px;padding:12px 8px;overflow:auto;background:var(--side);border:1px solid rgba(255,255,255,.05);border-radius:16px;transition:width .2s,flex-basis .2s}
+        .cl-sidebar{width:clamp(270px,20.75vw,398px);flex:0 0 clamp(270px,20.75vw,398px);position:sticky;top:0;height:var(--cl-viewport-height,100dvh);margin:-12px 0 -12px -12px;display:flex;flex-direction:column;gap:4px;padding:12px 8px 14px;overflow:auto;background:#000;border:0;border-right:1px solid rgba(255,255,255,.12);border-radius:0;transition:width .2s,flex-basis .2s}
         .cl-app.is-collapsed .cl-sidebar{width:76px;flex-basis:76px}
-        .cl-brand{display:flex;align-items:center;gap:10px;padding:4px 8px 12px;min-width:0}
-        .cl-brand img{width:32px;height:32px;object-fit:contain;flex:none}
-        .cl-brand strong{font:600 21px "Lora",Georgia,serif;color:#fff}
-        .cl-collapse{margin-left:auto;width:28px;height:28px;border:0;border-radius:7px;background:transparent;color:rgba(255,255,255,.4);font-size:17px}
+        .cl-brand{display:flex;align-items:center;gap:10px;padding:2px 8px 18px;min-width:0;min-height:48px}
+        .cl-brand img{width:30px;height:30px;object-fit:contain;flex:none}
+        .cl-brand strong{font:600 21px "DM Sans",system-ui,sans-serif;color:#f5f5f5;letter-spacing:-.035em}
+        .cl-collapse{margin-left:auto;width:32px;height:32px;display:grid;place-items:center;border:0;border-radius:8px;background:transparent;color:rgba(255,255,255,.68);font-size:17px}
         .cl-collapse:hover{background:rgba(255,255,255,.06);color:rgba(255,255,255,.85)}
-        .cl-new{height:42px;width:100%;display:flex;align-items:center;gap:10px;padding:0 12px;border:1px solid rgba(255,255,255,.08);border-radius:10px;background:rgba(255,255,255,.03);color:rgba(255,255,255,.85);font-size:13px;font-weight:500;text-align:left}
+        .cl-new{height:42px;min-height:42px;width:100%;display:flex;align-items:center;gap:10px;padding:0 12px;border:0;border-radius:10px;background:#1b1b1b;color:rgba(255,255,255,.94);font-size:14px;font-weight:500;text-align:left}
         .cl-new:hover{background:rgba(255,255,255,.06)}
-        .cl-new .cl-plus{font-size:20px;line-height:1;color:var(--red2)}
-        .cl-side-label{margin:18px 10px 6px;color:rgba(255,255,255,.3);font-size:10px;font-weight:700;letter-spacing:.14em}
-        .cl-nav{display:flex;flex-direction:column;gap:4px}
-        .cl-nav a,.cl-side-action{height:40px;width:100%;display:flex;align-items:center;gap:12px;padding:0 12px;border:0;border-radius:8px;background:transparent;color:rgba(255,255,255,.5);text-decoration:none;font-size:13.5px;font-weight:500;text-align:left;transition:background .15s,color .15s}
-        .cl-nav a:hover,.cl-side-action:hover{background:rgba(255,255,255,.04);color:rgba(255,255,255,.85)}
-        .cl-nav a.active{background:rgba(255,255,255,.08);color:#fff}
+        .cl-new .cl-plus{font-size:20px;line-height:1;color:rgba(255,255,255,.92)}
+        .cl-side-label{margin:18px 10px 6px;color:rgba(255,255,255,.58);font-size:12px;font-weight:500;letter-spacing:0}
+        .cl-nav{display:flex;flex-direction:column;gap:2px}
+        .cl-nav a,.cl-side-action{height:40px;min-height:40px;width:100%;display:flex;align-items:center;gap:12px;padding:0 12px;border:0;border-radius:9px;background:transparent;color:rgba(255,255,255,.78);text-decoration:none;font-size:14px;font-weight:400;text-align:left;transition:background .15s,color .15s}
+        .cl-nav a:hover,.cl-side-action:hover{background:#171717;color:#fff}
+        .cl-nav a.active{background:#1b1b1b;color:#fff}
         .cl-icon{width:18px;height:18px;flex:none;display:inline-grid;place-items:center}
         .cl-icon svg{width:18px;height:18px}
-        .cl-recent{display:flex;flex-direction:column;gap:2px}
-        .cl-recent button{height:34px;padding:0 12px;border:0;border-radius:8px;background:transparent;color:rgba(255,255,255,.45);text-align:left;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-        .cl-recent button:hover{background:rgba(255,255,255,.04);color:rgba(255,255,255,.85)}
+        .cl-recent{display:flex;flex-direction:column;gap:2px;min-height:0}
+        .cl-recent button{height:40px;min-height:40px;padding:0 12px;border:0;border-radius:8px;background:transparent;color:rgba(255,255,255,.78);text-align:left;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+        .cl-recent button:hover{background:#171717;color:#fff}
         .cl-side-bottom{margin-top:auto}
-        .cl-side-footer{padding:8px 0;border-top:1px solid var(--line)}
-        .cl-profile{display:flex;align-items:center;gap:10px;padding:10px;border:1px solid rgba(255,255,255,.06);border-radius:12px;background:rgba(255,255,255,.03)}
+        .cl-side-footer{padding:8px 0;border-top:0}
+        .cl-profile{display:flex;align-items:center;gap:10px;padding:10px 8px;border:0;border-radius:10px;background:transparent}
         .cl-avatar{width:32px;height:32px;flex:none;display:grid;place-items:center;border-radius:50%;background:linear-gradient(135deg,#B41F1F,#6d1313);color:#fff;font-size:11px;font-weight:600}
         .cl-profile b{display:block;color:rgba(255,255,255,.85);font-size:12px;font-weight:500}
         .cl-profile small{display:block;margin-top:2px;color:rgba(255,255,255,.4);font-size:11px}
@@ -1216,7 +1216,7 @@ Clyrion AI | Think clearly. Build what matters.`;
         .cl-card p{margin:0;color:rgba(255,255,255,.5);font-size:13px;line-height:1.65}
         .cl-page-action{margin-top:14px;padding:14px 16px;border:1px solid var(--line);border-radius:16px;background:var(--panel);color:rgba(255,255,255,.45);font-size:12.5px;line-height:1.6}
 
-        @media(max-width:900px){.cl-sidebar{width:210px;flex-basis:210px}.cl-card-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+        @media(max-width:900px){.cl-sidebar{width:300px;flex-basis:300px}.cl-card-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
         @media(max-width:680px){
           .cl-app{padding:8px;gap:0}
           .cl-sidebar{position:fixed;top:0;bottom:0;left:0;height:auto;width:275px;flex-basis:275px;border-radius:0 16px 16px 0;transform:translateX(-105%);box-shadow:15px 0 40px rgba(0,0,0,.5);transition:transform .2s;z-index:50}
@@ -1272,7 +1272,7 @@ Clyrion AI | Think clearly. Build what matters.`;
         <div className="cl-brand">
           <img src="/clyrion-mark-red.svg" alt="" />
           <strong>Clyrion</strong>
-          <button type="button" className="cl-collapse" onClick={() => setCollapsed((v) => !v)} aria-label="Toggle sidebar">☰</button>
+          <button type="button" className="cl-collapse" onClick={() => setCollapsed((v) => !v)} aria-label="Toggle sidebar" title="Collapse sidebar"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3.5" y="4" width="17" height="16" rx="2"/><path d="M9 4v16"/></svg></button>
         </div>
         <button type="button" className="cl-new" onClick={startNewChat}><span className="cl-plus">＋</span><span>New chat</span></button>
         <div className="cl-side-label">YOUR WORKSPACE</div>
