@@ -397,8 +397,6 @@ export default function ClyrionApp({ section }: { section: Section }) {
           </div>
           <div className="cl-top-right">
             <span className="cl-status"><i />Workspace ready</span>
-            <Link href="/automation" className="cl-connect">Connect</Link>
-            <span className="cl-top-avatar">AA</span>
           </div>
         </header>
 
