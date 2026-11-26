@@ -754,11 +754,10 @@ Clyrion AI | Think clearly. Build what matters.`;
         setIsListening(false);
         setIsVoicePaused(false);
         speechRecognitionRef.current = null;
-        const message = event.error === "not-allowed"
-          ? "Microphone access is blocked. Allow microphone access in your browser settings."
-          : event.error === "no-speech"
-            ? "No speech detected. Tap the microphone and try again."
-            : "Voice input stopped. Please try again.";
+        if (event.error === "not-allowed") return;
+        const message = event.error === "no-speech"
+          ? "No speech detected. Tap the microphone and try again."
+          : "Voice input stopped. Please try again.";
         setNotice(message);
       };
       recognition.onend = () => {
