@@ -179,12 +179,36 @@ function highlightCode(source: string) {
   return parts;
 }
 
+function renderAssistantInline(source: string): ReactNode[] {
+  const parts = source.split(/(\\*\\*[^*]+\\*\\*|\\*[^*]+\\*)/g);
+  return parts.filter(Boolean).map((part, index) => {
+    if (part.startsWith("**") && part.endsWith("**")) {
+      return <strong key={index}>{part.slice(2, -2)}</strong>;
+    }
+    if (part.startsWith("*") && part.endsWith("*")) {
+      return <span key={index}>{part.slice(1, -1)}</span>;
+    }
+    return <span key={index}>{part.replace(/(^|\\s)#+(?=\\s|$)/g, "$1").replace(/(^|\\s)\\*{1,2}(?=\\s|$)/g, "$1")}</span>;
+  });
+}
+
+function AssistantText({ text }: { text: string }) {
+  const blocks = text.trim().split(/\\n\\s*\\n/);
+  return <div className="cl-message-text">{blocks.map((block, index) => {
+    const lines = block.split("\\n");
+    const isHeading = lines.length === 1 && /^\\s*#{1,6}\\s+/.test(lines[0]);
+    const cleaned = lines.map((line) => line.replace(/^\\s*#{1,6}\\s+/, "").replace(/^\\s*[-+]\\s+/, ""));
+    if (isHeading) return <p key={index}><strong>{renderAssistantInline(cleaned[0])}</strong></p>;
+    return <p key={index}>{cleaned.map((line, lineIndex) => <span key={lineIndex}>{lineIndex > 0 ? <br /> : null}{renderAssistantInline(line)}</span>)}</p>;
+  })}</div>;
+}
+
 function AssistantMessage({ text }: { text: string }) {
   const segments = text.split(/(\x60\x60\x60[\w+#.-]*\n?[\s\S]*?\x60\x60\x60)/g);
   return <div className="cl-assistant-content">{segments.map((segment, index) => {
     const match = segment.match(/^\x60\x60\x60([\w+#.-]*)\n?([\s\S]*?)\x60\x60\x60$/);
     if (match) return <div className="cl-code-block" key={index}><div className="cl-code-language">{match[1] || "code"}</div><pre><code>{highlightCode(match[2].replace(/\n$/, ""))}</code></pre></div>;
-    return segment ? <div className="cl-message-text" key={index}>{segment}</div> : null;
+    return segment ? <AssistantText key={index} text={segment} /> : null;
   })}</div>;
 }
 
