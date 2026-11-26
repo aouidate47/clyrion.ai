@@ -364,24 +364,34 @@ export default function ClyrionApp({ section }: { section: Section }) {
         source.connect(analyser);
         const samples = new Uint8Array(analyser.fftSize);
 
+        let frameCount = 0;
+        let displayedHeight = 2;
         const updateLevels = () => {
           if (cancelled) return;
           analyser.getByteTimeDomainData(samples);
           let energy = 0;
+          let peak = 0;
           for (let i = 0; i < samples.length; i += 1) {
-            const amplitude = (samples[i] - 128) / 128;
+            const amplitude = Math.abs((samples[i] - 128) / 128);
             energy += amplitude * amplitude;
+            if (amplitude > peak) peak = amplitude;
           }
           const rms = Math.sqrt(energy / samples.length);
-          const aboveNoise = Math.max(0, rms - 0.012);
-          const intensity = Math.min(1, aboveNoise / 0.17);
-          const nextHeight = 2 + Math.pow(intensity, 0.82) * 28;
+          // Speech can be quiet after iOS noise suppression. Combine RMS and
+          // short peaks, then apply enough gain to make ordinary speech visible.
+          const level = Math.max(0, rms - 0.003) * 15 + Math.max(0, peak - 0.012) * 0.22;
+          const intensity = Math.min(1, level);
+          const targetHeight = 2 + Math.pow(intensity, 0.72) * 30;
+          displayedHeight += (targetHeight - displayedHeight) * (targetHeight > displayedHeight ? 0.58 : 0.24);
 
-          // Shift the waveform history left and append the newest mic level.
-          setVoiceLevels((previous) => [...previous.slice(1), nextHeight]);
+          // Keep the history moving left even in silence; append the live
+          // volume envelope at a steady visual cadence rather than every frame.
+          frameCount += 1;
+          if (frameCount % 3 === 0) {
+            setVoiceLevels((previous) => [...previous.slice(1), Math.max(2, displayedHeight)]);
+          }
           frame = window.requestAnimationFrame(updateLevels);
         };
-
         if (audioContext.state === "suspended") await audioContext.resume();
         if (!cancelled) frame = window.requestAnimationFrame(updateLevels);
       } catch {
@@ -1019,12 +1029,10 @@ Clyrion AI | Think clearly. Build what matters.`;
         .cl-tool{height:28px;padding:0 8px;border:0;border-radius:8px;background:transparent;color:rgba(255,255,255,.45);font-size:12px}
         .cl-tool:hover{background:rgba(255,255,255,.06);color:rgba(255,255,255,.85)}
         .cl-plus-button{box-sizing:border-box;width:42px;height:42px;min-width:42px;min-height:42px;max-width:42px;max-height:42px;flex:0 0 42px;padding:0;display:grid;place-items:center;border:1px solid rgba(255,255,255,.13);border-radius:50%;background:rgba(32,32,32,.22);-webkit-backdrop-filter:blur(28px) saturate(165%);backdrop-filter:blur(28px) saturate(165%);box-shadow:0 3px 12px rgba(0,0,0,.12);color:rgba(255,255,255,.94);font-size:24px;line-height:1;transition:background .2s,border-color .2s,transform .2s}.cl-plus-button:hover{background:rgba(75,75,75,.34);border-color:rgba(255,255,255,.22);color:#fff}.cl-plus-button:active{transform:scale(.94)}
-        .cl-voice-button{width:40px;height:40px;min-width:40px;flex:0 0 40px;padding:0;display:grid;place-items:center;border-radius:50%}
+        .cl-voice-button{box-sizing:border-box;width:42px;height:42px;min-width:42px;min-height:42px;max-width:42px;max-height:42px;flex:0 0 42px;padding:0;display:grid;place-items:center;border:1px solid rgba(255,255,255,.13);border-radius:50%;background:rgba(32,32,32,.22);-webkit-backdrop-filter:blur(28px) saturate(165%);backdrop-filter:blur(28px) saturate(165%);box-shadow:0 3px 12px rgba(0,0,0,.12);color:rgba(255,255,255,.94);font-size:24px;line-height:1;transition:background .2s,border-color .2s,transform .2s}.cl-voice-button:hover{background:rgba(75,75,75,.34);border-color:rgba(255,255,255,.22);color:#fff}.cl-voice-button:active{transform:scale(.94)}
         .cl-voice-button svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-.cl-voice-button.is-listening{color:#ff6666;background:rgba(220,45,45,.16);border-radius:50%;animation:cl-mic-pulse 1.35s ease-in-out infinite}
-        .cl-voice-button.is-listening svg{stroke:#ff7777}
-        .cl-voice-button.is-paused{color:#fff;background:rgba(255,255,255,.1);border-radius:50%}
-        .cl-voice-button.is-paused svg{stroke:#fff}
+        .cl-voice-button.is-listening,.cl-voice-button.is-paused{color:rgba(255,255,255,.94);background:rgba(32,32,32,.22);border-color:rgba(255,255,255,.13);animation:none}
+        .cl-voice-button.is-listening svg,.cl-voice-button.is-paused svg{stroke:currentColor}
         .cl-voice-status{display:flex;align-items:center;flex:1 1 auto;min-width:0;height:42px;padding:0 2px;overflow:hidden}
         .cl-voice-wave{width:100%;height:100%;display:flex;align-items:center;justify-content:stretch;gap:2px;overflow:hidden}
         .cl-voice-wave span{display:block;flex:1 1 0;width:0;min-width:2px;max-width:5px;height:2px;flex-shrink:0;border-radius:999px;background:#ed514b;opacity:.95;transition:height 45ms linear}
