@@ -216,19 +216,17 @@ function AssistantActions({ text }: { text: string }) {
     }
     const speech = window.speechSynthesis;
     const voices = speech.getVoices();
-    const isArabic = /[\\u0600-\\u06FF]/.test(text);
-    const preferredLanguage = isArabic ? "ar" : "en";
-    const matchingVoices = voices.filter((voice) =>
-      voice.lang.toLowerCase().startsWith(preferredLanguage)
-    );
-    const naturalVoice = matchingVoices.find((voice) =>
-      /natural|neural|online|aria|jenny|ava|samantha|google|premium/i.test(voice.name)
+    // Clyrion's read-aloud voice is English-only: prefer modern, natural-sounding
+    // system voices when available, with a standard US English fallback.
+    const englishVoices = voices.filter((voice) => voice.lang.toLowerCase().startsWith("en"));
+    const modernVoice = englishVoices.find((voice) =>
+      /natural|neural|online|aria|jenny|ava|samantha|google.*english|premium/i.test(voice.name)
     );
     const utterance = new SpeechSynthesisUtterance(text);
-    utterance.voice = naturalVoice || matchingVoices.find((voice) => voice.default) || matchingVoices[0] || null;
-    utterance.lang = utterance.voice?.lang || (isArabic ? "ar" : "en-US");
-    utterance.rate = 1.04;
-    utterance.pitch = 1;
+    utterance.voice = modernVoice || englishVoices.find((voice) => voice.default) || englishVoices[0] || null;
+    utterance.lang = utterance.voice?.lang || "en-US";
+    utterance.rate = 1.06;
+    utterance.pitch = 1.02;
     utterance.volume = 1;
     utterance.onend = () => { setSpeaking(false); setPaused(false); };
     utterance.onerror = () => { setSpeaking(false); setPaused(false); };
