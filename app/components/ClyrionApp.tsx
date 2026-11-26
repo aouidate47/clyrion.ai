@@ -159,6 +159,7 @@ export default function ClyrionApp({ section }: { section: Section }) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [draft, setDraft] = useState("");
   const textareaRef = useRef<HTMLTextAreaElement>(null);
+  const conversationRef = useRef<HTMLDivElement>(null);
   const [messages, setMessages] = useState<Message[]>([]);
   const [model] = useState("Gemini 3.7 Flash");
   const [notice, setNotice] = useState("");
@@ -172,6 +173,12 @@ export default function ClyrionApp({ section }: { section: Section }) {
     const interval = window.setInterval(updateGreeting, 60_000);
     return () => window.clearInterval(interval);
   }, []);
+
+  useEffect(() => {
+    const conversation = conversationRef.current;
+    if (!conversation) return;
+    conversation.scrollTo({ top: conversation.scrollHeight, behavior: "smooth" });
+  }, [messages]);
 
   const isChatView = section === "workspace" || section === "chat";
   const page = isChatView ? null : sectionData[section];
@@ -407,7 +414,7 @@ export default function ClyrionApp({ section }: { section: Section }) {
 
         {isChatView ? (
           <section className="cl-workspace">
-            <div className="cl-conversation">
+            <div className="cl-conversation" ref={conversationRef}>
               {messages.length === 0 ? (
                 <div className="cl-empty">
                   <img className="cl-empty-logo" src="/clyrion-mark-red.svg" alt="Clyrion" />
