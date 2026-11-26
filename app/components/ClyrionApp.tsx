@@ -1162,16 +1162,29 @@ Clyrion AI | Think clearly. Build what matters.`;
         .cl-voice-button svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
         .cl-send.is-live-entry svg{width:40px;height:40px;display:block;fill:none;stroke:none}
         
-        .cl-call-screen{position:fixed;inset:0;z-index:120;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:calc(env(safe-area-inset-top) + 24px) 22px calc(env(safe-area-inset-bottom) + 26px);background:radial-gradient(ellipse at 50% 38%,#303030 0%,#151515 48%,#080808 100%);color:#fff}
+        .cl-call-screen{position:fixed;inset:0;z-index:120;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:calc(env(safe-area-inset-top) + 20px) 20px calc(env(safe-area-inset-bottom) + 22px);background:#000;color:#fff}
         .cl-call-top{width:100%;display:flex;align-items:center;justify-content:space-between}
-        .cl-call-logo-animation{width:min(62vw,260px);height:min(62vw,260px);object-fit:contain;display:block;filter:drop-shadow(0 0 34px rgba(255,255,255,.08))}
-        .cl-call-caption{max-width:90%;min-height:52px;text-align:center;color:rgba(255,255,255,.72);font-size:16px;line-height:1.5}
-        .cl-call-controls{display:flex;align-items:center;justify-content:center;gap:24px}
-        .cl-call-control{width:58px;height:58px;border-radius:50%;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.09);color:#fff;display:grid;place-items:center}
-        .cl-call-control svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-        .cl-call-control.is-end{background:#c93434;border-color:#c93434}
-        .cl-call-control.is-primary{width:68px;height:68px;background:#fff;color:#171717}
-        .cl-call-control.is-muted{background:#555}
+        .cl-call-logo-animation{width:min(62vw,260px);height:min(62vw,260px);object-fit:contain;display:block}
+        .cl-call-top .cl-call-control{width:44px;height:44px;background:#1c1c1e;border:1px solid #2c2c2e;color:#fff}
+        .cl-call-top .cl-call-control svg{width:19px;height:19px}
+        .cl-call-stage{display:flex;align-items:center;justify-content:center;flex:1;width:100%;min-height:0}
+        .cl-call-orb{position:relative;width:min(48vw,200px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 36% 30%,#fff3f0 0%,#fdb9a8 27%,#f88369 57%,#c84c49 78%,#642d35 100%);filter:drop-shadow(0 0 38px rgba(248,131,105,.28));animation:cl-orb-breathe 3.4s ease-in-out infinite;overflow:hidden}
+        .cl-call-orb:before,.cl-call-orb:after{content:"";position:absolute;inset:-18%;border-radius:45%;background:radial-gradient(ellipse at 35% 35%,rgba(255,243,240,.82),rgba(253,185,168,.38) 35%,rgba(248,131,105,0) 68%);filter:blur(13px);animation:cl-orb-swirl 7s linear infinite}
+        .cl-call-orb:after{background:radial-gradient(ellipse at 65% 60%,rgba(255,243,240,.55),rgba(248,131,105,.25) 38%,transparent 70%);animation-duration:9s;animation-direction:reverse}
+        .cl-call-orb.is-active{animation-duration:1.35s;filter:drop-shadow(0 0 54px rgba(248,131,105,.48))}
+        .cl-call-caption{display:none}
+        .cl-call-controls{width:100%;display:flex;align-items:center;justify-content:center;gap:10px}
+        .cl-call-control{width:48px;height:48px;flex:none;border-radius:50%;border:1px solid #2c2c2e;background:#1c1c1e;color:#fff;display:grid;place-items:center}
+        .cl-call-control svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+        .cl-call-control.is-end{background:#fff;border-color:#fff;color:#000}
+        .cl-call-control.is-primary{width:48px;height:48px;background:#1c1c1e;color:#fff}
+        .cl-call-control.is-muted{background:#38383a}
+        .cl-call-input-pill{height:48px;min-width:0;flex:1;max-width:440px;display:flex;align-items:center;gap:12px;padding:0 17px;border:1px solid #2c2c2e;border-radius:999px;background:#1c1c1e;color:#fff;text-align:left}
+        .cl-call-input-pill span{color:#8e8e93;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+        .cl-call-input-pill svg{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+        @keyframes cl-orb-breathe{0%,100%{transform:scale(.96)}50%{transform:scale(1.04)}}
+        @keyframes cl-orb-swirl{0%{transform:rotate(0deg) scale(.94) translateX(-2%)}50%{transform:rotate(180deg) scale(1.08) translateX(2%)}100%{transform:rotate(360deg) scale(.94) translateX(-2%)}}
+        
         .cl-voice-button.is-listening,.cl-voice-button.is-paused{color:rgba(255,255,255,.94);background:rgba(32,32,32,.22);border-color:rgba(255,255,255,.13);animation:none}
         .cl-voice-button.is-listening svg,.cl-voice-button.is-paused svg{stroke:currentColor}
         .cl-voice-status{display:flex;align-items:center;flex:1 1 auto;min-width:0;height:42px;padding:0 2px;overflow:hidden}
@@ -1385,19 +1398,15 @@ Clyrion AI | Think clearly. Build what matters.`;
       </main>
       {isVoiceCall && <div className="cl-call-screen" role="dialog" aria-modal="true" aria-label="Clyrion voice conversation">
         <div className="cl-call-top">
-          <button className="cl-call-control" onClick={holdVoiceCall} aria-label="Minimize and hold voice call"><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button>
-          <div style={{textAlign:"center"}}><strong style={{display:"block",fontSize:16}}>Clyrion</strong><span style={{fontSize:12,color:"rgba(255,255,255,.48)"}}>{isVoicePaused ? "On hold" : isCallMuted ? "Microphone muted" : isSending ? "Thinking…" : isListening ? "Listening" : isAssistantSpeaking ? "Speaking" : "Ready"}</span></div>
-          <button className="cl-call-control" onClick={endVoiceCall} aria-label="End voice conversation"><svg viewBox="0 0 24 24"><path d="M6 9 3.5 12 6 15m12-6 2.5 3-2.5 3M3.5 12h17"/></svg></button>
+          <button className="cl-call-control" onClick={holdVoiceCall} aria-label={isVoicePaused?"Resume voice conversation":"Pause voice conversation"}><svg viewBox="0 0 24 24">{isVoicePaused?<path d="m9 5 10 7-10 7V5Z"/>:<path d="M8 5v14M16 5v14"/>}</svg></button>
+          <strong style={{fontSize:16,fontWeight:600,letterSpacing:".01em"}}>Clyrion</strong>
+          <button className="cl-call-control" onClick={toggleCallMute} aria-label={isCallMuted?"Unmute microphone":"Mute microphone"}><svg viewBox="0 0 24 24">{isCallMuted?<><path d="M9 9v3a3 3 0 0 0 5.1 2.1M15 9V6a3 3 0 0 0-5.7-1.3"/><path d="M5 11a7 7 0 0 0 12 4.9M12 18v3m-4 0h8M3 3l18 18"/></>:<><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3m-4 0h8"/></>}</svg></button>
         </div>
-        <div style={{display:"flex",flexDirection:"column",alignItems:"center",gap:28,flex:1,justifyContent:"center",width:"100%"}}>
-          {isSending && isSlowThinking ? <img className="cl-call-logo-animation" src="/clyrion-thinking-red.gif" alt="Clyrion animated logo" /> : <span className="cl-thinking-dot cl-call-thinking-dot" role="status" aria-label={isSending ? "Clyrion is preparing a response" : "Clyrion is ready"} />}
-          <div className="cl-call-caption">{isVoicePaused ? "Conversation on hold" : isCallMuted ? "Your microphone is muted" : callTranscript || (isSending ? "Clyrion is thinking…" : isListening ? "Listening. Speak naturally." : "Clyrion is responding…")}</div>
-          <div className="cl-voice-wave" style={{height:42,maxWidth:280}} aria-hidden="true">{voiceLevels.map((level,index)=><span key={index} style={{height:`${level}px`,background:"#c0f01f"}} />)}</div>
-        </div>
+        <div className="cl-call-stage"><div className={`cl-call-orb${isListening || isAssistantSpeaking || isSending ? " is-active" : ""}`} role="img" aria-label={isVoicePaused?"Voice conversation paused":isCallMuted?"Microphone muted":isAssistantSpeaking?"Clyrion is speaking":isListening?"Listening":isSending?"Clyrion is thinking":"Clyrion voice assistant"} /></div>
         <div className="cl-call-controls">
+          <button className="cl-call-input-pill" onClick={() => setNotice("Use the chat composer to send a text message or add an attachment.")} aria-label="Message Clyrion or add attachment"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><span>Ask Clyrion</span></button>
           <button className={`cl-call-control${isCallMuted?" is-muted":""}`} onClick={toggleCallMute} aria-label={isCallMuted?"Unmute microphone":"Mute microphone"}><svg viewBox="0 0 24 24">{isCallMuted?<><path d="M9 9v3a3 3 0 0 0 5.1 2.1M15 9V6a3 3 0 0 0-5.7-1.3"/><path d="M5 11a7 7 0 0 0 12 4.9M12 18v3m-4 0h8M3 3l18 18"/></>:<><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3m-4 0h8"/></>}</svg></button>
-          <button className="cl-call-control is-primary" onClick={isAssistantSpeaking?interruptAssistant:isVoicePaused?resumeVoiceCall:holdVoiceCall} aria-label={isAssistantSpeaking?"Interrupt assistant and speak":isVoicePaused?"Resume conversation":"Hold conversation"}><svg viewBox="0 0 24 24">{isAssistantSpeaking?<path d="M12 5v14M5 12h14"/>:isVoicePaused?<path d="m9 5 10 7-10 7V5Z"/>:<path d="M8 5v14M16 5v14"/>}</svg></button>
-          <button className="cl-call-control is-end" onClick={endVoiceCall} aria-label="End conversation"><svg viewBox="0 0 24 24"><path d="M4.5 14.5a11 11 0 0 1 15 0M7 17l-2.5 2.5M17 17l2.5 2.5"/></svg></button>
+          <button className="cl-call-control is-end" onClick={endVoiceCall} aria-label="End voice conversation"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
         </div>
       </div>}
     </div>
