@@ -253,22 +253,31 @@ export default function ClyrionApp({ section }: { section: Section }) {
 
   useEffect(() => {
     const viewport = window.visualViewport;
+    let frame = 0;
+    let lastHeight = 0;
+
+    // Coalesce iOS keyboard resize events into one layout write per frame.
+    // Avoid visualViewport scroll events: iOS emits many while the keyboard
+    // animates and they were repeatedly repositioning the entire app shell.
     const updateAppViewport = () => {
-      const height = viewport?.height ?? window.innerHeight;
-      const top = viewport?.offsetTop ?? 0;
-      document.documentElement.style.setProperty("--cl-viewport-height", `${height}px`);
-      document.documentElement.style.setProperty("--cl-viewport-top", `${top}px`);
+      if (frame) return;
+      frame = window.requestAnimationFrame(() => {
+        frame = 0;
+        const height = Math.round(viewport?.height ?? window.innerHeight);
+        if (Math.abs(height - lastHeight) < 1) return;
+        lastHeight = height;
+        document.documentElement.style.setProperty("--cl-viewport-height", `${height}px`);
+      });
     };
+
     updateAppViewport();
-    viewport?.addEventListener("resize", updateAppViewport);
-    viewport?.addEventListener("scroll", updateAppViewport);
-    window.addEventListener("resize", updateAppViewport);
+    viewport?.addEventListener("resize", updateAppViewport, { passive: true });
+    window.addEventListener("resize", updateAppViewport, { passive: true });
     return () => {
+      if (frame) window.cancelAnimationFrame(frame);
       viewport?.removeEventListener("resize", updateAppViewport);
-      viewport?.removeEventListener("scroll", updateAppViewport);
       window.removeEventListener("resize", updateAppViewport);
       document.documentElement.style.removeProperty("--cl-viewport-height");
-      document.documentElement.style.removeProperty("--cl-viewport-top");
     };
   }, []);
 
@@ -446,7 +455,7 @@ export default function ClyrionApp({ section }: { section: Section }) {
         @import url('https://fonts.googleapis.com/css2?family=Almarai:wght@400;700;800&family=DM+Sans:wght@400;500;600&family=Lora:wght@500;600&display=swap');
 
         /* Tokens shared with the home-page 3D dashboard */
-        .cl-app{--bg:#212121;--side:#171717;--panel:#2a2a2a;--line:rgba(255,255,255,.07);--text:#F1F1F1;--red:#B41F1F;--red2:#E45B55;--blush:#F2C7BD;position:fixed;top:var(--cl-viewport-top,0px);right:0;bottom:auto;left:0;display:flex;gap:12px;width:100%;height:var(--cl-viewport-height,100dvh);min-height:0;overflow:hidden;overscroll-behavior:none;padding:12px;background:var(--bg);color:var(--text);font-family:"DM Sans","Almarai",system-ui,sans-serif;font-size:14px}
+        .cl-app{--bg:#212121;--side:#171717;--panel:#2a2a2a;--line:rgba(255,255,255,.07);--text:#F1F1F1;--red:#B41F1F;--red2:#E45B55;--blush:#F2C7BD;position:fixed;top:0;right:0;bottom:auto;left:0;display:flex;gap:12px;width:100%;height:var(--cl-viewport-height,100dvh);min-height:0;overflow:hidden;overscroll-behavior:none;padding:12px;background:var(--bg);color:var(--text);font-family:"DM Sans","Almarai",system-ui,sans-serif;font-size:14px}
         .cl-app *{box-sizing:border-box}
         .cl-app button{font-family:inherit;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
         .cl-app h1,.cl-app h2,.cl-app strong.cl-serif{font-family:"Lora",Georgia,serif}
