@@ -436,9 +436,9 @@ export default function ClyrionApp({ section }: { section: Section }) {
         </nav>
         <div className="cl-side-label">RECENT</div>
         <div className="cl-recent">
-          <button type="button" onClick={startNewChat}>Getting started with Clyrion</button>
-          <button type="button" onClick={startNewChat}>New project ideas</button>
-          <button type="button" onClick={startNewChat}>Research and analysis</button>
+          <button type="button" onClick={() => setNotice("Conversation history is not available yet.")}>Getting started with Clyrion</button>
+          <button type="button" onClick={() => setNotice("Conversation history is not available yet.")}>New project ideas</button>
+          <button type="button" onClick={() => setNotice("Conversation history is not available yet.")}>Research and analysis</button>
         </div>
         <div className="cl-side-bottom">
           <div className="cl-side-footer">
@@ -473,7 +473,7 @@ export default function ClyrionApp({ section }: { section: Section }) {
             </div>
             {notice && <div className="cl-notice" role="status">{notice}</div>}
             <div className="cl-composer-wrap">
-              <div className="cl-composer">
+              <div className="cl-composer" onClick={(event) => { if (!(event.target as HTMLElement).closest("button")) textareaRef.current?.focus(); }}>
                 <div className="cl-composer-tools">
                   <div className="cl-tools-left"><button className="cl-tool cl-plus-button" onClick={() => setNotice("Attachments and additional actions will be available here soon.")} aria-label="Add attachment" title="Add">＋</button></div>
                 </div>
