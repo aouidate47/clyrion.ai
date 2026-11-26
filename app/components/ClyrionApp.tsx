@@ -309,7 +309,7 @@ export default function ClyrionApp({ section }: { section: Section }) {
   const [pressedUserMessageIndex, setPressedUserMessageIndex] = useState<number | null>(null);
   const [editingMessageIndex, setEditingMessageIndex] = useState<number | null>(null);
   const [editingDraft, setEditingDraft] = useState("");
-  const messagePressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const messagePressTimerRef = useRef<number | null>(null);
   const [isHydrated, setIsHydrated] = useState(false);
   const [model] = useState("Gemini 3.7 Flash");
   const [notice, setNotice] = useState("");
