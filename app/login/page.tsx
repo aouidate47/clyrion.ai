@@ -79,6 +79,12 @@ export default function LoginPage() {
     event.preventDefault(); setBusy(true); setNotice("");
     try {
       const auth = getFirebaseAuth();
+      if (isSignInWithEmailLink(auth, window.location.href)) {
+        const result = await signInWithEmailLink(auth, email.trim(), window.location.href);
+        window.localStorage.removeItem("clyrionEmailForSignIn");
+        await establishSession(result.user);
+        return;
+      }
       const actionCodeSettings = { url: window.location.origin + "/login", handleCodeInApp: true };
       await sendSignInLinkToEmail(auth, email.trim(), actionCodeSettings);
       window.localStorage.setItem("clyrionEmailForSignIn", email.trim());
