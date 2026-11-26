@@ -324,10 +324,11 @@ export default function ClyrionApp({ section }: { section: Section }) {
   const voiceSilenceTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const resizeComposer = (textarea: HTMLTextAreaElement) => {
-    const maxHeight = 140;
-    textarea.style.height = "auto";
+    const maxHeight = 150;
+    textarea.style.height = "1px";
     const contentHeight = textarea.scrollHeight;
-    textarea.style.height = `${Math.min(contentHeight, maxHeight)}px`;
+    const nextHeight = Math.max(42, Math.min(contentHeight, maxHeight));
+    textarea.style.height = `${nextHeight}px`;
     textarea.style.overflowY = contentHeight > maxHeight ? "auto" : "hidden";
   };
 
@@ -449,7 +450,10 @@ export default function ClyrionApp({ section }: { section: Section }) {
 
   const startUserMessagePress = (index: number) => {
     if (messagePressTimerRef.current) clearTimeout(messagePressTimerRef.current);
-    messagePressTimerRef.current = setTimeout(() => setOpenUserMessageMenu(index), 480);
+    messagePressTimerRef.current = setTimeout(() => {
+      setOpenUserMessageMenu(index);
+      messagePressTimerRef.current = null;
+    }, 550);
   };
   const endUserMessagePress = () => {
     if (messagePressTimerRef.current) clearTimeout(messagePressTimerRef.current);
@@ -819,7 +823,7 @@ Clyrion AI | Think clearly. Build what matters.`;
         .cl-message{max-width:86%;margin:0 0 20px;padding:13px 16px;border-radius:15px;font-family:"Lora","Almarai",Georgia,serif;font-size:14px;line-height:1.7;white-space:pre-wrap}
         .cl-message.user{align-self:flex-end;background:var(--red);color:#fff;border:1px solid rgba(255,255,255,.12);border-radius:22px}
         .cl-user-message-wrap{position:relative;align-self:flex-end;max-width:86%}
-        .cl-user-message-wrap .cl-message.user{max-width:100%;margin:0;cursor:context-menu;-webkit-touch-callout:none;touch-action:pan-y}
+        .cl-user-message-wrap .cl-message.user{max-width:100%;margin:0;cursor:context-menu;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;touch-action:pan-y}
         .cl-user-prompt-menu{position:absolute;right:0;top:calc(100% + 8px);z-index:30;width:196px;padding:7px;border:1px solid rgba(255,255,255,.13);border-radius:14px;background:rgba(24,24,24,.97);box-shadow:0 14px 38px rgba(0,0,0,.48);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);font-family:"DM Sans",system-ui,sans-serif}
         .cl-user-prompt-date{padding:7px 9px 9px;color:rgba(255,255,255,.52);font-size:11px;line-height:1.4;border-bottom:1px solid rgba(255,255,255,.1);margin-bottom:5px}
         .cl-user-prompt-menu button{display:flex;width:100%;align-items:center;gap:9px;padding:9px;border:0;border-radius:8px;background:transparent;color:rgba(255,255,255,.88);font-size:12px;text-align:left;cursor:pointer}
@@ -860,7 +864,7 @@ Clyrion AI | Think clearly. Build what matters.`;
         .cl-composer:after{content:none}
         .cl-composer>*{position:relative;z-index:1}
         .cl-composer:focus-within{border-color:rgba(255,255,255,.24);background:rgba(45,45,45,.72);box-shadow:0 10px 30px rgba(0,0,0,.28),0 0 0 3px rgba(180,31,31,.09)}
-        .cl-composer textarea{position:relative;z-index:2;display:block;box-sizing:border-box;flex:1 1 0;pointer-events:auto;touch-action:auto;-webkit-user-select:text;user-select:text;align-self:center;min-width:0;width:auto;height:42px;min-height:42px;max-height:140px;margin:0;padding:9px 2px;resize:none;overflow-x:hidden;overflow-y:hidden;border:0;outline:0;background:transparent;color:var(--text);font:14px/1.5 "DM Sans",system-ui,sans-serif;cursor:text;transition:height .12s ease}
+        .cl-composer textarea{position:relative;z-index:2;display:block;box-sizing:border-box;flex:1 1 auto;pointer-events:auto;touch-action:auto;-webkit-user-select:text;user-select:text;align-self:center;min-width:0;width:100%;height:42px;min-height:42px;max-height:150px;margin:0;padding:8px 2px;resize:none;overflow-x:hidden;overflow-y:hidden;border:0;outline:0;background:transparent;color:var(--text);font:14px/1.5 "DM Sans",system-ui,sans-serif;cursor:text;transition:height .12s ease}
         .cl-composer textarea::placeholder{color:rgba(255,255,255,.3)}
         @media(max-width:680px){.cl-composer textarea{font-size:16px}}
         .cl-composer-tools{display:flex;align-items:center;justify-content:space-between;gap:4px;flex:0 0 auto;min-width:max-content}
@@ -1037,7 +1041,7 @@ Clyrion AI | Think clearly. Build what matters.`;
                   <img className="cl-empty-logo" src="/clyrion-mark-red.svg" alt="Clyrion" />
                   <h1 className="cl-empty-title">{greeting}</h1>
                 </div>
-              ) : messages.map((message, index) => message.role === "assistant" ? <div key={index} data-message-index={index} className="cl-message assistant"><AssistantMessage text={message.text} /><AssistantActions text={message.text} /></div> : <div key={index} data-message-index={index} className="cl-user-message-wrap"><div className="cl-message user" onPointerDown={() => startUserMessagePress(index)} onPointerUp={endUserMessagePress} onPointerCancel={endUserMessagePress} onPointerLeave={endUserMessagePress} onContextMenu={(event) => { event.preventDefault(); endUserMessagePress(); setOpenUserMessageMenu(index); }}>{message.text}</div>{openUserMessageMenu === index && <div className="cl-user-prompt-menu" role="menu" onPointerDown={(event) => event.stopPropagation()}><div className="cl-user-prompt-date">{message.createdAt ? new Date(message.createdAt).toLocaleString([], { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) : "Date and time unavailable"}</div><button type="button" role="menuitem" onClick={() => copyUserPrompt(message.text)}>Copy prompt</button><button type="button" role="menuitem" onClick={() => editUserPrompt(index)}>Edit prompt</button><button type="button" role="menuitem" onClick={() => shareUserPrompt(message.text)}>Share prompt</button><button type="button" role="menuitem" className="danger" onClick={() => deleteUserPrompt(index)}>Delete</button></div>}</div>)}
+              ) : messages.map((message, index) => message.role === "assistant" ? <div key={index} data-message-index={index} className="cl-message assistant"><AssistantMessage text={message.text} /><AssistantActions text={message.text} /></div> : <div key={index} data-message-index={index} className="cl-user-message-wrap"><div className="cl-message user" onPointerDown={() => startUserMessagePress(index)} onPointerUp={endUserMessagePress} onPointerCancel={endUserMessagePress} onTouchStart={() => startUserMessagePress(index)} onTouchEnd={endUserMessagePress} onTouchCancel={endUserMessagePress} onContextMenu={(event) => { event.preventDefault(); endUserMessagePress(); setOpenUserMessageMenu(index); }}>{message.text}</div>{openUserMessageMenu === index && <div className="cl-user-prompt-menu" role="menu" onPointerDown={(event) => event.stopPropagation()}><div className="cl-user-prompt-date">{message.createdAt ? new Date(message.createdAt).toLocaleString([], { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) : "Date and time unavailable"}</div><button type="button" role="menuitem" onClick={() => copyUserPrompt(message.text)}>Copy prompt</button><button type="button" role="menuitem" onClick={() => editUserPrompt(index)}>Edit prompt</button><button type="button" role="menuitem" onClick={() => shareUserPrompt(message.text)}>Share prompt</button><button type="button" role="menuitem" className="danger" onClick={() => deleteUserPrompt(index)}>Delete</button></div>}</div>)}
               {isSending && (
                 <div className="cl-thinking-status" role="status" aria-live="polite">
                   <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg>
@@ -1060,7 +1064,7 @@ Clyrion AI | Think clearly. Build what matters.`;
                   <span className={`cl-voice-wave${isListening ? " is-active" : ""}${isListening && !voiceHasSpeech ? " is-silent" : ""}`} aria-hidden="true">{Array.from({ length: 18 }, (_, index) => <span key={index} />)}</span>
                   <span className="cl-voice-status-label">{isVoicePaused ? "Voice paused · edit your draft" : voiceHasSpeech ? "Listening · capturing speech" : "Listening · waiting for speech"}</span>
                 </div>}
-                <textarea ref={textareaRef} rows={1} value={draft} onChange={(event) => { setDraft(event.target.value); resizeComposer(event.currentTarget); }} onKeyDown={(event) => { if (event.key === "Enter" && !event.shiftKey) { event.preventDefault(); sendMessage(); } }} placeholder="Message Clyrion..." aria-label="Message Clyrion" />
+                <textarea ref={textareaRef} rows={1} value={draft} onChange={(event) => { const target = event.currentTarget; setDraft(event.target.value); resizeComposer(target); window.requestAnimationFrame(() => resizeComposer(target)); }} onKeyDown={(event) => { if (event.key === "Enter" && !event.shiftKey) { event.preventDefault(); sendMessage(); } }} placeholder="Message Clyrion..." aria-label="Message Clyrion" />
                 <div className="cl-composer-tools">
                   <div className="cl-tools-right"><button className={`cl-tool cl-voice-button${isListening ? " is-listening" : isVoicePaused ? " is-paused" : ""}`} onClick={toggleVoiceInput} aria-label={isListening ? "Pause voice input" : isVoicePaused ? "Resume voice input" : "Start voice input"} aria-pressed={isListening} title={isListening ? "Pause listening" : isVoicePaused ? "Resume listening" : "Speak your message"}><svg viewBox="0 0 24 24" aria-hidden="true">{isListening ? <path d="M8 5v14M16 5v14" /> : isVoicePaused ? <path d="m9 5 10 7-10 7V5Z" /> : <><rect x="9" y="3" width="6" height="12" rx="3" /><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3m-4 0h8" /></>}</svg></button><button className="cl-send" onClick={sendMessage} disabled={!draft.trim() || isSending} aria-label="Send message" title="Send">{isSending ? "…" : "↑"}</button></div>
                 </div>
