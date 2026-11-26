@@ -155,7 +155,7 @@ const sectionData = {
 };
 
 
-const CODE_TOKEN = /(\\/\\/[^\\n]*|\\/\\*[\\s\\S]*?\\*\\/|#[^\\n]*|<!DOCTYPE[^>]*>|<!--[\\s\\S]*?-->|<\\/?[A-Za-z][\\w:-]*|\\/?>|[A-Za-z_:][\\w:.-]*(?=\\s*=)|"(?:\\\\.|[^"\\\\])*"|'(?:\\\\.|[^'\\\\])*'|\\x60(?:\\\\.|[^\\x60\\\\])*\\x60|\\b(?:const|let|var|function|return|if|else|for|while|async|await|import|from|export|default|class|extends|new|this|throw|try|catch|finally|interface|type|enum|public|private|static|readonly|true|false|null|undefined|def|print|pass|in|is|not|and|or|None|True|False)\\b|\\b\\d+(?:\\.\\d+)?\\b|[{}()[\\];,.<>:=+*/!?-])/g;
+const CODE_TOKEN = /(\/\/[^\n]*|\/\*[\s\S]*?\*\/|#[^\n]*|<!DOCTYPE[^>]*>|<!--[ \s\S]*?-->|<\/?[A-Za-z][\w:-]*|\/?>|[A-Za-z_:][\w:.-]*(?=\s*=)|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|\x60(?:\\.|[^\x60\\])*\x60|\b(?:const|let|var|function|return|if|else|for|while|async|await|import|from|export|default|class|extends|new|this|throw|try|catch|finally|interface|type|enum|public|private|static|readonly|true|false|null|undefined|def|print|pass|in|is|not|and|or|None|True|False)\b|\b\d+(?:\.\d+)?\b|[{}()[\];,.<>:=+*/!?-])/g;
 
 function highlightCode(source: string) {
   const parts: ReactNode[] = [];
@@ -165,12 +165,12 @@ function highlightCode(source: string) {
     const index = match.index ?? 0;
     if (index > last) parts.push(source.slice(last, index));
     let kind = "plain";
-    if (/^(\\/\\/|\\/\\*|#|<!--)/.test(token)) kind = "comment";
-    else if (/^(["'\\x60])/.test(token)) kind = "string";
-    else if (/^\\d/.test(token)) kind = "number";
-    else if (/^(<\\/?|\\/?>|<!DOCTYPE)/i.test(token)) kind = "tag";
-    else if (/^(const|let|var|function|return|if|else|for|while|async|await|import|from|export|default|class|extends|new|this|throw|try|catch|finally|interface|type|enum|public|private|static|readonly|def|print|pass|in|is|not|and|or)\\b/.test(token)) kind = "keyword";
-    else if (/^[{}()[\\];,.<>:=+*/!?-]$/.test(token)) kind = "punctuation";
+    if (/^(\/\/|\/\*|#|<!--)/.test(token)) kind = "comment";
+    else if (/^(["'\x60])/.test(token)) kind = "string";
+    else if (/^\d/.test(token)) kind = "number";
+    else if (/^(<\/?|\/?>|<!DOCTYPE)/i.test(token)) kind = "tag";
+    else if (/^(const|let|var|function|return|if|else|for|while|async|await|import|from|export|default|class|extends|new|this|throw|try|catch|finally|interface|type|enum|public|private|static|readonly|def|print|pass|in|is|not|and|or)\b/.test(token)) kind = "keyword";
+    else if (/^[{}()[\];,.<>:=+*/!?-]$/.test(token)) kind = "punctuation";
     else if (/^[A-Za-z_:]/.test(token)) kind = "attribute";
     parts.push(<span className={kind} key={index + "-" + token}>{token}</span>);
     last = index + token.length;
@@ -180,10 +180,10 @@ function highlightCode(source: string) {
 }
 
 function AssistantMessage({ text }: { text: string }) {
-  const segments = text.split(/(```[\\w+#.-]*\\n?[\\s\\S]*?```)/g);
+  const segments = text.split(/(\x60\x60\x60[\w+#.-]*\n?[\s\S]*?\x60\x60\x60)/g);
   return <div className="cl-assistant-content">{segments.map((segment, index) => {
-    const match = segment.match(/^```([\\w+#.-]*)\\n?([\\s\\S]*?)```$/);
-    if (match) return <div className="cl-code-block" key={index}><div className="cl-code-language">{match[1] || "code"}</div><pre><code>{highlightCode(match[2].replace(/\\n$/, ""))}</code></pre></div>;
+    const match = segment.match(/^\x60\x60\x60([\w+#.-]*)\n?([\s\S]*?)\x60\x60\x60$/);
+    if (match) return <div className="cl-code-block" key={index}><div className="cl-code-language">{match[1] || "code"}</div><pre><code>{highlightCode(match[2].replace(/\n$/, ""))}</code></pre></div>;
     return segment ? <div className="cl-message-text" key={index}>{segment}</div> : null;
   })}</div>;
 }
