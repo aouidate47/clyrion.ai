@@ -449,18 +449,19 @@ export default function ClyrionApp({ section }: { section: Section }) {
         .cl-mobile-toggle:before{content:none}
         .cl-mobile-toggle:active{background:rgba(70,70,70,.58);box-shadow:0 2px 8px rgba(0,0,0,.18)}
         .cl-mobile-toggle:active{transform:scale(.94);background:rgba(255,255,255,.18)}
-        .cl-breadcrumb{font-size:13px;font-weight:600;color:rgba(255,255,255,.8)}
+        .cl-breadcrumb{font-size:14px;font-weight:600;color:rgba(255,255,255,.8)}
         .cl-top-right{display:flex;align-items:center;gap:14px}
         .cl-chat-action{position:relative;isolation:isolate;overflow:hidden;width:36px;height:36px;display:grid;place-items:center;border:1px solid rgba(255,255,255,.14);border-radius:50%;background:rgba(42,42,42,.42);-webkit-backdrop-filter:blur(24px) saturate(155%);backdrop-filter:blur(24px) saturate(155%);box-shadow:0 3px 12px rgba(0,0,0,.16);color:rgba(255,255,255,.92);transition:background .2s,border-color .2s,transform .2s}
         .cl-chat-action:before{content:none}
         .cl-chat-action svg{position:relative;z-index:1}
         .cl-chat-action:hover{background:rgba(75,75,75,.52);border-color:rgba(255,255,255,.22);color:#fff;box-shadow:0 4px 14px rgba(0,0,0,.2)}
         .cl-chat-action:active{transform:scale(.94)}
-        .cl-chat-menu-wrap{position:relative;display:flex;align-items:center;gap:0;padding:3px;border:1px solid rgba(255,255,255,.14);border-radius:999px;background:rgba(42,42,42,.48);-webkit-backdrop-filter:blur(24px) saturate(155%);backdrop-filter:blur(24px) saturate(155%);box-shadow:0 4px 14px rgba(0,0,0,.18)}
-        .cl-chat-menu-wrap .cl-chat-action{width:34px;height:34px;border:0;border-radius:50%;background:transparent;box-shadow:none}
+        .cl-chat-menu-wrap{position:relative;display:flex;align-items:center;gap:3px;padding:3px;border:1px solid rgba(255,255,255,.14);border-radius:999px;background:rgba(42,42,42,.48);-webkit-backdrop-filter:blur(24px) saturate(155%);backdrop-filter:blur(24px) saturate(155%);box-shadow:0 4px 14px rgba(0,0,0,.18)}
+        .cl-chat-menu-wrap .cl-chat-action{width:42px;height:42px;border:0;border-radius:50%;background:transparent;box-shadow:none}
         .cl-chat-menu-wrap .cl-chat-action:before{content:none}
-        .cl-chat-menu-wrap .cl-chat-action:first-child{border-right:1px solid rgba(255,255,255,.18);border-radius:50% 0 0 50%}
-        .cl-chat-menu-wrap .cl-chat-action:last-of-type{border-radius:0 50% 50% 0}
+        .cl-chat-menu-wrap .cl-chat-action svg{width:22px;height:22px}
+        .cl-chat-menu-wrap .cl-chat-action:first-child{border-right:0;border-radius:50%}
+        .cl-chat-menu-wrap .cl-chat-action:last-of-type{border-radius:50%}
         .cl-mobile-toggle{border-radius:50%}
         .cl-chat-menu{position:absolute;isolation:isolate;overflow:hidden;top:44px;right:0;z-index:70;width:232px;padding:8px;border:1px solid rgba(255,255,255,.3);border-radius:20px;background:radial-gradient(130% 75% at 8% 0%,rgba(255,255,255,.22),transparent 52%),linear-gradient(145deg,rgba(48,48,48,.76),rgba(17,17,17,.82));-webkit-backdrop-filter:blur(36px) saturate(220%);backdrop-filter:blur(36px) saturate(220%);box-shadow:inset 0 1px 1px rgba(255,255,255,.38),inset 0 -1px 0 rgba(255,255,255,.08),0 2px 5px rgba(0,0,0,.18),0 22px 60px rgba(0,0,0,.52);animation:cl-liquid-in .2s cubic-bezier(.2,.8,.2,1)}
         .cl-chat-menu:before{content:"";position:absolute;inset:1px;border-radius:inherit;pointer-events:none;background:linear-gradient(120deg,rgba(255,255,255,.25),transparent 24%,transparent 70%,rgba(255,255,255,.08));z-index:-1}
@@ -577,9 +578,9 @@ export default function ClyrionApp({ section }: { section: Section }) {
           .cl-app.is-collapsed .cl-profile{justify-content:flex-start}
           .cl-app.is-collapsed .cl-collapse{display:block}
           .cl-main{height:100%;min-height:0}
-          .cl-mobile-toggle{display:grid;width:34px;height:34px;place-items:center;border:1px solid rgba(255,255,255,.14);border-radius:50%;background:rgba(42,42,42,.48);-webkit-backdrop-filter:blur(24px) saturate(155%);backdrop-filter:blur(24px) saturate(155%);color:rgba(255,255,255,.92);font-size:19px;box-shadow:0 4px 14px rgba(0,0,0,.18)}
+          .cl-mobile-toggle{display:grid;width:40px;height:40px;place-items:center;border:1px solid rgba(255,255,255,.14);border-radius:50%;background:rgba(42,42,42,.48);-webkit-backdrop-filter:blur(24px) saturate(155%);backdrop-filter:blur(24px) saturate(155%);color:rgba(255,255,255,.92);font-size:19px;box-shadow:0 4px 14px rgba(0,0,0,.18)}
           .cl-status{display:none}
-          .cl-chat-action{width:34px;height:34px}
+          .cl-chat-action{width:40px;height:40px}
           .cl-connect{padding:8px 14px}
           .cl-workspace{padding:0 14px}
           .cl-conversation{padding-top:20px}
@@ -633,11 +634,10 @@ export default function ClyrionApp({ section }: { section: Section }) {
             <span className="cl-breadcrumb">{navigation.find((item) => item.id === section)?.label}</span>
           </div>
           <div className="cl-top-right">
-            <span className="cl-status"><i />Workspace ready</span>
             {isChatView && (
               <div className="cl-chat-menu-wrap">
                 <button type="button" className="cl-chat-action" onClick={startNewChat} aria-label="New conversation" title="New conversation">
-                  <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+                  <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 20h4l11-11a2.1 2.1 0 0 0-4-4L4 16v4Z"/><path d="m13.5 6.5 4 4"/></svg>
                 </button>
                 <button type="button" className="cl-chat-action" onClick={() => setConversationMenuOpen((open) => !open)} aria-label="Conversation options" title="More options" aria-expanded={conversationMenuOpen}>
                   <svg viewBox="0 0 24 24" width="19" height="19" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/></svg>
