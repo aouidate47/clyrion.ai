@@ -226,6 +226,7 @@ export default function ClyrionApp({ section }: { section: Section }) {
   const [notice, setNotice] = useState("");
   const [sessionId, setSessionId] = useState("");
   const [isSending, setIsSending] = useState(false);
+  const [showScrollToBottom, setShowScrollToBottom] = useState(false);
   const [greeting, setGreeting] = useState("good morning founder");
 
   useEffect(() => {
@@ -269,7 +270,23 @@ export default function ClyrionApp({ section }: { section: Section }) {
     const conversation = conversationRef.current;
     if (!conversation) return;
     conversation.scrollTo({ top: conversation.scrollHeight, behavior: "smooth" });
+    setShowScrollToBottom(false);
   }, [messages]);
+
+  const handleConversationScroll = () => {
+    const conversation = conversationRef.current;
+    if (!conversation) return;
+    const distanceFromBottom =
+      conversation.scrollHeight - conversation.scrollTop - conversation.clientHeight;
+    setShowScrollToBottom(distanceFromBottom > 140);
+  };
+
+  const scrollConversationToBottom = () => {
+    const conversation = conversationRef.current;
+    if (!conversation) return;
+    conversation.scrollTo({ top: conversation.scrollHeight, behavior: "smooth" });
+    setShowScrollToBottom(false);
+  };
 
   const isChatView = section === "workspace" || section === "chat";
   const page = isChatView ? null : sectionData[section];
@@ -443,8 +460,12 @@ export default function ClyrionApp({ section }: { section: Section }) {
         .cl-top-avatar{width:30px;height:30px;display:grid;place-items:center;border-radius:50%;background:linear-gradient(135deg,#B41F1F,#6d1313);color:#fff;font-size:11px;font-weight:600}
 
         /* Chat view */
-        .cl-workspace{flex:1;min-height:0;height:0;overflow:hidden;display:flex;flex-direction:column;align-items:center;padding:0 24px;background:transparent;border:0;border-radius:0}
+        .cl-workspace{position:relative;flex:1;min-height:0;height:0;overflow:hidden;display:flex;flex-direction:column;align-items:center;padding:0 24px;background:transparent;border:0;border-radius:0}
         .cl-conversation{width:min(100%,820px);flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;display:flex;flex-direction:column;padding:36px 4px 22px}
+        .cl-scroll-bottom{position:absolute;z-index:5;left:50%;bottom:102px;transform:translateX(-50%);width:38px;height:38px;display:grid;place-items:center;border:1px solid rgba(255,255,255,.16);border-radius:50%;background:rgba(42,42,42,.82);-webkit-backdrop-filter:blur(22px) saturate(150%);backdrop-filter:blur(22px) saturate(150%);color:rgba(255,255,255,.9);box-shadow:0 5px 18px rgba(0,0,0,.28);cursor:pointer;transition:background .2s,border-color .2s,opacity .2s}
+        .cl-scroll-bottom:hover{background:rgba(65,65,65,.94);border-color:rgba(255,255,255,.28)}
+        .cl-scroll-bottom svg{width:17px;height:17px;stroke:currentColor;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round}
+        @media(max-width:680px){.cl-scroll-bottom{bottom:100px}}
         .cl-conversation:not([data-hydrated="true"]){visibility:hidden}
         .cl-empty{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:30px 10px 50px}
         .cl-orb{width:49px;height:49px;display:grid;place-items:center;border-radius:16px;background:linear-gradient(145deg,#B41F1F,#6d1313);color:#fff;font:500 25px "Lora",serif;box-shadow:0 8px 25px rgba(180,31,31,.3)}
@@ -604,7 +625,7 @@ export default function ClyrionApp({ section }: { section: Section }) {
 
         {isChatView ? (
           <section className="cl-workspace">
-            <div className="cl-conversation" ref={conversationRef} data-hydrated={isHydrated}>
+            <div className="cl-conversation" ref={conversationRef} onScroll={handleConversationScroll} data-hydrated={isHydrated}>
               {messages.length === 0 ? (
                 <div className="cl-empty">
                   <img className="cl-empty-logo" src="/clyrion-mark-red.svg" alt="Clyrion" />
@@ -612,6 +633,11 @@ export default function ClyrionApp({ section }: { section: Section }) {
                 </div>
               ) : messages.map((message, index) => <div key={index} className={`cl-message ${message.role}`}>{message.role === "assistant" ? <AssistantMessage text={message.text} /> : message.text}</div>)}
             </div>
+            {showScrollToBottom && messages.length > 0 && (
+              <button className="cl-scroll-bottom" type="button" onClick={scrollConversationToBottom} aria-label="Scroll to latest message" title="Go to latest message">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v15M5.5 13.5 12 20l6.5-6.5" /></svg>
+              </button>
+            )}
             {notice && <div className="cl-notice" role="status">{notice}</div>}
             <div className="cl-composer-wrap">
               <div className="cl-composer" onClick={(event) => { if (!(event.target as HTMLElement).closest("button")) textareaRef.current?.focus(); }}>
