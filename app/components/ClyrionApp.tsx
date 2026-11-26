@@ -320,11 +320,10 @@ export default function ClyrionApp({ section }: { section: Section }) {
   const [greeting, setGreeting] = useState("good morning founder");
   const [isListening, setIsListening] = useState(false);
   const [isVoicePaused, setIsVoicePaused] = useState(false);
-  const [voiceHasSpeech, setVoiceHasSpeech] = useState(false);
+  const [voiceLevels, setVoiceLevels] = useState<number[]>(() => Array(18).fill(3));
   const speechRecognitionRef = useRef<SpeechRecognitionLike | null>(null);
   const voicePauseRequestedRef = useRef(false);
   const voiceBaseDraftRef = useRef("");
-  const voiceSilenceTimerRef = useRef<number | null>(null);
 
   const resizeComposer = (textarea: HTMLTextAreaElement) => {
     const maxHeight = 150;
@@ -338,6 +337,64 @@ export default function ClyrionApp({ section }: { section: Section }) {
   useEffect(() => {
     if (textareaRef.current) resizeComposer(textareaRef.current);
   }, [draft, isListening, isVoicePaused]);
+
+  useEffect(() => {
+    if (!isListening || !navigator.mediaDevices?.getUserMedia) {
+      setVoiceLevels(Array(18).fill(3));
+      return;
+    }
+
+    let cancelled = false;
+    let frame = 0;
+    let stream: MediaStream | null = null;
+    let audioContext: AudioContext | null = null;
+
+    const startMeter = async () => {
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
+        if (cancelled) {
+          stream.getTracks().forEach((track) => track.stop());
+          return;
+        }
+        audioContext = new AudioContext();
+        const source = audioContext.createMediaStreamSource(stream);
+        const analyser = audioContext.createAnalyser();
+        analyser.fftSize = 512;
+        analyser.smoothingTimeConstant = 0.72;
+        source.connect(analyser);
+        const samples = new Uint8Array(analyser.fftSize);
+        const updateLevels = () => {
+          if (cancelled) return;
+          analyser.getByteTimeDomainData(samples);
+          const bars = Array.from({ length: 18 }, (_, barIndex) => {
+            const start = Math.floor((barIndex / 18) * samples.length);
+            const end = Math.floor(((barIndex + 1) / 18) * samples.length);
+            let energy = 0;
+            for (let sampleIndex = start; sampleIndex < end; sampleIndex += 1) {
+              const amplitude = (samples[sampleIndex] - 128) / 128;
+              energy += amplitude * amplitude;
+            }
+            const rms = Math.sqrt(energy / Math.max(1, end - start));
+            return Math.max(3, Math.min(19, 3 + rms * 115));
+          });
+          setVoiceLevels(bars);
+          frame = window.requestAnimationFrame(updateLevels);
+        };
+        if (audioContext.state === "suspended") await audioContext.resume();
+        if (!cancelled) frame = window.requestAnimationFrame(updateLevels);
+      } catch {
+        if (!cancelled) setVoiceLevels(Array(18).fill(3));
+      }
+    };
+
+    void startMeter();
+    return () => {
+      cancelled = true;
+      if (frame) window.cancelAnimationFrame(frame);
+      stream?.getTracks().forEach((track) => track.stop());
+      if (audioContext && audioContext.state !== "closed") void audioContext.close();
+    };
+  }, [isListening]);
 
   useEffect(() => {
     if (!conversationMenuOpen) return;
@@ -666,16 +723,9 @@ Clyrion AI | Think clearly. Build what matters.`;
       recognition.interimResults = true;
       recognition.onresult = (event) => {
         let finalizedTranscript = "";
-        let detectedSpeech = false;
         for (let index = event.resultIndex; index < event.results.length; index += 1) {
           const result = event.results[index];
-          if (result[0].transcript.trim()) detectedSpeech = true;
           if (result.isFinal) finalizedTranscript += result[0].transcript;
-        }
-        if (detectedSpeech) {
-          setVoiceHasSpeech(true);
-          if (voiceSilenceTimerRef.current) window.clearTimeout(voiceSilenceTimerRef.current);
-          voiceSilenceTimerRef.current = window.setTimeout(() => setVoiceHasSpeech(false), 1500);
         }
         const spokenText = finalizedTranscript.trim();
         if (spokenText) {
@@ -705,7 +755,6 @@ Clyrion AI | Think clearly. Build what matters.`;
           setIsVoicePaused(true);
         } else {
           setIsVoicePaused(false);
-          setVoiceHasSpeech(false);
         }
       };
       speechRecognitionRef.current = recognition;
@@ -727,7 +776,6 @@ Clyrion AI | Think clearly. Build what matters.`;
       speechRecognitionRef.current.stop();
       setIsListening(false);
       setIsVoicePaused(true);
-      setVoiceHasSpeech(false);
       return;
     }
     if (isVoicePaused) {
@@ -740,7 +788,6 @@ Clyrion AI | Think clearly. Build what matters.`;
   useEffect(() => () => {
     speechRecognitionRef.current?.stop();
     speechRecognitionRef.current = null;
-    if (voiceSilenceTimerRef.current) window.clearTimeout(voiceSilenceTimerRef.current);
   }, []);
 
   const sendMessage = async () => {
@@ -982,11 +1029,7 @@ Clyrion AI | Think clearly. Build what matters.`;
         .cl-voice-status-label{min-width:104px}
         .cl-voice-wave{height:20px;display:flex;align-items:center;gap:3px}
         .cl-voice-wave span{display:block;width:2px;height:4px;border-radius:3px;background:#e45b55;opacity:.8}
-        .cl-voice-wave.is-active span{animation:cl-voice-wave .72s ease-in-out infinite alternate}
-        .cl-voice-wave.is-active span:nth-child(2n){animation-delay:.12s}
-        .cl-voice-wave.is-active span:nth-child(3n){animation-delay:.26s}
-        .cl-voice-wave.is-active.is-silent span{animation-play-state:paused;height:3px;opacity:.35}
-        @keyframes cl-voice-wave{from{height:4px;opacity:.5}to{height:17px;opacity:1}}
+        .cl-voice-wave span{transition:height 55ms linear,opacity 55ms linear}
         @keyframes cl-mic-pulse{0%,100%{box-shadow:0 0 0 0 rgba(230,65,65,.18)}50%{box-shadow:0 0 0 6px rgba(230,65,65,0)}}
         .cl-send{width:30px;height:30px;border:0;border-radius:50%;background:var(--red);color:#fff;font-size:18px;line-height:1}
         .cl-send:hover{background:#8e1818}
@@ -1169,7 +1212,7 @@ Clyrion AI | Think clearly. Build what matters.`;
                   <div className="cl-tools-left"><button className="cl-tool cl-plus-button" onClick={() => setNotice("Attachments and additional actions will be available here soon.")} aria-label="Add attachment" title="Add">＋</button></div>
                 </div>
                 {(isListening || isVoicePaused) && <div className="cl-voice-status" role="status" aria-live="polite">
-                  <span className={`cl-voice-wave${isListening ? " is-active" : ""}${isListening && !voiceHasSpeech ? " is-silent" : ""}`} aria-hidden="true">{Array.from({ length: 18 }, (_, index) => <span key={index} />)}</span>
+                  <span className="cl-voice-wave" aria-hidden="true">{voiceLevels.map((level, index) => <span key={index} style={{ height: `${level}px` }} />)}</span>
                 </div>}
                 <textarea ref={textareaRef} rows={1} value={draft} onChange={(event) => { const target = event.currentTarget; setDraft(event.target.value); resizeComposer(target); window.requestAnimationFrame(() => resizeComposer(target)); }} onKeyDown={(event) => { if (event.key === "Enter" && !event.shiftKey) { event.preventDefault(); sendMessage(); } }} placeholder={isListening || isVoicePaused ? "" : "Message Clyrion..."} aria-label="Message Clyrion" />
                 <div className="cl-composer-tools">
