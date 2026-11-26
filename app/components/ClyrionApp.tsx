@@ -154,6 +154,40 @@ const sectionData = {
   },
 };
 
+
+const CODE_TOKEN = /(\\/\\/[^\\n]*|\\/\\*[\\s\\S]*?\\*\\/|#[^\\n]*|<!DOCTYPE[^>]*>|<!--[\\s\\S]*?-->|<\\/?[A-Za-z][\\w:-]*|\\/?>|[A-Za-z_:][\\w:.-]*(?=\\s*=)|"(?:\\\\.|[^"\\\\])*"|'(?:\\\\.|[^'\\\\])*'|\\x60(?:\\\\.|[^\\x60\\\\])*\\x60|\\b(?:const|let|var|function|return|if|else|for|while|async|await|import|from|export|default|class|extends|new|this|throw|try|catch|finally|interface|type|enum|public|private|static|readonly|true|false|null|undefined|def|print|pass|in|is|not|and|or|None|True|False)\\b|\\b\\d+(?:\\.\\d+)?\\b|[{}()[\\];,.<>:=+*/!?-])/g;
+
+function highlightCode(source: string) {
+  const parts: ReactNode[] = [];
+  let last = 0;
+  for (const match of source.matchAll(CODE_TOKEN)) {
+    const token = match[0];
+    const index = match.index ?? 0;
+    if (index > last) parts.push(source.slice(last, index));
+    let kind = "plain";
+    if (/^(\\/\\/|\\/\\*|#|<!--)/.test(token)) kind = "comment";
+    else if (/^(["'\\x60])/.test(token)) kind = "string";
+    else if (/^\\d/.test(token)) kind = "number";
+    else if (/^(<\\/?|\\/?>|<!DOCTYPE)/i.test(token)) kind = "tag";
+    else if (/^(const|let|var|function|return|if|else|for|while|async|await|import|from|export|default|class|extends|new|this|throw|try|catch|finally|interface|type|enum|public|private|static|readonly|def|print|pass|in|is|not|and|or)\\b/.test(token)) kind = "keyword";
+    else if (/^[{}()[\\];,.<>:=+*/!?-]$/.test(token)) kind = "punctuation";
+    else if (/^[A-Za-z_:]/.test(token)) kind = "attribute";
+    parts.push(<span className={kind} key={index + "-" + token}>{token}</span>);
+    last = index + token.length;
+  }
+  if (last < source.length) parts.push(source.slice(last));
+  return parts;
+}
+
+function AssistantMessage({ text }: { text: string }) {
+  const segments = text.split(/(```[\\w+#.-]*\\n?[\\s\\S]*?```)/g);
+  return <div className="cl-assistant-content">{segments.map((segment, index) => {
+    const match = segment.match(/^```([\\w+#.-]*)\\n?([\\s\\S]*?)```$/);
+    if (match) return <div className="cl-code-block" key={index}><div className="cl-code-language">{match[1] || "code"}</div><pre><code>{highlightCode(match[2].replace(/\\n$/, ""))}</code></pre></div>;
+    return segment ? <div className="cl-message-text" key={index}>{segment}</div> : null;
+  })}</div>;
+}
+
 export default function ClyrionApp({ section }: { section: Section }) {
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -308,6 +342,21 @@ export default function ClyrionApp({ section }: { section: Section }) {
         .cl-message{max-width:86%;margin:0 0 20px;padding:13px 16px;border-radius:15px;font-size:14px;line-height:1.7;white-space:pre-wrap}
         .cl-message.user{align-self:flex-end;background:var(--red);color:#fff;border-bottom-right-radius:5px}
         .cl-message.assistant{align-self:flex-start;padding-left:0;color:rgba(255,255,255,.85)}
+        .cl-assistant-content{width:100%;min-width:0}
+        .cl-message-text{white-space:pre-wrap;overflow-wrap:anywhere}
+        .cl-message-text+.cl-message-text{margin-top:10px}
+        .cl-code-block{width:100%;max-width:100%;margin:14px 0;padding:0;overflow:hidden;border:1px solid rgba(255,255,255,.09);border-radius:12px;background:#10131b}
+        .cl-code-language{padding:8px 13px;border-bottom:1px solid rgba(255,255,255,.08);color:#8b93a7;font:11px/1.4 "DM Sans",system-ui,sans-serif;letter-spacing:.04em;text-transform:lowercase}
+        .cl-code-block pre{margin:0;padding:14px 16px;overflow-x:auto;color:#d6deeb;font:12.5px/1.75 ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;tab-size:2}
+        .cl-code-block code{font:inherit;white-space:pre}
+        .cl-code-block .keyword{color:#78a9ff}
+        .cl-code-block .string{color:#f28ab2}
+        .cl-code-block .number{color:#f4cf70}
+        .cl-code-block .tag{color:#78a9ff}
+        .cl-code-block .attribute{color:#f4cf70}
+        .cl-code-block .comment{color:#78839a;font-style:italic}
+        .cl-code-block .punctuation{color:#c5a0e8}
+
         .cl-notice{width:min(100%,820px);margin:0 0 12px;padding:10px 14px;border-radius:10px;background:rgba(180,31,31,.1);border:1px solid rgba(228,91,85,.25);color:var(--blush);font-size:12px;line-height:1.5}
         .cl-composer-wrap{width:min(100%,768px);flex:none;padding:8px 0 18px}
         .cl-composer{display:flex;align-items:flex-end;gap:7px;padding:5px 8px;border:1px solid rgba(255,255,255,.1);border-radius:20px;background:var(--bg)}
