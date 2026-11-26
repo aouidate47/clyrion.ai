@@ -565,6 +565,8 @@ export default function ClyrionApp({ section }: { section: Section }) {
   const cancelEditUserPrompt = () => {
     setEditingMessageIndex(null);
     setEditingDraft("");
+    setOpenUserMessageMenu(null);
+    setPressedUserMessageIndex(null);
   };
 
   const saveEditedUserPrompt = async () => {
@@ -968,8 +970,8 @@ Clyrion AI | Think clearly. Build what matters.`;
         .cl-user-prompt-menu{position:absolute;right:0;top:calc(100% + 10px);z-index:35;width:224px;padding:7px;border:1px solid rgba(255,255,255,.16);border-radius:18px;background:rgba(28,28,30,.98);box-shadow:0 18px 48px rgba(0,0,0,.58),inset 0 1px 0 rgba(255,255,255,.08);backdrop-filter:blur(30px) saturate(160%);-webkit-backdrop-filter:blur(30px) saturate(160%);font-family:"DM Sans",system-ui,sans-serif;animation:cl-prompt-menu-in .18s cubic-bezier(.2,.8,.2,1)}
         @keyframes cl-prompt-menu-in{from{opacity:0;transform:translateY(-5px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
         .cl-user-prompt-date{padding:7px 9px 9px;color:rgba(255,255,255,.52);font-size:11px;line-height:1.4;border-bottom:1px solid rgba(255,255,255,.1);margin-bottom:5px}
-        .cl-inline-message-editor{width:min(100%,420px);padding:12px;border:1px solid rgba(255,255,255,.2);border-radius:20px;background:rgba(39,39,39,.98);box-shadow:0 12px 34px rgba(0,0,0,.34)}
-        .cl-inline-message-editor textarea{display:block;width:100%;min-height:72px;max-height:220px;resize:vertical;padding:10px 11px;border:1px solid rgba(255,255,255,.12);border-radius:12px;outline:none;background:rgba(255,255,255,.06);color:#fff;font:14px/1.55 "DM Sans",system-ui,sans-serif}
+        .cl-inline-message-editor{box-sizing:border-box;display:flex;flex-direction:column;align-self:flex-end;width:min(100%,420px);max-width:100%;min-width:0;padding:12px;border:1px solid rgba(255,255,255,.2);border-radius:20px;background:rgba(39,39,39,.98);box-shadow:0 12px 34px rgba(0,0,0,.34)}
+        .cl-inline-message-editor textarea{box-sizing:border-box;display:block;width:100%;min-width:0;min-height:72px;max-height:220px;resize:vertical;padding:10px 11px;border:1px solid rgba(255,255,255,.12);border-radius:12px;outline:none;background:rgba(255,255,255,.06);color:#fff;font:14px/1.55 "DM Sans",system-ui,sans-serif}
         .cl-inline-message-editor textarea:focus{border-color:rgba(228,91,85,.65)}
         .cl-inline-edit-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:10px}
         .cl-inline-edit-actions button{min-height:36px;padding:0 12px;border:1px solid rgba(255,255,255,.12);border-radius:10px;background:rgba(255,255,255,.06);color:rgba(255,255,255,.8);font-size:12px}
