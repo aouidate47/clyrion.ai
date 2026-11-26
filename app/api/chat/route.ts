@@ -59,6 +59,15 @@ export async function POST(request: NextRequest) {
       body: JSON.stringify({
         message: body.message.trim(),
         sessionId: body.sessionId,
+        companyContext: {
+          company: "Clyrion AI",
+          team: [
+            { name: "Ayoub Aouidate", role: "Founder & CEO", country: "Morocco" },
+            { name: "Youseff Elhefali", role: "COO", country: "Morocco" },
+            { name: "Hamza", role: "CTO", country: "Morocco" },
+            { name: "Muhamed Zeyad", role: "CTO", country: "Pakistan" },
+          ],
+        },
       }),
       cache: "no-store",
       signal: AbortSignal.timeout(45_000),
