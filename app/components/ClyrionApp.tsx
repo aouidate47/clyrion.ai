@@ -191,6 +191,8 @@ function AssistantMessage({ text }: { text: string }) {
 export default function ClyrionApp({ section }: { section: Section }) {
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [conversationMenuOpen, setConversationMenuOpen] = useState(false);
+  const [isPinned, setIsPinned] = useState(false);
   const [draft, setDraft] = useState("");
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const conversationRef = useRef<HTMLDivElement>(null);
@@ -247,6 +249,40 @@ export default function ClyrionApp({ section }: { section: Section }) {
 
   const isChatView = section === "workspace" || section === "chat";
   const page = isChatView ? null : sectionData[section];
+
+  const shareConversation = async () => {
+    const shareText = messages.map((message) => `${message.role === "user" ? "You" : "Clyrion"}: ${message.text}`).join("\n\n");
+    try {
+      if (navigator.share) await navigator.share({ title: "Clyrion conversation", text: shareText || "Start a conversation with Clyrion", url: window.location.href });
+      else if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(`${shareText}\n\n${window.location.href}`);
+        setNotice("Conversation copied to clipboard.");
+      } else setNotice("Sharing is not supported in this browser.");
+    } catch (error) {
+      if (error instanceof Error && error.name !== "AbortError") setNotice("Could not share this conversation.");
+    }
+    setConversationMenuOpen(false);
+  };
+
+  const archiveConversation = () => {
+    if (messages.length) {
+      try {
+        const archived = JSON.parse(window.localStorage.getItem("clyrion-archived-conversations") || "[]");
+        archived.push({ sessionId, messages, archivedAt: new Date().toISOString() });
+        window.localStorage.setItem("clyrion-archived-conversations", JSON.stringify(archived));
+      } catch { setNotice("Could not archive this conversation."); setConversationMenuOpen(false); return; }
+    }
+    startNewChat();
+    setNotice("Conversation archived.");
+    setConversationMenuOpen(false);
+  };
+
+  const deleteConversation = () => {
+    startNewChat();
+    setIsPinned(false);
+    setNotice("Conversation deleted.");
+    setConversationMenuOpen(false);
+  };
 
   const startNewChat = () => {
     const nextSessionId = crypto.randomUUID();
@@ -352,6 +388,16 @@ export default function ClyrionApp({ section }: { section: Section }) {
         .cl-mobile-toggle{display:none}
         .cl-breadcrumb{font-size:13px;font-weight:600;color:rgba(255,255,255,.8)}
         .cl-top-right{display:flex;align-items:center;gap:14px}
+        .cl-chat-action{width:34px;height:34px;display:grid;place-items:center;border:1px solid var(--line);border-radius:10px;background:transparent;color:rgba(255,255,255,.76);transition:background .15s,color .15s}
+        .cl-chat-action:hover{background:rgba(255,255,255,.07);color:#fff}
+        .cl-chat-menu-wrap{position:relative;display:flex;align-items:center;gap:8px}
+        .cl-chat-menu{position:absolute;top:42px;right:0;z-index:70;width:220px;padding:6px;border:1px solid rgba(255,255,255,.1);border-radius:12px;background:#191919;box-shadow:0 14px 40px rgba(0,0,0,.45)}
+        .cl-chat-menu button{width:100%;display:flex;align-items:center;gap:10px;padding:10px;border:0;border-radius:8px;background:transparent;color:rgba(255,255,255,.86);font-size:12px;text-align:left}
+        .cl-chat-menu button:hover{background:rgba(255,255,255,.08);color:#fff}
+        .cl-chat-menu button.danger{color:#f07878}
+        .cl-chat-menu .cl-menu-separator{height:1px;margin:5px 4px;background:var(--line)}
+        .cl-chat-menu .cl-menu-check{margin-left:auto;color:#a3e6a3;font-size:11px}
+
         .cl-status{display:flex;align-items:center;gap:8px;color:rgba(255,255,255,.4);font-size:11px}
         .cl-status i{width:8px;height:8px;border-radius:50%;background:#4ADE80;box-shadow:0 0 8px rgba(74,222,128,.55)}
         .cl-connect{display:inline-flex;align-items:center;padding:9px 18px;border-radius:999px;background:#F0F0F0;color:#171717;font-size:13px;font-weight:600;text-decoration:none}
@@ -436,6 +482,7 @@ export default function ClyrionApp({ section }: { section: Section }) {
           .cl-main{height:100%;min-height:0}
           .cl-mobile-toggle{display:grid;width:32px;height:32px;place-items:center;border:0;border-radius:8px;background:transparent;color:rgba(255,255,255,.7);font-size:19px}
           .cl-status{display:none}
+          .cl-chat-action{width:32px;height:32px}
           .cl-connect{padding:8px 14px}
           .cl-workspace{padding:0 14px}
           .cl-conversation{padding-top:20px}
@@ -490,6 +537,27 @@ export default function ClyrionApp({ section }: { section: Section }) {
           </div>
           <div className="cl-top-right">
             <span className="cl-status"><i />Workspace ready</span>
+            {isChatView && (
+              <div className="cl-chat-menu-wrap">
+                <button type="button" className="cl-chat-action" onClick={startNewChat} aria-label="New conversation" title="New conversation">
+                  <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+                </button>
+                <button type="button" className="cl-chat-action" onClick={() => setConversationMenuOpen((open) => !open)} aria-label="Conversation options" title="More options" aria-expanded={conversationMenuOpen}>
+                  <svg viewBox="0 0 24 24" width="19" height="19" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/></svg>
+                </button>
+                {conversationMenuOpen && (
+                  <div className="cl-chat-menu" role="menu">
+                    <button type="button" role="menuitem" onClick={shareConversation}><span>↗</span>Share</button>
+                    <button type="button" role="menuitem" onClick={() => { setIsPinned((value) => !value); setConversationMenuOpen(false); setNotice(isPinned ? "Conversation unpinned." : "Conversation pinned."); }}><span>⌖</span>Pin conversation{isPinned && <span className="cl-menu-check">Pinned</span>}</button>
+                    <button type="button" role="menuitem" onClick={() => { setConversationMenuOpen(false); setNotice("Add to workspace will be available when workspace collections are enabled."); }}><span>＋</span>Add to workspace</button>
+                    <button type="button" role="menuitem" onClick={archiveConversation}><span>□</span>Archive</button>
+                    <div className="cl-menu-separator" />
+                    <button type="button" role="menuitem" onClick={() => { setConversationMenuOpen(false); setNotice("Team sharing will be available when team workspaces are enabled."); }}><span>♧</span>Share with team</button>
+                    <button type="button" role="menuitem" className="danger" onClick={deleteConversation}><span>⌫</span>Delete</button>
+                  </div>
+                )}
+              </div>
+            )}
           </div>
         </header>
 
