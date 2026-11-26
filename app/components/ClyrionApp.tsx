@@ -315,6 +315,7 @@ export default function ClyrionApp({ section }: { section: Section }) {
   const [notice, setNotice] = useState("");
   const [sessionId, setSessionId] = useState("");
   const [isSending, setIsSending] = useState(false);
+  const [isSlowThinking, setIsSlowThinking] = useState(false);
   const isSendingRef = useRef(false);
   const [showScrollToBottom, setShowScrollToBottom] = useState(false);
   const [greeting, setGreeting] = useState("good morning founder");
@@ -345,6 +346,16 @@ export default function ClyrionApp({ section }: { section: Section }) {
   useEffect(() => {
     if (textareaRef.current) resizeComposer(textareaRef.current);
   }, [draft, isListening, isVoicePaused]);
+
+  useEffect(() => {
+    if (!isSending) {
+      setIsSlowThinking(false);
+      return;
+    }
+    setIsSlowThinking(false);
+    const timer = window.setTimeout(() => setIsSlowThinking(true), 3000);
+    return () => window.clearTimeout(timer);
+  }, [isSending]);
 
   useEffect(() => {
     if (!isListening || !navigator.mediaDevices?.getUserMedia) {
@@ -1112,6 +1123,9 @@ Clyrion AI | Think clearly. Build what matters.`;
         @media(max-width:680px){.cl-message-actions{gap:3px;margin-top:8px}.cl-message-actions button{width:30px;height:30px}}
         .cl-thinking-status{align-self:flex-start;display:flex;align-items:center;gap:9px;margin:0 0 20px;padding:3px 0;color:rgba(255,255,255,.48);font:12px/1.5 "DM Sans",system-ui,sans-serif;letter-spacing:.01em;animation:cl-status-in .22s ease-out}
         .cl-thinking-status img{width:30px;height:30px;flex:none;object-fit:contain;display:block}
+        .cl-thinking-dot{width:8px;height:8px;flex:none;border-radius:50%;background:#f2f2f2;animation:cl-dot-pulse 1s ease-in-out infinite}
+        .cl-call-thinking-dot{width:12px;height:12px}
+        @keyframes cl-dot-pulse{0%,100%{opacity:.22;transform:scale(.82)}50%{opacity:1;transform:scale(1)}}
         .cl-thinking-status span{color:rgba(255,255,255,.68)}
         @keyframes cl-status-in{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
         .cl-assistant-content{width:100%;min-width:0}
@@ -1329,8 +1343,7 @@ Clyrion AI | Think clearly. Build what matters.`;
               </div>)}
               {isSending && (
                 <div className="cl-thinking-status" role="status" aria-live="polite">
-                  <img src="/clyrion-thinking-red.gif" alt="" />
-                  <span>Clyrion is thinking...</span>
+                  {isSlowThinking ? <><img src="/clyrion-thinking-red.gif" alt="" /><span>Clyrion is thinking...</span></> : <span className="cl-thinking-dot" aria-label="Clyrion is preparing a response" />}
                 </div>
               )}
             </div>
@@ -1377,7 +1390,7 @@ Clyrion AI | Think clearly. Build what matters.`;
           <button className="cl-call-control" onClick={endVoiceCall} aria-label="End voice conversation"><svg viewBox="0 0 24 24"><path d="M6 9 3.5 12 6 15m12-6 2.5 3-2.5 3M3.5 12h17"/></svg></button>
         </div>
         <div style={{display:"flex",flexDirection:"column",alignItems:"center",gap:28,flex:1,justifyContent:"center",width:"100%"}}>
-          <img className="cl-call-logo-animation" src="/clyrion-thinking-red.gif" alt="Clyrion animated logo" />
+          {isSending && isSlowThinking ? <img className="cl-call-logo-animation" src="/clyrion-thinking-red.gif" alt="Clyrion animated logo" /> : <span className="cl-thinking-dot cl-call-thinking-dot" role="status" aria-label={isSending ? "Clyrion is preparing a response" : "Clyrion is ready"} />}
           <div className="cl-call-caption">{isVoicePaused ? "Conversation on hold" : isCallMuted ? "Your microphone is muted" : callTranscript || (isSending ? "Clyrion is thinking…" : isListening ? "Listening. Speak naturally." : "Clyrion is responding…")}</div>
           <div className="cl-voice-wave" style={{height:42,maxWidth:280}} aria-hidden="true">{voiceLevels.map((level,index)=><span key={index} style={{height:`${level}px`,background:"#c0f01f"}} />)}</div>
         </div>
