@@ -322,6 +322,16 @@ export default function ClyrionApp({ section }: { section: Section }) {
   const voiceSilenceTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
+    const textarea = textareaRef.current;
+    if (!textarea) return;
+    const maxHeight = 140; // Approximately five visible lines, including vertical padding.
+    textarea.style.height = "42px";
+    const nextHeight = Math.min(textarea.scrollHeight, maxHeight);
+    textarea.style.height = `${nextHeight}px`;
+    textarea.style.overflowY = textarea.scrollHeight > maxHeight ? "auto" : "hidden";
+  }, [draft]);
+
+  useEffect(() => {
     if (!conversationMenuOpen) return;
     const handleOutsideInteraction = (event: PointerEvent) => {
       if (!conversationMenuRef.current?.contains(event.target as Node)) {
@@ -798,7 +808,7 @@ Clyrion AI | Think clearly. Build what matters.`;
         .cl-composer:after{content:none}
         .cl-composer>*{position:relative;z-index:1}
         .cl-composer:focus-within{border-color:rgba(255,255,255,.24);background:rgba(45,45,45,.72);box-shadow:0 10px 30px rgba(0,0,0,.28),0 0 0 3px rgba(180,31,31,.09)}
-        .cl-composer textarea{position:relative;z-index:2;display:block;flex:1 1 0;pointer-events:auto;touch-action:auto;-webkit-user-select:text;user-select:text;align-self:stretch;min-width:0;width:auto;height:42px;min-height:42px;max-height:42px;margin:0;padding:10px 2px;resize:none;overflow-x:hidden;overflow-y:auto;border:0;outline:0;background:transparent;color:var(--text);font:14px/1.5 "DM Sans",system-ui,sans-serif;cursor:text}
+        .cl-composer textarea{position:relative;z-index:2;display:block;flex:1 1 0;pointer-events:auto;touch-action:auto;-webkit-user-select:text;user-select:text;align-self:stretch;min-width:0;width:auto;height:42px;min-height:42px;max-height:140px;margin:0;padding:10px 2px;resize:none;overflow-x:hidden;overflow-y:hidden;border:0;outline:0;background:transparent;color:var(--text);font:14px/1.5 "DM Sans",system-ui,sans-serif;cursor:text;transition:height .12s ease}
         .cl-composer textarea::placeholder{color:rgba(255,255,255,.3)}
         @media(max-width:680px){.cl-composer textarea{font-size:16px}}
         .cl-composer-tools{display:flex;align-items:center;justify-content:space-between;gap:4px;flex:0 0 auto;min-width:max-content}
