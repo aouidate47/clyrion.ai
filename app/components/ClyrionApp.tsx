@@ -307,6 +307,7 @@ export default function ClyrionApp({ section }: { section: Section }) {
         .cl-composer:focus-within{border-color:rgba(228,91,85,.5);box-shadow:0 0 0 3px rgba(180,31,31,.14)}
         .cl-composer textarea{display:block;flex:1;min-width:0;width:100%;height:22px;min-height:22px;max-height:22px;margin:4px 0;resize:none;overflow-x:hidden;overflow-y:auto;border:0;outline:0;background:transparent;color:var(--text);font:14px/1.5 "DM Sans",system-ui,sans-serif}
         .cl-composer textarea::placeholder{color:rgba(255,255,255,.3)}
+        @media(max-width:680px){.cl-composer textarea{font-size:16px}}
         .cl-composer-tools{display:flex;align-items:center;justify-content:space-between;gap:4px;flex:none}
         .cl-tools-left,.cl-tools-right{display:flex;align-items:center;gap:4px}
         .cl-tool{height:28px;padding:0 8px;border:0;border-radius:8px;background:transparent;color:rgba(255,255,255,.45);font-size:12px}
