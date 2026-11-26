@@ -394,21 +394,25 @@ export default function ClyrionApp({ section }: { section: Section }) {
   const sendMessage = async () => {
     const value = draft.trim();
     if (!value || isSendingRef.current) return;
+
+    // Lock synchronously to prevent duplicate submissions, but put every
+    // operation after the lock inside try/finally so no setup error can
+    // leave the composer permanently stuck.
     isSendingRef.current = true;
-
-    const activeSessionId =
-      sessionId ||
-      window.localStorage.getItem("clyrion-session-id") ||
-      crypto.randomUUID();
-
-    setSessionId(activeSessionId);
-    window.localStorage.setItem("clyrion-session-id", activeSessionId);
-    setMessages((current) => [...current, { role: "user", text: value }]);
-    setDraft("");
-    setNotice("");
     setIsSending(true);
 
     try {
+      const activeSessionId =
+        sessionId ||
+        window.localStorage.getItem("clyrion-session-id") ||
+        crypto.randomUUID();
+
+      setSessionId(activeSessionId);
+      window.localStorage.setItem("clyrion-session-id", activeSessionId);
+      setMessages((current) => [...current, { role: "user", text: value }]);
+      setDraft("");
+      setNotice("");
+
       const response = await fetch("/api/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -584,7 +588,7 @@ export default function ClyrionApp({ section }: { section: Section }) {
         .cl-composer:after{content:none}
         .cl-composer>*{position:relative;z-index:1}
         .cl-composer:focus-within{border-color:rgba(255,255,255,.24);background:rgba(45,45,45,.72);box-shadow:0 10px 30px rgba(0,0,0,.28),0 0 0 3px rgba(180,31,31,.09)}
-        .cl-composer textarea{display:block;flex:1 1 0;touch-action:pan-y;-webkit-user-select:text;user-select:text;align-self:stretch;min-width:0;width:auto;height:42px;min-height:42px;max-height:42px;margin:0;padding:10px 2px;resize:none;overflow-x:hidden;overflow-y:auto;border:0;outline:0;background:transparent;color:var(--text);font:14px/1.5 "DM Sans",system-ui,sans-serif;cursor:text;touch-action:manipulation}
+        .cl-composer textarea{position:relative;z-index:2;display:block;flex:1 1 0;pointer-events:auto;touch-action:auto;-webkit-user-select:text;user-select:text;align-self:stretch;min-width:0;width:auto;height:42px;min-height:42px;max-height:42px;margin:0;padding:10px 2px;resize:none;overflow-x:hidden;overflow-y:auto;border:0;outline:0;background:transparent;color:var(--text);font:14px/1.5 "DM Sans",system-ui,sans-serif;cursor:text}
         .cl-composer textarea::placeholder{color:rgba(255,255,255,.3)}
         @media(max-width:680px){.cl-composer textarea{font-size:16px}}
         .cl-composer-tools{display:flex;align-items:center;justify-content:space-between;gap:4px;flex:0 0 auto;min-width:max-content}
@@ -741,7 +745,7 @@ export default function ClyrionApp({ section }: { section: Section }) {
             )}
             {notice && <div className="cl-notice" role="status">{notice}</div>}
             <div className="cl-composer-wrap">
-              <div className="cl-composer" onClick={(event) => { if (!(event.target as HTMLElement).closest("button")) textareaRef.current?.focus(); }}>
+              <div className="cl-composer">
                 <div className="cl-composer-tools">
                   <div className="cl-tools-left"><button className="cl-tool cl-plus-button" onClick={() => setNotice("Attachments and additional actions will be available here soon.")} aria-label="Add attachment" title="Add">＋</button></div>
                 </div>
