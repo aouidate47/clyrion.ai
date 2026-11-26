@@ -462,7 +462,8 @@ export default function ClyrionApp({ section }: { section: Section }) {
         .cl-chat-menu-wrap .cl-chat-action svg{width:22px;height:22px}
         .cl-chat-menu-wrap .cl-chat-action:first-child{border-right:0;border-radius:50%}
         .cl-chat-menu-wrap .cl-chat-action:last-of-type{border-radius:50%}
-        .cl-mobile-toggle{width:42px;height:42px;border-radius:50%;transform:translateY(5px)}
+        .cl-mobile-toggle{box-sizing:border-box;width:42px!important;height:42px!important;min-width:42px;min-height:42px;max-width:42px;max-height:42px;flex:0 0 42px;padding:0;display:grid;place-items:center;border-radius:50%;transform:translateY(5px)}
+        .cl-mobile-toggle svg{display:block;width:22px;height:22px;flex:none}
         .cl-chat-menu{position:absolute;isolation:isolate;overflow:hidden;top:44px;right:0;z-index:70;width:232px;padding:8px;border:1px solid rgba(255,255,255,.3);border-radius:20px;background:radial-gradient(130% 75% at 8% 0%,rgba(255,255,255,.22),transparent 52%),linear-gradient(145deg,rgba(48,48,48,.76),rgba(17,17,17,.82));-webkit-backdrop-filter:blur(36px) saturate(220%);backdrop-filter:blur(36px) saturate(220%);box-shadow:inset 0 1px 1px rgba(255,255,255,.38),inset 0 -1px 0 rgba(255,255,255,.08),0 2px 5px rgba(0,0,0,.18),0 22px 60px rgba(0,0,0,.52);animation:cl-liquid-in .2s cubic-bezier(.2,.8,.2,1)}
         .cl-chat-menu:before{content:"";position:absolute;inset:1px;border-radius:inherit;pointer-events:none;background:linear-gradient(120deg,rgba(255,255,255,.25),transparent 24%,transparent 70%,rgba(255,255,255,.08));z-index:-1}
         @keyframes cl-liquid-in{from{opacity:0;transform:translateY(-6px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
