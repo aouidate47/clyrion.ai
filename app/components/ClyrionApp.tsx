@@ -1150,7 +1150,7 @@ Clyrion AI | Think clearly. Build what matters.`;
         
         .cl-call-screen{position:fixed;inset:0;z-index:120;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:calc(env(safe-area-inset-top) + 24px) 22px calc(env(safe-area-inset-bottom) + 26px);background:radial-gradient(ellipse at 50% 38%,#303030 0%,#151515 48%,#080808 100%);color:#fff}
         .cl-call-top{width:100%;display:flex;align-items:center;justify-content:space-between}
-        .cl-call-logo-animation{width:min( min(62vw, 260px), 260px);height:min( min(62vw, 260px), 260px);object-fit:contain;display:block;filter:drop-shadow(0 0 34px rgba(255,255,255,.08))}
+        .cl-call-logo-animation{width:min(62vw,260px);height:min(62vw,260px);object-fit:contain;display:block;filter:drop-shadow(0 0 34px rgba(255,255,255,.08))}
         .cl-call-caption{max-width:90%;min-height:52px;text-align:center;color:rgba(255,255,255,.72);font-size:16px;line-height:1.5}
         .cl-call-controls{display:flex;align-items:center;justify-content:center;gap:24px}
         .cl-call-control{width:58px;height:58px;border-radius:50%;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.09);color:#fff;display:grid;place-items:center}
@@ -1329,7 +1329,7 @@ Clyrion AI | Think clearly. Build what matters.`;
               </div>)}
               {isSending && (
                 <div className="cl-thinking-status" role="status" aria-live="polite">
-                  <img src="https://clyrion.com/assets/clyrion-thinking-red.gif" alt="" />
+                  <img src="/clyrion-thinking-red.gif" alt="" />
                   <span>Clyrion is thinking...</span>
                 </div>
               )}
@@ -1377,7 +1377,7 @@ Clyrion AI | Think clearly. Build what matters.`;
           <button className="cl-call-control" onClick={endVoiceCall} aria-label="End voice conversation"><svg viewBox="0 0 24 24"><path d="M6 9 3.5 12 6 15m12-6 2.5 3-2.5 3M3.5 12h17"/></svg></button>
         </div>
         <div style={{display:"flex",flexDirection:"column",alignItems:"center",gap:28,flex:1,justifyContent:"center",width:"100%"}}>
-          <img className="cl-call-logo-animation" src="https://clyrion.com/assets/clyrion-thinking-red.gif" alt="Clyrion animated logo" />
+          <img className="cl-call-logo-animation" src="/clyrion-thinking-red.gif" alt="Clyrion animated logo" />
           <div className="cl-call-caption">{isVoicePaused ? "Conversation on hold" : isCallMuted ? "Your microphone is muted" : callTranscript || (isSending ? "Clyrion is thinking…" : isListening ? "Listening. Speak naturally." : "Clyrion is responding…")}</div>
           <div className="cl-voice-wave" style={{height:42,maxWidth:280}} aria-hidden="true">{voiceLevels.map((level,index)=><span key={index} style={{height:`${level}px`,background:"#c0f01f"}} />)}</div>
         </div>
