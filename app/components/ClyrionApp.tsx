@@ -343,7 +343,7 @@ export default function ClyrionApp({ section }: { section: Section }) {
         @import url('https://fonts.googleapis.com/css2?family=Almarai:wght@400;700;800&family=DM+Sans:wght@400;500;600&family=Lora:wght@500;600&display=swap');
 
         /* Tokens shared with the home-page 3D dashboard */
-        .cl-app{--bg:#111111;--side:#0d0d0d;--panel:#171717;--line:rgba(255,255,255,.07);--text:#F1F1F1;--red:#B41F1F;--red2:#E45B55;--blush:#F2C7BD;position:fixed;inset:0;display:flex;gap:12px;width:100%;height:100vh;height:100dvh;min-height:0;overflow:hidden;overscroll-behavior:none;padding:12px;background:var(--bg);color:var(--text);font-family:"DM Sans","Almarai",system-ui,sans-serif;font-size:14px}
+        .cl-app{--bg:#212121;--side:#171717;--panel:#2a2a2a;--line:rgba(255,255,255,.07);--text:#F1F1F1;--red:#B41F1F;--red2:#E45B55;--blush:#F2C7BD;position:fixed;inset:0;display:flex;gap:12px;width:100%;height:100vh;height:100dvh;min-height:0;overflow:hidden;overscroll-behavior:none;padding:12px;background:var(--bg);color:var(--text);font-family:"DM Sans","Almarai",system-ui,sans-serif;font-size:14px}
         .cl-app *{box-sizing:border-box}
         .cl-app button{font-family:inherit;cursor:pointer}
         .cl-app h1,.cl-app h2,.cl-app strong.cl-serif{font-family:"Lora",Georgia,serif}
