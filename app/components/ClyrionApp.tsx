@@ -180,7 +180,7 @@ function highlightCode(source: string) {
 }
 
 function renderAssistantInline(source: string): ReactNode[] {
-  const parts = source.split(/(\\*\\*[^*]+\\*\\*|\\*[^*]+\\*)/g);
+  const parts = source.split(/(\*\*[^*]+\*\*|\*[^*]+\*)/g);
   return parts.filter(Boolean).map((part, index) => {
     if (part.startsWith("**") && part.endsWith("**")) {
       return <strong key={index}>{part.slice(2, -2)}</strong>;
