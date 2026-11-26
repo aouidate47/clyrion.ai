@@ -188,16 +188,16 @@ function renderAssistantInline(source: string): ReactNode[] {
     if (part.startsWith("*") && part.endsWith("*")) {
       return <span key={index}>{part.slice(1, -1)}</span>;
     }
-    return <span key={index}>{part.replace(/(^|\\s)#+(?=\\s|$)/g, "$1").replace(/(^|\\s)\\*{1,2}(?=\\s|$)/g, "$1")}</span>;
+    return <span key={index}>{part.replace(/(^|\s)#+(?=\s|$)/g, "$1").replace(/(^|\s)\*{1,2}(?=\s|$)/g, "$1")}</span>;
   });
 }
 
 function AssistantText({ text }: { text: string }) {
-  const blocks = text.trim().split(/\\n\\s*\\n/);
+  const blocks = text.trim().split(/\n\s*\n/);
   return <div className="cl-message-text">{blocks.map((block, index) => {
-    const lines = block.split("\\n");
-    const isHeading = lines.length === 1 && /^\\s*#{1,6}\\s+/.test(lines[0]);
-    const cleaned = lines.map((line) => line.replace(/^\\s*#{1,6}\\s+/, "").replace(/^\\s*[-+]\\s+/, ""));
+    const lines = block.split("\n");
+    const isHeading = lines.length === 1 && /^\s*#{1,6}\s+/.test(lines[0]);
+    const cleaned = lines.map((line) => line.replace(/^\s*#{1,6}\s+/, "").replace(/^\s*[-+]\s+/, ""));
     if (isHeading) return <p key={index}><strong>{renderAssistantInline(cleaned[0])}</strong></p>;
     return <p key={index}>{cleaned.map((line, lineIndex) => <span key={lineIndex}>{lineIndex > 0 ? <br /> : null}{renderAssistantInline(line)}</span>)}</p>;
   })}</div>;
