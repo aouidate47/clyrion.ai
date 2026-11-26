@@ -339,7 +339,7 @@ export default function ClyrionApp({ section }: { section: Section }) {
         .cl-suggestions button{min-height:54px;padding:10px 14px;border:1px solid rgba(255,255,255,.08);border-radius:12px;background:rgba(255,255,255,.03);color:rgba(255,255,255,.7);text-align:left;font-size:13px;line-height:1.45;transition:border-color .15s,background .15s}
         .cl-suggestions button:hover{border-color:rgba(228,91,85,.5);background:rgba(255,255,255,.05);color:#fff}
         .cl-suggestions button span{float:right;color:var(--red2)}
-        .cl-message{max-width:86%;margin:0 0 20px;padding:13px 16px;border-radius:15px;font-family:inherit;font-size:14px;line-height:1.7;white-space:pre-wrap}
+        .cl-message{max-width:86%;margin:0 0 20px;padding:13px 16px;border-radius:15px;font-family:"Lora",Georgia,serif;font-size:14px;line-height:1.7;white-space:pre-wrap}
         .cl-message.user{align-self:flex-end;background:var(--red);color:#fff;border-bottom-right-radius:5px}
         .cl-message.assistant{align-self:flex-start;padding-left:0;color:rgba(255,255,255,.85)}
         .cl-assistant-content{width:100%;min-width:0}
