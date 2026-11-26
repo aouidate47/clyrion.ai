@@ -581,7 +581,7 @@ export default function ClyrionApp({ section }: { section: Section }) {
         .cl-suggestions button:hover{border-color:rgba(228,91,85,.5);background:rgba(255,255,255,.05);color:#fff}
         .cl-suggestions button span{float:right;color:var(--red2)}
         .cl-message{max-width:86%;margin:0 0 20px;padding:13px 16px;border-radius:15px;font-family:"Lora","Almarai",Georgia,serif;font-size:14px;line-height:1.7;white-space:pre-wrap}
-        .cl-message.user{align-self:flex-end;background:#5B1824;color:#E6A6B4;border:1px solid rgba(230,166,180,.12);border-bottom-right-radius:5px}
+        .cl-message.user{align-self:flex-end;background:var(--red);color:#fff;border:1px solid rgba(255,255,255,.12);border-radius:22px}
         .cl-message.assistant{align-self:flex-start;padding-left:0;color:rgba(255,255,255,.85)}
         .cl-thinking-status{align-self:flex-start;display:flex;align-items:center;gap:9px;margin:0 0 20px;padding:3px 0;color:rgba(255,255,255,.48);font:12px/1.5 "DM Sans",system-ui,sans-serif;letter-spacing:.01em;animation:cl-status-in .22s ease-out}
         .cl-thinking-status svg{width:15px;height:15px;flex:none;stroke:currentColor;stroke-width:1.7;fill:none;stroke-linecap:round;stroke-linejoin:round;animation:cl-status-pulse 1.8s ease-in-out infinite}
