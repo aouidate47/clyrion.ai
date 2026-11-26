@@ -310,6 +310,9 @@ export default function ClyrionApp({ section }: { section: Section }) {
         .cl-tools-left,.cl-tools-right{display:flex;align-items:center;gap:7px}
         .cl-tool{height:28px;padding:0 8px;border:0;border-radius:8px;background:transparent;color:rgba(255,255,255,.45);font-size:12px}
         .cl-tool:hover{background:rgba(255,255,255,.06);color:rgba(255,255,255,.85)}
+        .cl-plus-button{width:30px;padding:0;font-size:22px;line-height:1}
+        .cl-voice-button{width:30px;padding:0;display:grid;place-items:center}
+        .cl-voice-button svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
         .cl-send{width:30px;height:30px;border:0;border-radius:50%;background:var(--red);color:#fff;font-size:18px;line-height:1}
         .cl-send:hover{background:#8e1818}
         .cl-send:disabled{opacity:.4;cursor:not-allowed}
@@ -415,8 +418,8 @@ export default function ClyrionApp({ section }: { section: Section }) {
               <div className="cl-composer">
                 <textarea value={draft} onChange={(event) => setDraft(event.target.value)} onKeyDown={(event) => { if (event.key === "Enter" && !event.shiftKey) { event.preventDefault(); sendMessage(); } }} placeholder="Message Clyrion..." aria-label="Message Clyrion" disabled={isSending} />
                 <div className="cl-composer-tools">
-                  <div className="cl-tools-left"><button className="cl-tool" onClick={() => setNotice("File uploads will be available when workspace storage is connected.")}>＋ Attach</button><button className="cl-tool" onClick={() => setNotice("Web search will be available when a search provider is connected.")}>◎ Search</button><button className="cl-tool" onClick={() => setNotice("Additional tools will appear here as integrations are connected.")}>··· Tools</button></div>
-                  <div className="cl-tools-right"><span className="cl-tool">{model}</span><button className="cl-send" onClick={sendMessage} disabled={!draft.trim() || isSending} aria-label="Send message">{isSending ? "…" : "↑"}</button></div>
+                  <div className="cl-tools-left"><button className="cl-tool cl-plus-button" onClick={() => setNotice("Attachments and additional actions will be available here soon.")} aria-label="Add attachment" title="Add">＋</button></div>
+                  <div className="cl-tools-right"><button className="cl-tool cl-voice-button" onClick={() => setNotice("Voice input will be available soon.")} aria-label="Voice input" title="Voice input"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="12" rx="3" /><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3m-4 0h8" /></svg></button><button className="cl-send" onClick={sendMessage} disabled={!draft.trim() || isSending} aria-label="Send message" title="Send">{isSending ? "…" : "↑"}</button></div>
                 </div>
               </div>
               <p className="cl-disclaimer">Clyrion can make mistakes. Verify important information.</p>
