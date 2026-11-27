@@ -1007,7 +1007,7 @@ Clyrion AI | Think clearly. Build what matters.`;
         @import url('https://fonts.googleapis.com/css2?family=Almarai:wght@400;700;800&family=DM+Sans:wght@400;500;600&family=Lora:wght@500;600&display=swap');
 
         /* Tokens shared with the home-page 3D dashboard */
-        .cl-app{--bg:#212121;--side:#171717;--panel:#2a2a2a;--line:rgba(255,255,255,.07);--text:#F1F1F1;--red:#B41F1F;--red2:#E45B55;--blush:#F2C7BD;position:fixed;top:var(--cl-viewport-top,0px);right:0;bottom:auto;left:0;display:flex;gap:12px;width:100%;height:var(--cl-viewport-height,100dvh);min-height:0;overflow:hidden;overscroll-behavior:none;padding:12px;background:var(--bg);color:var(--text);font-family:"DM Sans","Almarai",system-ui,sans-serif;font-size:14px}
+        .cl-app{--bg:#212121;--side:#171717;--panel:#2a2a2a;--line:rgba(255,255,255,.07);--text:#F1F1F1;--red:#B41F1F;--red2:#E45B55;--blush:#F2C7BD;position:fixed;top:var(--cl-viewport-top,0px);right:0;bottom:auto;left:0;display:flex;gap:12px;width:100%;height:var(--cl-viewport-height,100dvh);min-height:0;overflow:hidden;overscroll-behavior:none;padding:12px;background:#212121;color:var(--text);font-family:"DM Sans","Almarai",system-ui,sans-serif;font-size:14px}
         .cl-app *{box-sizing:border-box}
         .cl-app button{font-family:inherit;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
         .cl-app h1,.cl-app h2,.cl-app strong.cl-serif{font-family:"Lora",Georgia,serif}
@@ -1363,6 +1363,19 @@ Clyrion AI | Think clearly. Build what matters.`;
           .cl-main.is-chat-view .cl-conversation{padding:12px 20px 24px}
           .cl-main.is-chat-view .cl-composer-inner{padding:8px 14px 10px}
           .cl-main.is-chat-view .cl-notice{width:calc(100% - 28px)}
+        }
+
+        /* Chat uses a viewport-height flex layout; the footer owns the safe area and cannot cover messages. */
+        .cl-app{background:#212121}
+        .cl-main.is-chat-view{height:100%;min-height:0;background:#212121}
+        .cl-main.is-chat-view>.cl-topbar{position:relative!important;inset:auto!important;top:auto;left:auto;right:auto;flex:0 0 54px;height:54px;min-height:54px}
+        .cl-main.is-chat-view>.cl-workspace{position:relative!important;inset:auto!important;flex:1 1 0;min-height:0;height:auto;overflow-x:hidden;overflow-y:auto}
+        .cl-main.is-chat-view .cl-conversation{padding-top:14px;padding-bottom:28px}
+        .cl-main.is-chat-view>.cl-composer-wrap{position:relative!important;inset:auto!important;left:auto;right:auto;bottom:auto;z-index:20;flex:0 0 auto;width:100%;margin:0;padding:0 0 env(safe-area-inset-bottom);background:#212121!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+        .cl-main.is-chat-view .cl-composer-inner{padding:8px 0 12px;background:transparent!important}
+        @media(max-width:680px){
+          .cl-main.is-chat-view .cl-conversation{padding:14px 20px 28px}
+          .cl-main.is-chat-view .cl-composer-inner{padding:8px 14px 10px}
         }
       `}</style>
 
