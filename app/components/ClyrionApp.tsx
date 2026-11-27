@@ -296,6 +296,7 @@ function AssistantMessage({ text }: { text: string }) {
 export default function ClyrionApp({ section }: { section: Section }) {
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [mobilePlatform, setMobilePlatform] = useState<"ios" | "android" | "other">("other");
   const [conversationMenuOpen, setConversationMenuOpen] = useState(false);
   const conversationMenuRef = useRef<HTMLDivElement>(null);
   const [conversationSearchOpen, setConversationSearchOpen] = useState(false);
@@ -349,6 +350,14 @@ export default function ClyrionApp({ section }: { section: Section }) {
     textarea.style.height = `${nextHeight}px`;
     textarea.style.overflowY = contentHeight > maxHeight ? "auto" : "hidden";
   };
+
+  useEffect(() => {
+    const userAgent = navigator.userAgent || "";
+    const platform = navigator.platform || "";
+    const isIOS = /iPad|iPhone|iPod/i.test(userAgent) || (platform === "MacIntel" && navigator.maxTouchPoints > 1);
+    const isAndroid = /Android/i.test(userAgent);
+    setMobilePlatform(isIOS ? "ios" : isAndroid ? "android" : "other");
+  }, []);
 
   useEffect(() => {
     if (textareaRef.current) resizeComposer(textareaRef.current);
@@ -1003,7 +1012,7 @@ Clyrion AI | Think clearly. Build what matters.`;
   };
 
   return (
-    <div className={`cl-app ${collapsed ? "is-collapsed" : ""} ${mobileOpen ? "mobile-open" : ""}`}>
+    <div className={`cl-app ${collapsed ? "is-collapsed" : ""} ${mobileOpen ? "mobile-open" : ""} ${mobilePlatform === "ios" ? "is-ios" : mobilePlatform === "android" ? "is-android" : ""}`}>
       <style>{`
         @import url('https://fonts.googleapis.com/css2?family=Almarai:wght@400;700;800&family=DM+Sans:wght@400;500;600&family=Lora:wght@500;600&display=swap');
 
@@ -1310,8 +1319,8 @@ Clyrion AI | Think clearly. Build what matters.`;
         /* Desktop and mobile use separate triggers but share one menu and state. */
         .cl-mobile-chat-actions{display:flex;align-items:center;gap:8px}
         .cl-desktop-chat-actions{display:none;align-items:center;gap:10px}
-        .cl-desktop-share{width:auto!important;min-width:92px;padding:0 15px;display:flex!important;align-items:center;justify-content:center;gap:8px;border-radius:999px!important;font-size:14px;font-weight:500;white-space:nowrap}
-        .cl-desktop-share svg{width:18px!important;height:18px!important}
+        .cl-desktop-share{width:42px!important;min-width:42px;padding:0!important;display:grid!important;place-items:center;border-radius:50%!important}
+        .cl-desktop-share svg{width:20px!important;height:20px!important;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
         @media(min-width:681px){
           .cl-main.is-chat-view .cl-mobile-toggle{display:none!important}
           .cl-main.is-chat-view .cl-mobile-chat-actions{display:none!important}
@@ -1319,6 +1328,24 @@ Clyrion AI | Think clearly. Build what matters.`;
           .cl-main.is-chat-view .cl-chat-menu-wrap{display:flex!important;transform:none;gap:10px;padding:0}
         }
 
+        /* Native-feeling mobile action sheets; desktop popovers remain unchanged. */
+        .cl-mobile-sheet-backdrop,.cl-mobile-sheet-cancel{display:none}
+        @media(max-width:680px){
+          .cl-mobile-sheet-backdrop{display:block;position:fixed;inset:0;z-index:180;width:100vw;height:100dvh;padding:0;border:0;background:rgba(0,0,0,.48);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+          .cl-chat-menu,.cl-attachment-menu{position:fixed!important;top:auto!important;left:0!important;right:0!important;bottom:0!important;z-index:181!important;width:100%!important;max-width:none!important;max-height:min(78dvh,680px);overflow-y:auto;padding:12px 16px calc(12px + env(safe-area-inset-bottom, 0px))!important;border:0!important;border-top:1px solid rgba(255,255,255,.12)!important;border-radius:26px 26px 0 0!important;background:rgba(25,25,25,.94)!important;background-image:none!important;box-shadow:0 -18px 55px rgba(0,0,0,.42)!important;-webkit-backdrop-filter:blur(32px) saturate(165%)!important;backdrop-filter:blur(32px) saturate(165%)!important;animation:cl-mobile-sheet-in .24s cubic-bezier(.2,.8,.2,1)}
+          .cl-chat-menu:before{content:none!important}
+          .cl-chat-menu button,.cl-attachment-menu button{min-height:54px;padding:0 14px;border-radius:12px;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-size:15px;font-weight:500;gap:14px}
+          .cl-chat-menu button svg,.cl-attachment-menu button svg{width:20px;height:20px;flex:0 0 20px}
+          .cl-chat-menu .cl-menu-separator{height:1px;margin:7px 4px;background:rgba(255,255,255,.1)}
+          .cl-mobile-sheet-cancel{display:flex;width:100%;min-height:52px;align-items:center;justify-content:center;margin-top:10px;border:1px solid rgba(255,255,255,.1);border-radius:16px;background:rgba(255,255,255,.07);color:#fff;font:600 15px system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+          .cl-attachment-menu .cl-mobile-sheet-cancel{margin-top:10px}
+          .cl-app.is-ios .cl-chat-menu,.cl-app.is-ios .cl-attachment-menu{bottom:calc(8px + env(safe-area-inset-bottom, 0px))!important;left:12px!important;right:12px!important;width:auto!important;border:1px solid rgba(255,255,255,.12)!important;border-radius:24px!important;background:rgba(35,35,38,.78)!important;-webkit-backdrop-filter:blur(38px) saturate(190%)!important;backdrop-filter:blur(38px) saturate(190%)!important}
+          .cl-app.is-ios .cl-chat-menu button,.cl-app.is-ios .cl-attachment-menu button{min-height:52px;border-radius:0;border-bottom:1px solid rgba(255,255,255,.09);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-size:16px;font-weight:400}
+          .cl-app.is-ios .cl-chat-menu .cl-mobile-sheet-cancel,.cl-app.is-ios .cl-attachment-menu .cl-mobile-sheet-cancel{margin-top:12px;border:0;border-radius:18px;background:rgba(255,255,255,.1);font-weight:600}
+          .cl-app.is-android .cl-chat-menu,.cl-app.is-android .cl-attachment-menu{border-radius:28px 28px 0 0!important;padding-top:22px!important}
+          .cl-app.is-android .cl-chat-menu:after,.cl-app.is-android .cl-attachment-menu:after{content:"";position:absolute;top:9px;left:calc(50% - 18px);width:36px;height:4px;border-radius:99px;background:rgba(255,255,255,.3)}
+        }
+        @keyframes cl-mobile-sheet-in{from{opacity:.65;transform:translateY(28px)}to{opacity:1;transform:translateY(0)}}
         /* Chat screen: header, full-width scroll area, and composer footer are separate flex rows. */
         .cl-main.is-chat-view{position:relative;display:flex;flex-direction:column;gap:0;width:100%;height:100dvh;min-height:0;overflow:hidden}
         .cl-main.is-chat-view>.cl-topbar{position:relative;inset:auto;z-index:90;width:100%;height:54px;min-height:54px;flex:0 0 54px;padding:0 4px;background:transparent}
@@ -1394,14 +1421,14 @@ Clyrion AI | Think clearly. Build what matters.`;
                   </button>
                 </div>
                 <div className="cl-desktop-chat-actions">
-                  <button type="button" className="cl-chat-action cl-desktop-share" onClick={shareConversation} aria-label="Share conversation" title="Share conversation">
-                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V3m0 0L7.5 7.5M12 3l4.5 4.5"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>
-                    <span>Share</span>
-                  </button>
                   <button type="button" className="cl-chat-action" onClick={() => setConversationMenuOpen((open) => !open)} aria-label="Conversation options" title="More options" aria-expanded={conversationMenuOpen}>
                     <svg viewBox="0 0 24 24" width="19" height="19" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/></svg>
                   </button>
+                  <button type="button" className="cl-chat-action cl-desktop-share" onClick={shareConversation} aria-label="Share conversation" title="Share">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V3m0 0L7.5 7.5M12 3l4.5 4.5"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>
+                  </button>
                 </div>
+                {conversationMenuOpen && <button type="button" className="cl-mobile-sheet-backdrop" aria-label="Close conversation menu" onClick={() => setConversationMenuOpen(false)} />}
                 {conversationMenuOpen && (
                   <div className="cl-chat-menu" role="menu">
                     <button type="button" role="menuitem" className="cl-search-action" onClick={() => setConversationSearchOpen((open) => !open)}><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4.2 4.2"/></svg>Search in conversation</button>
@@ -1425,6 +1452,7 @@ Clyrion AI | Think clearly. Build what matters.`;
                     <div className="cl-menu-separator" />
                     <button type="button" role="menuitem" onClick={() => { setConversationMenuOpen(false); setNotice("Team sharing will be available when team workspaces are enabled."); }}><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.3"/><path d="M3 20v-1.5A5.5 5.5 0 0 1 8.5 13h1A5.5 5.5 0 0 1 15 18.5V20zM15.5 14a4.5 4.5 0 0 1 5.5 4.4V20h-4"/></svg>Share with team</button>
                     <button type="button" role="menuitem" className="danger" onClick={deleteConversation}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 3h4l1 4H9l1-4ZM6 7l1 14h10l1-14"/><path d="M10 11v6m4-6v6"/></svg>Delete</button>
+                    <button type="button" className="cl-mobile-sheet-cancel" onClick={() => setConversationMenuOpen(false)}>Cancel</button>
                   </div>
                 )}
               </div>
@@ -1465,11 +1493,13 @@ Clyrion AI | Think clearly. Build what matters.`;
                   <div className="cl-tools-left">
                     <div className="cl-attachment-wrap">
                       <button type="button" className="cl-tool cl-plus-button" onClick={() => setAttachmentMenuOpen((open) => !open)} aria-label="Add attachment" title="Add" aria-expanded={attachmentMenuOpen}>＋</button>
+                      {attachmentMenuOpen && <button type="button" className="cl-mobile-sheet-backdrop" aria-label="Close attachment menu" onClick={() => setAttachmentMenuOpen(false)} />}
                       {attachmentMenuOpen && <div className="cl-attachment-menu" role="menu" aria-label="Add to message">
                         <button type="button" role="menuitem" onClick={() => { setAttachmentMenuOpen(false); imageInputRef.current?.click(); }}><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9" r="1.5"/><path d="m21 15-5-5L5 20"/></svg><span>Image</span></button>
                         <button type="button" role="menuitem" onClick={() => { setAttachmentMenuOpen(false); fileInputRef.current?.click(); }}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6M8 13h8M8 17h8"/></svg><span>Files</span></button>
                         <button type="button" role="menuitem" onClick={() => { setAttachmentMenuOpen(false); audioInputRef.current?.click(); }}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg><span>Audio</span></button>
                         <button type="button" role="menuitem" onClick={() => { setAttachmentMenuOpen(false); cameraInputRef.current?.click(); }}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h4l2-3h4l2 3h4a2 2 0 0 1 2 2v10H2V9a2 2 0 0 1 2-2Z"/><circle cx="12" cy="13" r="4"/></svg><span>Open camera</span></button>
+                        <button type="button" className="cl-mobile-sheet-cancel" onClick={() => setAttachmentMenuOpen(false)}>Cancel</button>
                       </div>}
                     </div>
                     <input ref={imageInputRef} className="cl-hidden-file" type="file" accept="image/*" multiple onChange={(event) => { const files = Array.from(event.currentTarget.files ?? []); if (files.length) setNotice(`Selected ${files.map((file) => file.name).join(", ")}. Image upload to Clyrion AI is not connected yet.`); event.currentTarget.value = ""; }} />
