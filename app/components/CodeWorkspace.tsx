@@ -163,11 +163,16 @@ export default function CodeWorkspace() {
   const [open, setOpen] = useState(["index.html", "style.css"]);
   const [folders, setFolders] = useState<string[]>(["assets"]);
   const [explorerMenu, setExplorerMenu] = useState(false);
+  const [draggingFiles, setDraggingFiles] = useState(false);
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const [editorFontSize, setEditorFontSize] = useState("12px");
+  const [sessionId, setSessionId] = useState("");
+  const explorerRef = useRef<HTMLElement>(null);
   const filePickerRef = useRef<HTMLInputElement>(null);
   const folderPickerRef = useRef<HTMLInputElement>(null);
   const [panel, setPanel] = useState<"files" | "search" | "git">("files");
   const [query, setQuery] = useState("");
-  const [showPreview, setShowPreview] = useState(true);
+  const [showPreview, setShowPreview] = useState(false);
   const [showBottom, setShowBottom] = useState(true);
   const [showAgent, setShowAgent] = useState(true);
   const [bottomTab, setBottomTab] = useState<"terminal" | "problems">("terminal");
@@ -234,8 +239,8 @@ export default function CodeWorkspace() {
     if (!clean || folders.includes(clean)) return;
     setFolders((p) => [...p, clean]);
   };
-  const importFiles = async (list: FileList | null) => {
-    if (!list?.length) return;
+  const importFiles = async (list: FileList | File[]) => {
+    if (!list.length) return;
     const incoming = await Promise.all(Array.from(list).map(async (f) => ({
       name: (f as File & { webkitRelativePath?: string }).webkitRelativePath || f.name,
       language: languageFor(f.name),
@@ -253,6 +258,36 @@ export default function CodeWorkspace() {
       return parts.slice(0, -1).map((_, i) => parts.slice(0, i + 1).join("/"));
     });
     setFolders((prev) => [...new Set([...prev, ...importedFolders])]);
+  };
+  const readDroppedItems = async (items: DataTransferItemList): Promise<File[]> => {
+    const output: File[] = [];
+    const readEntry = async (entry: FileSystemEntry, parent = ""): Promise<void> => {
+      if (entry.isFile) {
+        const file = await new Promise<File>((resolve, reject) => (entry as FileSystemFileEntry).file(resolve, reject));
+        Object.defineProperty(file, "webkitRelativePath", { value: `${parent}${entry.name}` });
+        output.push(file);
+      } else if (entry.isDirectory) {
+        const reader = (entry as FileSystemDirectoryEntry).createReader();
+        const children = await new Promise<FileSystemEntry[]>((resolve, reject) => {
+          const all: FileSystemEntry[] = [];
+          const read = () => reader.readEntries((batch) => { if (!batch.length) resolve(all); else { all.push(...batch); read(); } }, reject);
+          read();
+        });
+        for (const child of children) await readEntry(child, `${parent}${entry.name}/`);
+      }
+    };
+    for (const item of Array.from(items)) {
+      const entry = (item as DataTransferItem & { webkitGetAsEntry?: () => FileSystemEntry | null }).webkitGetAsEntry?.();
+      if (entry) await readEntry(entry);
+      else { const file = item.getAsFile(); if (file) output.push(file); }
+    }
+    return output;
+  };
+  const handleExplorerDrop = async (event: React.DragEvent<HTMLElement>) => {
+    event.preventDefault();
+    setDraggingFiles(false);
+    const dropped = await readDroppedItems(event.dataTransfer.items);
+    if (dropped.length) await importFiles(dropped);
   };
 
   const runCommand = (raw: string) => {
@@ -274,9 +309,18 @@ export default function CodeWorkspace() {
     setMsgs((m) => [...m, { id: ++seq.current, role: "user", text: t }]);
     setPrompt("");
     setBusy(true);
-    const r = await planChange(t, files);
-    setMsgs((m) => [...m, { id: ++seq.current, role: "agent", text: r.text, steps: r.steps, proposal: r.proposal, state: "open" }]);
-    setBusy(false);
+    try {
+      const projectContext = files.map((f) => `--- ${f.name} ---\n${f.content}`).join("\n\n").slice(0, 5200);
+      const message = `You are the Clyrion coding agent inside Cly Code. Help the user build and debug their website. Be precise, use the project files as context, and provide complete code snippets and exact file names when suggesting changes. You cannot directly change files in this workspace; explain edits for the user to apply.\n\nPROJECT FILES:\n${projectContext}\n\nUSER REQUEST:\n${t}`.slice(0, 7900);
+      const response = await fetch("/api/chat", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ message, sessionId: sessionId || "cly-code-session" }) });
+      const data = await response.json();
+      if (!response.ok) throw new Error(typeof data.error === "string" ? data.error : "The Clyrion agent could not respond.");
+      setMsgs((m) => [...m, { id: ++seq.current, role: "agent", text: data.reply }]);
+    } catch (error) {
+      setMsgs((m) => [...m, { id: ++seq.current, role: "agent", text: error instanceof Error ? error.message : "Could not connect to the Clyrion agent." }]);
+    } finally {
+      setBusy(false);
+    }
   };
 
   const setState = (id: number, state: Msg["state"]) => setMsgs((m) => m.map((x) => (x.id === id ? { ...x, state } : x)));
@@ -291,6 +335,16 @@ export default function CodeWorkspace() {
     setState(msg.id, "applied");
   };
 
+  useEffect(() => {
+    setSessionId(`cly-code-${crypto.randomUUID()}`);
+  }, []);
+  useEffect(() => {
+    const closeExplorerMenu = (event: PointerEvent) => {
+      if (explorerRef.current && !explorerRef.current.contains(event.target as Node)) setExplorerMenu(false);
+    };
+    document.addEventListener("pointerdown", closeExplorerMenu);
+    return () => document.removeEventListener("pointerdown", closeExplorerMenu);
+  }, []);
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const mod = e.metaKey || e.ctrlKey;
@@ -340,10 +394,10 @@ export default function CodeWorkspace() {
               <Icon size={19} strokeWidth={1.6} />{id === "git" && changed.length > 0 && <b>{changed.length}</b>}
             </button>
           ))}
-          <div className="cc-act-end"><Link href="/workspace" title="Clyrion workspace"><House size={19} strokeWidth={1.6} /></Link><button title="Settings" aria-label="Settings"><Settings size={19} strokeWidth={1.6} /></button></div>
+          <div className="cc-act-end"><Link href="/workspace" title="Clyrion workspace"><House size={19} strokeWidth={1.6} /></Link><button title="Settings" aria-label="Settings" onClick={() => setSettingsOpen(true)}><Settings size={19} strokeWidth={1.6} /></button></div>
         </nav>
 
-        <aside className="cc-side">
+        <aside ref={explorerRef} className={`cc-side${draggingFiles ? " cc-dragging" : ""}`} onDragEnter={(e) => { e.preventDefault(); setDraggingFiles(true); }} onDragOver={(e) => e.preventDefault()} onDragLeave={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node)) setDraggingFiles(false); }} onDrop={handleExplorerDrop}>
           {panel === "files" && <>
             <div className="cc-side-h"><span>Explorer</span><button onClick={() => setExplorerMenu((v) => !v)} title="Explorer actions" aria-label="Explorer actions"><MoreHorizontal size={19} /></button></div>
             {explorerMenu && <div className="cc-explorer-menu" role="menu">
@@ -384,7 +438,7 @@ export default function CodeWorkspace() {
             ))}
           </div>
           <div className="cc-crumb"><span>my-website / {file.name}</span><span>{dirty(file.name) ? "Unsaved · Ctrl S to save" : "Saved"}</span></div>
-          <div className="cc-code">
+          <div className="cc-code" style={{ "--cc-editor-font-size": editorFontSize } as React.CSSProperties}>
             <div className="cc-gutter" ref={gutterRef} aria-hidden="true">{Array.from({ length: lineCount }, (_, i) => <span key={i} className={cursor.ln === i + 1 ? "cur" : ""}>{i + 1}</span>)}</div>
             <pre className="cc-layer" ref={layerRef} aria-hidden="true">{highlight(file.content, file.language)}{"\n"}</pre>
             <textarea
@@ -472,7 +526,7 @@ export default function CodeWorkspace() {
         <span className="br"><GitBranch size={12} />main{changed.length > 0 && "*"}</span>
         <span className={errors ? "err" : ""}><CircleAlert size={12} />{diags.length} problem{diags.length === 1 ? "" : "s"}</span>
         <span className="gap" />
-        <span>Ln {cursor.ln}, Col {cursor.col}</span><span>Spaces: 2</span><span>UTF-8</span><span>{file.language}</span><span>Agent: demo mode</span>
+        <span>Ln {cursor.ln}, Col {cursor.col}</span><span>Spaces: 2</span><span>UTF-8</span><span>{file.language}</span><span>Agent: connected</span>
       </footer>
 
       {palette && (
@@ -482,6 +536,16 @@ export default function CodeWorkspace() {
             {commands.map((c) => <button key={c.label} onClick={() => { c.run(); setPalette(false); }}>{c.label}</button>)}
             {!commands.length && <p>No matching command.</p>}
           </div>
+        </div>
+      )}
+
+      {settingsOpen && (
+        <div className="cc-ov" onMouseDown={() => setSettingsOpen(false)}>
+          <section className="cc-settings" role="dialog" aria-modal="true" aria-label="Cly Code settings" onMouseDown={(e) => e.stopPropagation()}>
+            <div className="cc-settings-h"><strong>Editor settings</strong><button onClick={() => setSettingsOpen(false)} aria-label="Close settings"><X size={16} /></button></div>
+            <label>Font size<select value={editorFontSize} onChange={(e) => setEditorFontSize(e.target.value)}><option value="11px">11 px</option><option value="12px">12 px</option><option value="13px">13 px</option><option value="14px">14 px</option><option value="15px">15 px</option><option value="16px">16 px</option></select></label>
+            <p>Changes apply immediately to the code editor.</p>
+          </section>
         </div>
       )}
 
@@ -502,9 +566,9 @@ export default function CodeWorkspace() {
         .cc-act button,.cc-act a{position:relative;width:38px;height:38px;display:grid;place-items:center;border-radius:9px;color:var(--mu)}.cc-act button:hover,.cc-act a:hover{color:var(--tx);background:#ffffff0a}.cc-act .sel{color:var(--tx);background:#ffffff0d}.cc-act .sel:before{content:"";position:absolute;left:-6px;top:9px;bottom:9px;width:2px;background:var(--co);border-radius:2px}
         .cc-act b{position:absolute;right:3px;top:3px;min-width:15px;height:15px;padding:0 4px;border-radius:8px;background:var(--red);font-size:10px;line-height:15px;text-align:center}
         .cc-act-end{margin-top:auto;display:flex;flex-direction:column;gap:4px}
-        .cc-side{width:236px;flex:none;overflow:auto;background:var(--p1);border-right:1px solid var(--ln)}
-        .cc-side-h{height:40px;display:flex;align-items:center;justify-content:space-between;padding:0 14px;font:600 14px var(--serif)}.cc-side-h button{width:26px;height:26px;display:grid;place-items:center;border-radius:6px;color:var(--mu)}.cc-side-h button:hover{background:#ffffff0d;color:var(--tx)}.cc-explorer-menu{position:absolute;z-index:20;left:260px;top:76px;width:176px;padding:5px;background:#292929;border:1px solid #ffffff20;border-radius:8px;box-shadow:0 12px 32px #0008}.cc-explorer-menu button{display:block;width:100%;padding:8px 10px;border-radius:5px;text-align:left;color:#ddd;font-size:12px}.cc-explorer-menu button:hover{background:#ffffff12;color:#fff}.cc-folder-item{display:flex;gap:7px;align-items:center;padding-left:22px;color:#c4c4c4}
-        .cc-folder{padding:6px 14px;color:var(--mu);font-size:12px}
+        .cc-side{position:relative;width:236px;flex:none;overflow:auto;background:var(--p1);border-right:1px solid var(--ln)}
+        .cc-side-h{height:40px;display:flex;align-items:center;justify-content:space-between;padding:0 14px;font:600 14px var(--serif)}.cc-side-h button{width:26px;height:26px;display:grid;place-items:center;border-radius:6px;color:var(--mu)}.cc-side-h button:hover{background:#ffffff0d;color:var(--tx)}.cc-explorer-menu{position:absolute;z-index:20;right:10px;top:40px;width:176px;padding:5px;background:#292929;border:1px solid #ffffff20;border-radius:8px;box-shadow:0 12px 32px #0008}.cc-explorer-menu button{display:block;width:100%;padding:8px 10px;border-radius:5px;text-align:left;color:#ddd;font-size:12px}.cc-explorer-menu button:hover{background:#ffffff12;color:#fff}.cc-folder-item{display:flex;gap:7px;align-items:center;padding-left:22px;color:#c4c4c4}
+        .cc-side.cc-dragging{outline:2px dashed #aaa;outline-offset:-7px;background:#ffffff0a}.cc-side.cc-dragging:after{content:"Drop files or folders to add them";position:absolute;inset:42px 10px 10px;display:grid;place-items:center;pointer-events:none;border:1px dashed #888;border-radius:10px;background:#181818dd;color:#eee;text-align:center;font-size:13px}.cc-folder{padding:6px 14px;color:var(--mu);font-size:12px}
         .cc-file{width:100%;display:flex;align-items:center;gap:9px;height:30px;padding:0 14px 0 22px;text-align:left;color:#c4c4c4}.cc-file:hover{background:#ffffff08}.cc-file.act{background:#55555526;color:#fff}.cc-file em{margin-left:auto;color:var(--co);font:600 11px var(--mono)}
         .ic{display:inline-grid;place-items:center;flex:none;width:18px;height:18px;border:0;border-radius:0;background:transparent;font:700 10px var(--mono);font-style:normal;font-variant-ligatures:none;-webkit-font-smoothing:antialiased}.ic.html{color:#e34f26;font-size:11px;letter-spacing:-1px}.ic.css{color:#1572b6;font-size:15px}.ic.javascript{color:#f7df1e;font-size:10px}
         .cc-note{margin:10px 14px;color:var(--mu);font-size:12px;line-height:1.6}
@@ -517,7 +581,7 @@ export default function CodeWorkspace() {
         .cc-crumb{height:28px;flex:none;display:flex;justify-content:space-between;align-items:center;padding:0 16px;color:var(--mu);font-size:12px}
         .cc-code{position:relative;flex:1;min-height:90px;display:flex;overflow:hidden}
         .cc-gutter{width:54px;flex:none;padding:12px 12px 12px 0;overflow:hidden;text-align:right;color:#777777;font:12px/22px var(--mono);font-variant-ligatures:none;-webkit-font-smoothing:antialiased;user-select:none}.cc-gutter span{display:block}.cc-gutter .cur{color:var(--tx)}
-        .cc-layer,.cc-input{position:absolute;inset:0 0 0 54px;width:calc(100% - 54px);height:100%;margin:0;padding:12px 16px;border:0;overflow:auto;white-space:pre;tab-size:2;font:12px/22px var(--mono);letter-spacing:0;font-variant-ligatures:none;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+        .cc-layer,.cc-input{position:absolute;inset:0 0 0 54px;width:calc(100% - 54px);height:100%;margin:0;padding:12px 16px;border:0;overflow:auto;white-space:pre;tab-size:2;font:var(--cc-editor-font-size,12px)/22px var(--mono);letter-spacing:0;font-variant-ligatures:none;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
         .cc-layer{pointer-events:none;color:#d0d0d0}.cc-input{z-index:2;resize:none;outline:0;background:none;color:transparent;-webkit-text-fill-color:transparent;caret-color:#fff}.cc-input::selection{background:#b8b8b840;-webkit-text-fill-color:transparent}
         .tk-c{color:#6a9955;font-style:italic}.tk-s{color:#ce9178}.tk-n{color:#b5cea8}.tk-k{color:#c586c0}.tk-t{color:#569cd6}.tk-p{color:#9cdcfe}.tk-x{color:#d4d4d4}
         .cc-bottom{height:180px;flex:none;display:flex;flex-direction:column;border-top:1px solid var(--ln);background:var(--p1)}
@@ -543,7 +607,7 @@ export default function CodeWorkspace() {
         @keyframes ccp{50%{opacity:.25}}@media(prefers-reduced-motion:reduce){.cc-busy i{animation:none}}
         .cc-compose{margin:0 12px 12px;border:1px solid var(--ln);border-radius:10px;background:var(--ink)}.cc-compose:focus-within{border-color:#ffffff40}.cc-compose textarea{display:block;width:100%;padding:10px 12px 0;resize:none;border:0;outline:0;background:none;line-height:1.5}.cc-compose>div{display:flex;align-items:center;justify-content:space-between;padding:6px 8px}
         .cc-compose .chip{padding:2px 8px;border-radius:5px;background:#ffffff0d;color:var(--mu);font:11px var(--mono)}.cc-compose button{width:28px;height:28px;display:grid;place-items:center;border-radius:7px;background:#555;color:#fff}.cc-compose button:disabled{opacity:.35;cursor:default}
-        .cc-st{display:flex;align-items:center;gap:16px;padding:0 12px;background:#343434;color:#d5d5d5;font-size:12px}.cc-st span{display:flex;align-items:center;gap:5px}.cc-st .gap{flex:1}.cc-st .err{background:#00000040;padding:0 6px;border-radius:4px}
+        .cc-settings{width:min(380px,92vw);align-self:flex-start;margin-top:12vh;padding:16px;border:1px solid #ffffff22;border-radius:12px;background:#262626;box-shadow:0 24px 60px #000a}.cc-settings-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;font-size:15px}.cc-settings-h button{width:28px;height:28px;display:grid;place-items:center}.cc-settings label{display:flex;align-items:center;justify-content:space-between;color:#ddd}.cc-settings select{padding:6px 8px;border:1px solid #ffffff22;border-radius:6px;background:#181818}.cc-settings p{margin:12px 0 0;color:#999;font-size:12px}.cc-st{display:flex;align-items:center;gap:16px;padding:0 12px;background:#343434;color:#d5d5d5;font-size:12px}.cc-st span{display:flex;align-items:center;gap:5px}.cc-st .gap{flex:1}.cc-st .err{background:#00000040;padding:0 6px;border-radius:4px}
         .cc-ov{position:fixed;inset:0;z-index:50;display:flex;justify-content:center;padding-top:12vh;background:#0009}.cc-pal{width:min(520px,92vw);max-height:60vh;overflow:auto;align-self:flex-start;border:1px solid #ffffff22;border-radius:12px;background:var(--p2);box-shadow:0 24px 60px #000a}
         .cc-pal input{width:100%;height:46px;padding:0 16px;border:0;border-bottom:1px solid var(--ln);outline:0;background:none;font-size:14px}.cc-pal button{display:block;width:100%;padding:9px 16px;text-align:left}.cc-pal button:hover,.cc-pal button:first-of-type{background:#55555526}.cc-pal p{margin:0;padding:12px 16px;color:var(--mu)}
         @media(max-width:1200px){.cc-pv{display:none}}
