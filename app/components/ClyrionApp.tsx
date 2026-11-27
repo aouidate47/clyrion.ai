@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState, type ComponentType, type ReactNode, type SVGProps } from "react";
 
-type Section = "workspace" | "chat" | "automation" | "models" | "agents" | "code";
+type Section = "workspace" | "chat" | "automation" | "models" | "agents" | "code" | "team";
 type Message = { id?: string; role: "user" | "assistant"; text: string; createdAt?: number };
 
 type SpeechRecognitionResultLike = { isFinal: boolean; [index: number]: { transcript: string } };
@@ -94,6 +94,9 @@ const PRODUCT_ICONS: Record<string, ComponentType<IconProps>> = {
 };
 
 function NavIcon({ name }: { name: string }) {
+  const customIcons: Record<string, string> = { home: "/icons/workspace.svg", code: "/icons/cly-code.svg", team: "/icons/teams.svg" };
+  if (customIcons[name]) return <span className="cl-icon" aria-hidden="true"><img src={customIcons[name]} alt="" /></span>;
+
   const ProductIcon = PRODUCT_ICONS[name];
   if (ProductIcon) {
     return (
@@ -107,7 +110,6 @@ function NavIcon({ name }: { name: string }) {
     home: <><path d="M3 10.7 12 3l9 7.7" /><path d="M5 9.6V21h5v-6h4v6h5V9.6" /></>,
     settings: <><path d="M4 7h10M18 7h2M4 17h2M10 17h10" /><circle cx="16" cy="7" r="2" /><circle cx="8" cy="17" r="2" /></>,
     help: <><circle cx="12" cy="12" r="9" /><path d="M9.6 9.4a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1.1.9-1.1 1.8M12 17h.01" /></>,
-    code: <><path d="m8 7-5 5 5 5M16 7l5 5-5 5M14 4l-4 16" /></>,
   };
 
   return (
@@ -126,7 +128,8 @@ const navigation: { id: Section; label: string; icon: string; href: string }[] =
   { id: "automation", label: "Automation", icon: "automation", href: "/automation" },
   { id: "models", label: "Models", icon: "models", href: "/models" },
   { id: "agents", label: "Agents", icon: "agents", href: "/agents" },
-  { id: "code", label: "Clay Code", icon: "code", href: "/code" },
+  { id: "code", label: "Cly Code", icon: "code", href: "/code" },
+  { id: "team", label: "Team", icon: "team", href: "/team" },
 ];
 
 const sectionData = {
@@ -154,6 +157,16 @@ const sectionData = {
       ["Compare models", "Compare capabilities, context windows, speed and pricing.", "COMPARE"],
       ["API connections", "Manage provider access and your own API keys.", "SETTINGS"],
       ["Model preferences", "Choose default models for new conversations.", "PREFERENCES"],
+    ],
+  },
+  team: {
+    eyebrow: "COLLABORATION",
+    title: "Team",
+    description: "Bring your people together in one shared Clyrion workspace.",
+    cards: [
+      ["Team members", "Invite and manage the people you work with.", "MEMBERS"],
+      ["Shared workspace", "Keep projects and conversations organized across your team.", "WORKSPACE"],
+      ["Roles and access", "Control who can view and manage shared resources.", "PERMISSIONS"],
     ],
   },
   agents: {
@@ -1031,7 +1044,7 @@ Clyrion AI | Think clearly. Build what matters.`;
         .cl-nav a:hover,.cl-side-action:hover{background:#171717;color:#fff}
         .cl-nav a.active{background:#1b1b1b;color:#fff}
         .cl-icon{width:18px;height:18px;flex:none;display:inline-grid;place-items:center}
-        .cl-icon svg{width:18px;height:18px}
+        .cl-icon svg,.cl-icon img{width:18px;height:18px;object-fit:contain}
         .cl-recent{display:flex;flex-direction:column;gap:2px;min-height:0}
         .cl-recent button{height:40px;min-height:40px;padding:0 12px;border:0;border-radius:8px;background:transparent;color:rgba(255,255,255,.78);text-align:left;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
         .cl-recent button:hover{background:#171717;color:#fff}
