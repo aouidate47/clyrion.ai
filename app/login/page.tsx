@@ -45,7 +45,16 @@ export default function LoginPage() {
     if (next && next.startsWith("/") && !next.startsWith("//")) setSafeNext(next);
     setAuthError(params.has("error"));
 
-    const auth = getFirebaseAuth();
+    let auth;
+    try {
+      auth = getFirebaseAuth();
+    } catch (error) {
+      // Keep the login page renderable when Firebase public configuration
+      // has not been added to this deployment yet. A thrown error in this
+      // effect otherwise becomes a fatal client-side application error.
+      setNotice(error instanceof Error ? error.message : "Firebase Authentication is not configured for this deployment.");
+      return;
+    }
     if (isSignInWithEmailLink(auth, window.location.href)) {
       const storedEmail = window.localStorage.getItem("clyrionEmailForSignIn");
       if (!storedEmail) {
