@@ -1265,7 +1265,7 @@ Clyrion AI | Think clearly. Build what matters.`;
         .cl-main.is-chat-view>.cl-topbar{position:relative;inset:auto;z-index:90;width:100%;height:54px;min-height:54px;flex:0 0 54px;padding:0 4px;background:transparent}
         .cl-main.is-chat-view>.cl-workspace{position:relative;inset:auto;display:block;flex:1 1 0;width:100%;min-width:0;min-height:0;height:auto;margin:0;padding:0;overflow-x:hidden;overflow-y:auto;overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;background:transparent}
         .cl-main.is-chat-view .cl-conversation{position:relative;display:flex;flex-direction:column;width:min(100%,768px);min-width:0;min-height:100%;height:auto;max-height:none;margin:0 auto;padding:14px 20px 28px;box-sizing:border-box;overflow:visible;pointer-events:auto}
-        .cl-main.is-chat-view .cl-composer-wrap{position:relative;inset:auto;z-index:8;transform:none;width:min(100%,680px);flex:0 0 auto;margin:0 auto;padding:8px 0 18px;pointer-events:auto}
+        .cl-main.is-chat-view>.cl-composer-wrap{position:relative;inset:auto;z-index:8;transform:none;width:100%;max-width:none;flex:0 0 auto;margin:0;padding:0;pointer-events:auto}.cl-main.is-chat-view .cl-composer-inner{width:min(100%,680px);margin:0 auto;padding:8px 0 18px;box-sizing:border-box;pointer-events:auto}
         .cl-main.is-chat-view .cl-composer,.cl-main.is-chat-view .cl-disclaimer{pointer-events:auto}
         .cl-main.is-chat-view .cl-composer{background:rgba(48,48,48,.94);-webkit-backdrop-filter:blur(28px) saturate(150%);backdrop-filter:blur(28px) saturate(150%)}
         .cl-main.is-chat-view .cl-composer:focus-within{background:rgba(58,58,58,.97);-webkit-backdrop-filter:blur(30px) saturate(155%);backdrop-filter:blur(30px) saturate(155%)}
@@ -1275,7 +1275,7 @@ Clyrion AI | Think clearly. Build what matters.`;
         @media(max-width:680px){
           .cl-main.is-chat-view>.cl-topbar{height:54px;min-height:54px;flex-basis:54px}
           .cl-main.is-chat-view .cl-conversation{padding:12px 20px 24px}
-          .cl-main.is-chat-view .cl-composer-wrap{padding:8px 14px 10px}
+          .cl-main.is-chat-view .cl-composer-inner{padding:8px 14px 10px}
           .cl-main.is-chat-view .cl-notice{width:calc(100% - 28px)}
         }
       `}</style>
@@ -1389,7 +1389,8 @@ Clyrion AI | Think clearly. Build what matters.`;
             )}
           </section>
           <footer className="cl-composer-wrap">
-            {notice && <div className="cl-notice" role="status">{notice}</div>}
+            <div className="cl-composer-inner">
+              {notice && <div className="cl-notice" role="status">{notice}</div>}
               <div className={`cl-composer${isListening || isVoicePaused ? " is-voice-active" : ""}`}>
                 <div className="cl-composer-tools">
                   <div className="cl-tools-left">
@@ -1417,6 +1418,7 @@ Clyrion AI | Think clearly. Build what matters.`;
                 </div>
               </div>
               <p className="cl-disclaimer">Clyrion can make mistakes. Verify important information.</p>
+            </div>
           </footer>
         ) : page && (
           <section className="cl-page">
