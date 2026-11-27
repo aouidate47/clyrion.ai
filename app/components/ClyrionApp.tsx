@@ -1268,8 +1268,8 @@ Clyrion AI | Think clearly. Build what matters.`;
         .cl-main.is-chat-view{position:relative;gap:0}
         .cl-main.is-chat-view>.cl-topbar{position:absolute;top:0;left:0;right:0;z-index:90;height:54px;padding:0 4px;background:transparent;pointer-events:none}
         .cl-main.is-chat-view>.cl-topbar>*{pointer-events:auto}
-        .cl-main.is-chat-view>.cl-workspace{position:absolute;inset:0;padding:0 24px;background:transparent;min-height:0;overflow:hidden}
-        .cl-main.is-chat-view .cl-conversation{position:absolute;inset:0;width:100%;height:auto;min-height:0;max-height:100%;padding:68px 4px 154px;overflow-y:auto;overflow-x:hidden;overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;pointer-events:auto}
+        .cl-main.is-chat-view>.cl-workspace{position:absolute;inset:0;padding:0;background:transparent;min-height:0;overflow-x:hidden;overflow-y:auto;overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;display:block}
+        .cl-main.is-chat-view .cl-conversation{position:relative;width:min(100%,820px);height:auto;min-height:100%;max-height:none;margin:0 auto;padding:68px 4px 154px;box-sizing:border-box;overflow:visible;display:flex;flex-direction:column;pointer-events:auto}
         /* Keep the header controls on phones; hide them only in laptop/desktop chat. */
         @media(min-width:681px){.cl-main.is-chat-view .cl-top-right .cl-chat-menu-wrap{display:none}}
         .cl-main.is-chat-view .cl-composer-wrap{position:absolute;left:50%;bottom:0;z-index:8;transform:translateX(-50%);width:min(100%,680px);padding:8px 0 18px;pointer-events:none}
@@ -1373,8 +1373,8 @@ Clyrion AI | Think clearly. Build what matters.`;
         </header>
 
         {isChatView ? (
-          <section className="cl-workspace">
-            <div className="cl-conversation" ref={conversationRef} onScroll={handleConversationScroll} data-hydrated={isHydrated}>
+          <section className="cl-workspace" ref={conversationRef} onScroll={handleConversationScroll} data-hydrated={isHydrated}>
+            <div className="cl-conversation" data-hydrated={isHydrated}>
               {messages.length === 0 ? (
                 <div className="cl-empty">
                   <img className="cl-empty-logo" src="/clyrion-mark-red.svg" alt="Clyrion" />
