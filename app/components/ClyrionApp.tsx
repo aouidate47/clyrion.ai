@@ -540,7 +540,8 @@ export default function ClyrionApp({ section }: { section: Section }) {
     if (!conversation) return;
     const distanceFromBottom =
       conversation.scrollHeight - conversation.scrollTop - conversation.clientHeight;
-    setShowScrollToBottom(distanceFromBottom > 140);
+    const hasScrollableHistory = conversation.scrollHeight > conversation.clientHeight + 160;
+    setShowScrollToBottom(hasScrollableHistory && distanceFromBottom > 140);
   };
 
   const playMessageHoldFeedback = () => {
@@ -1352,6 +1353,9 @@ Clyrion AI | Think clearly. Build what matters.`;
         .cl-main.is-chat-view .cl-composer:focus-within{background:rgba(58,58,58,.97)!important;border-color:rgba(255,255,255,.24)!important;box-shadow:0 10px 30px rgba(0,0,0,.28),0 0 0 3px rgba(180,31,31,.09)!important}
         .cl-main.is-chat-view .cl-chat-menu-wrap .cl-chat-action{background:rgba(32,32,32,.22)!important;border:1px solid rgba(255,255,255,.13)!important;box-shadow:0 3px 12px rgba(0,0,0,.12)!important;-webkit-backdrop-filter:blur(28px) saturate(165%)!important;backdrop-filter:blur(28px) saturate(165%)!important}
         .cl-main.is-chat-view .cl-mobile-toggle{background:rgba(32,32,32,.22)!important;border:1px solid rgba(255,255,255,.13)!important;box-shadow:0 3px 12px rgba(0,0,0,.12)!important;-webkit-backdrop-filter:blur(28px) saturate(165%)!important;backdrop-filter:blur(28px) saturate(165%)!important}
+        /* Keep the jump-to-latest control fixed above the composer, not centered in the scroll area. */
+        .cl-main.is-chat-view .cl-scroll-bottom{position:fixed!important;left:50%!important;bottom:calc(96px + env(safe-area-inset-bottom))!important;z-index:35!important;transform:translateX(-50%)!important;opacity:1;pointer-events:auto}
+        @media(max-width:680px){.cl-main.is-chat-view .cl-scroll-bottom{bottom:calc(88px + env(safe-area-inset-bottom))!important}}
         @media(max-width:680px){.cl-main.is-chat-view .cl-conversation{padding:68px 20px 128px}.cl-main.is-chat-view .cl-composer-inner{padding:8px 14px max(18px,env(safe-area-inset-bottom))}}
 
         @media(max-width:680px){
