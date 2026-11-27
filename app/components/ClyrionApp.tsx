@@ -1281,6 +1281,7 @@ Clyrion AI | Think clearly. Build what matters.`;
           .cl-sidebar{position:relative;top:auto;left:auto;bottom:auto;height:100%;min-width:0;width:0;flex:0 0 0;margin:0;padding:0;overflow:hidden;visibility:hidden;border:0;border-radius:0;box-shadow:none;transition:width .3s ease-in-out,flex-basis .3s ease-in-out,padding .3s ease-in-out,visibility 0s linear .3s}
           .cl-app.mobile-open .cl-sidebar{width:min(68vw,280px);flex-basis:min(68vw,280px);padding:12px 8px 14px;visibility:visible;border-right:1px solid rgba(255,255,255,.12);transition:width .3s ease-in-out,flex-basis .3s ease-in-out,padding .3s ease-in-out,visibility 0s}
           .cl-app.is-collapsed .cl-sidebar{width:0;flex-basis:0}
+          .cl-app:not(.mobile-open) .cl-sidebar{width:0;flex-basis:0;padding:0;border:0}
           .cl-app.is-collapsed .cl-brand strong,.cl-app.is-collapsed .cl-new span:not(.cl-plus),.cl-app.is-collapsed .cl-nav a span:not(.cl-icon),.cl-app.is-collapsed .cl-side-action span:not(.cl-icon),.cl-app.is-collapsed .cl-side-label,.cl-app.is-collapsed .cl-recent,.cl-app.is-collapsed .cl-profile>div:not(.cl-avatar){display:initial}
           .cl-app.is-collapsed .cl-recent{display:flex}
           .cl-app.is-collapsed .cl-brand{justify-content:flex-start;padding:4px 8px 12px}
