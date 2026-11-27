@@ -84,7 +84,7 @@ const fileIcon = (name: string) => name.endsWith(".html") ? "◇" : name.endsWit
 
 
 function highlightSource(source: string) {
-  const tokenPattern = /(\/\/[^\\n]*|#[^\\n]*|\/\*[\\s\\S]*?\*\/|<!--[^]*?-->|<\\/?[A-Za-z][\\w:-]*|\\b(?:const|let|var|function|return|if|else|for|while|async|await|import|from|export|default|class|new|this|throw|try|catch|true|false|null|undefined)\\b|\\b\\d+(?:\\.\\d+)?\\b|"(?:\\\\.|[^"\\\\])*"|'(?:\\\\.|[^'\\\\])*'|`(?:\\\\.|[^`\\\\])*`|[{}()[\\];,.<>:=+\\/?!-])/g;
+  const tokenPattern = /(\/\/[^\n]*|#[^\n]*|\/\*[\s\S]*?\*\/|<!--[\s\S]*?-->|<\/?[A-Za-z][\w:-]*|\b(?:const|let|var|function|return|if|else|for|while|async|await|import|from|export|default|class|new|this|throw|try|catch|true|false|null|undefined)\b|\b\d+(?:\.\d+)?\b|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|[{}()[\];,.<>:=+\/?!-])/g;
   const nodes = [];
   let cursor = 0;
   for (const match of source.matchAll(tokenPattern)) {
@@ -92,19 +92,18 @@ function highlightSource(source: string) {
     const index = match.index ?? 0;
     if (index > cursor) nodes.push(source.slice(cursor, index));
     let kind = "plain";
-    if (/^(\\/\\/|#|\\/\\*|<!--)/.test(token)) kind = "comment";
-    else if (/^["'`]/.test(token)) kind = "string";
-    else if (/^\\d/.test(token)) kind = "number";
-    else if (/^<\\/?[A-Za-z]/.test(token)) kind = "tag";
-    else if (/^(const|let|var|function|return|if|else|for|while|async|await|import|from|export|default|class|new|this|throw|try|catch)\\b/.test(token)) kind = "keyword";
-    else if (/^[{}()[\\];,.<>:=+\\/?!-]$/.test(token)) kind = "punctuation";
+    if (/^(\/\/|#|\/\*|<!--)/.test(token)) kind = "comment";
+    else if (/^["']/.test(token)) kind = "string";
+    else if (/^\d/.test(token)) kind = "number";
+    else if (/^<\/?[A-Za-z]/.test(token)) kind = "tag";
+    else if (/^(const|let|var|function|return|if|else|for|while|async|await|import|from|export|default|class|new|this|throw|try|catch)\b/.test(token)) kind = "keyword";
+    else if (/^[{}()[\];,.<>:=+\/?!-]$/.test(token)) kind = "punctuation";
     nodes.push(<span className={kind} key={index}>{token}</span>);
     cursor = index + token.length;
   }
   if (cursor < source.length) nodes.push(source.slice(cursor));
   return nodes;
 }
-
 export default function CodeWorkspace() {
   const [files, setFiles] = useState(starterFiles);
   const [activeFile, setActiveFile] = useState("index.html");
