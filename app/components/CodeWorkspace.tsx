@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ArrowUp, Check, CircleAlert, Files, GitBranch, House, Monitor, Play, Plus, RotateCw, Search, Settings, Smartphone, Sparkles, Tablet, Terminal, X } from "lucide-react";
+import { ArrowUp, Check, CircleAlert, Files, GitBranch, House, Monitor, Plus, RotateCw, Search, Settings, Smartphone, Sparkles, Tablet, Terminal, X } from "lucide-react";
 
 /* ───────── Types & starter project ───────── */
 type ProjectFile = { name: string; language: "html" | "css" | "javascript"; content: string };
@@ -22,7 +22,7 @@ const starterFiles: ProjectFile[] = [
 </head>
 <body>
   <main class="hero">
-    <span class="eyebrow">Made with Clay Code</span>
+    <span class="eyebrow">Made with Cly code</span>
     <h1>Ideas become<br /><span>experiences.</span></h1>
     <p>A clean starting point for your next website.</p>
     <a class="button" href="#about">Explore the project <span>↗</span></a>
@@ -283,15 +283,15 @@ export default function CodeWorkspace() {
       <header className="cc-top">
         <div className="cc-top-l">
           <Link href="/workspace" className="cc-logo" title="Back to Clyrion workspace"><img src="/clyrion-mark-red.svg" alt="Clyrion" /></Link>
-          <span className="cc-proj">clyrion-starter</span>
+          <span className="cc-proj">Cly code</span>
           <span className="cc-branch"><GitBranch size={13} />main{changed.length > 0 && "*"}</span>
         </div>
-        <button className="cc-cmd" onClick={() => { setPalette(true); setPaletteQ(""); }}><Search size={14} />Search files or run a command<kbd>Ctrl K</kbd></button>
+        <button className="cc-cmd" onClick={() => { setPalette(true); setPaletteQ(""); }}><Search size={14} />Search files or run a command<span className="cc-pipe" aria-hidden="true">|</span></button>
         <div className="cc-top-r">
           <button className={showPreview ? "on" : ""} onClick={() => setShowPreview((v) => !v)}><Monitor size={15} />Preview</button>
           <button className={showBottom ? "on" : ""} onClick={() => setShowBottom((v) => !v)}><Terminal size={15} />Terminal</button>
           <button className={showAgent ? "on" : ""} onClick={() => setShowAgent((v) => !v)}><Sparkles size={15} />Agent</button>
-          <button className="cc-run" onClick={runPreview}><Play size={12} fill="currentColor" />Run</button>
+          
         </div>
       </header>
 
@@ -308,10 +308,10 @@ export default function CodeWorkspace() {
         <aside className="cc-side">
           {panel === "files" && <>
             <div className="cc-side-h"><span>Explorer</span><button onClick={addFile} title="New file" aria-label="New file"><Plus size={16} /></button></div>
-            <div className="cc-folder">clyrion-starter</div>
+            <div className="cc-folder">my-website</div>
             {files.map((f) => (
               <button key={f.name} className={`cc-file${active === f.name ? " act" : ""}`} onClick={() => openFile(f.name)}>
-                <i className={`ic ${f.language}`}>{f.language === "html" ? "◇" : f.language === "css" ? "#" : "JS"}</i>{f.name}{dirty(f.name) && <em>M</em>}
+                <i className={`ic ${f.language}`}>{f.language === "html" ? "</>" : f.language === "css" ? "#" : "JS"}</i>{f.name}{dirty(f.name) && <em>M</em>}
               </button>
             ))}
           </>}
@@ -323,7 +323,7 @@ export default function CodeWorkspace() {
           </>}
           {panel === "git" && <>
             <div className="cc-side-h"><span>Source control</span></div>
-            {changed.length ? changed.map((f) => <button key={f.name} className="cc-file" onClick={() => openFile(f.name)}><i className={`ic ${f.language}`}>{f.language === "html" ? "◇" : f.language === "css" ? "#" : "JS"}</i>{f.name}<em>M</em></button>) : <p className="cc-note">No unsaved changes.</p>}
+            {changed.length ? changed.map((f) => <button key={f.name} className="cc-file" onClick={() => openFile(f.name)}><i className={`ic ${f.language}`}>{f.language === "html" ? "</>" : f.language === "css" ? "#" : "JS"}</i>{f.name}<em>M</em></button>) : <p className="cc-note">No unsaved changes.</p>}
             <p className="cc-note">Commits become available once a repository is connected. Changes shown here are unsaved edits.</p>
           </>}
         </aside>
@@ -332,11 +332,11 @@ export default function CodeWorkspace() {
           <div className="cc-tabs">
             {open.map((n) => (
               <button key={n} className={active === n ? "act" : ""} onClick={() => setActive(n)}>
-                {n}<span onClick={(e) => { e.stopPropagation(); closeTab(n); }} aria-label={`Close ${n}`}>{dirty(n) ? <u /> : <X size={13} />}</span>
+                <i className={`ic ${files.find((f) => f.name === n)?.language ?? "javascript"}`}>{n.endsWith(".html") ? "</>" : n.endsWith(".css") ? "#" : "JS"}</i>{n}<span onClick={(e) => { e.stopPropagation(); closeTab(n); }} aria-label={`Close ${n}`}>{dirty(n) ? <u /> : <X size={13} />}</span>
               </button>
             ))}
           </div>
-          <div className="cc-crumb"><span>clyrion-starter / {file.name}</span><span>{dirty(file.name) ? "Unsaved · Ctrl S to save" : "Saved"}</span></div>
+          <div className="cc-crumb"><span>my-website / {file.name}</span><span>{dirty(file.name) ? "Unsaved · Ctrl S to save" : "Saved"}</span></div>
           <div className="cc-code">
             <div className="cc-gutter" ref={gutterRef} aria-hidden="true">{Array.from({ length: lineCount }, (_, i) => <span key={i} className={cursor.ln === i + 1 ? "cur" : ""}>{i + 1}</span>)}</div>
             <pre className="cc-layer" ref={layerRef} aria-hidden="true">{highlight(file.content, file.language)}{"\n"}</pre>
@@ -440,16 +440,16 @@ export default function CodeWorkspace() {
 
       <style jsx global>{`
         html,body{margin:0;background:#140b0a}
-        .cc{--ink:#140b0a;--p1:#1a1110;--p2:#231716;--ln:#ffffff14;--tx:#f7faf5;--mu:#a09390;--red:#ac201c;--co:#e45b55;--mono:ui-monospace,"JetBrains Mono",SFMono-Regular,Menlo,monospace;--serif:var(--font-lora,Lora),Georgia,serif;position:fixed;inset:0;display:grid;grid-template-rows:46px minmax(0,1fr) 26px;background:var(--ink);color:var(--tx);font:13px/1.45 ui-sans-serif,system-ui,sans-serif}
+        .cc{--ink:#140b0a;--p1:#1a1110;--p2:#231716;--ln:#ffffff14;--tx:#f7faf5;--mu:#a09390;--red:#ac201c;--co:#e45b55;--mono:Consolas,"Courier New",monospace;--serif:var(--font-lora,Lora),Georgia,serif;position:fixed;inset:0;display:grid;grid-template-rows:46px minmax(0,1fr) 26px;background:var(--ink);color:var(--tx);font:13px/1.45 ui-sans-serif,system-ui,sans-serif}
         .cc *{box-sizing:border-box}.cc button,.cc input,.cc textarea,.cc select{font:inherit;color:inherit}.cc button{cursor:pointer;background:none;border:0}
         .cc button:focus-visible,.cc input:focus-visible,.cc select:focus-visible,.cc a:focus-visible{outline:2px solid var(--co);outline-offset:-2px}
         .cc-top{display:grid;grid-template-columns:1fr minmax(240px,420px) 1fr;align-items:center;padding:0 12px;border-bottom:1px solid var(--ln);background:var(--p1)}
         .cc-top-l,.cc-top-r{display:flex;align-items:center;gap:10px;min-width:0}.cc-top-r{justify-content:flex-end;gap:6px}
         .cc-logo{width:28px;height:28px;display:grid;place-items:center}.cc-logo img{width:22px;height:22px}
         .cc-proj{font:600 15px var(--serif)}.cc-branch{display:flex;align-items:center;gap:4px;padding:3px 8px;border-radius:6px;background:#ffffff0a;color:var(--mu);font-size:12px}
-        .cc-cmd{display:flex;align-items:center;gap:8px;height:30px;padding:0 10px;border:1px solid var(--ln)!important;border-radius:8px;background:var(--ink)!important;color:var(--mu);font-size:12px}.cc-cmd:hover{border-color:#ffffff30!important}.cc-cmd kbd{margin-left:auto;padding:1px 6px;border-radius:4px;background:#ffffff0d;font:11px var(--mono)}
+        .cc-cmd{display:flex;align-items:center;gap:8px;height:30px;padding:0 10px;border:1px solid var(--ln)!important;border-radius:8px;background:var(--ink)!important;color:var(--mu);font-size:12px}.cc-cmd:hover{border-color:#ffffff30!important}.cc-cmd .cc-pipe{margin-left:auto;color:#756764;font:13px var(--mono)}
         .cc-top-r button{display:flex;align-items:center;gap:6px;height:30px;padding:0 10px;border-radius:8px;color:var(--mu)}.cc-top-r button:hover{background:#ffffff0a;color:var(--tx)}.cc-top-r button.on{color:var(--tx);background:#ffffff0d}
-        .cc-top-r .cc-run{margin-left:6px;background:var(--red);color:#fff;font-weight:600}.cc-top-r .cc-run:hover{background:#c22621;color:#fff}
+        
         .cc-body{display:flex;min-height:0}
         .cc-act{width:50px;flex:none;display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 0;background:var(--p1);border-right:1px solid var(--ln)}
         .cc-act button,.cc-act a{position:relative;width:38px;height:38px;display:grid;place-items:center;border-radius:9px;color:var(--mu)}.cc-act button:hover,.cc-act a:hover{color:var(--tx);background:#ffffff0a}.cc-act .sel{color:var(--tx);background:#ffffff0d}.cc-act .sel:before{content:"";position:absolute;left:-6px;top:9px;bottom:9px;width:2px;background:var(--co);border-radius:2px}
@@ -459,7 +459,7 @@ export default function CodeWorkspace() {
         .cc-side-h{height:40px;display:flex;align-items:center;justify-content:space-between;padding:0 14px;font:600 14px var(--serif)}.cc-side-h button{width:26px;height:26px;display:grid;place-items:center;border-radius:6px;color:var(--mu)}.cc-side-h button:hover{background:#ffffff0d;color:var(--tx)}
         .cc-folder{padding:6px 14px;color:var(--mu);font-size:12px}
         .cc-file{width:100%;display:flex;align-items:center;gap:9px;height:30px;padding:0 14px 0 22px;text-align:left;color:#cdbfbb}.cc-file:hover{background:#ffffff08}.cc-file.act{background:#ac201c26;color:#fff}.cc-file em{margin-left:auto;color:var(--co);font:600 11px var(--mono)}
-        .ic{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:4px;font:700 10px var(--mono);font-style:normal}.ic.html{background:#5a3228;color:#f5a58a}.ic.css{background:#2a3f5c;color:#92bdff}.ic.javascript{background:#4f4826;color:#ecdc86}
+        .ic{display:inline-grid;place-items:center;flex:none;width:18px;height:18px;border:0;border-radius:0;background:transparent;font:700 10px var(--mono);font-style:normal;font-variant-ligatures:none;-webkit-font-smoothing:antialiased}.ic.html{color:#f58a65;font-size:11px;letter-spacing:-1px}.ic.css{color:#78baff;font-size:15px}.ic.javascript{color:#e8d36c;font-size:10px}
         .cc-note{margin:10px 14px;color:var(--mu);font-size:12px;line-height:1.6}
         .cc-sfield{display:flex;align-items:center;gap:8px;height:32px;margin:2px 12px 10px;padding:0 10px;border:1px solid var(--ln);border-radius:8px;background:var(--ink);color:var(--mu)}.cc-sfield input{flex:1;min-width:0;border:0;outline:0;background:none}
         .cc-hit{width:100%;display:block;padding:6px 14px;text-align:left}.cc-hit:hover{background:#ffffff08}.cc-hit span{display:block;color:var(--co);font-size:11px}.cc-hit code{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:12px var(--mono);color:#cdbfbb}
@@ -469,14 +469,14 @@ export default function CodeWorkspace() {
         .cc-tabs span{width:18px;height:18px;display:grid;place-items:center;border-radius:4px}.cc-tabs span:hover{background:#ffffff14}.cc-tabs u{width:8px;height:8px;border-radius:50%;background:var(--co)}
         .cc-crumb{height:28px;flex:none;display:flex;justify-content:space-between;align-items:center;padding:0 16px;color:var(--mu);font-size:12px}
         .cc-code{position:relative;flex:1;min-height:90px;display:flex;overflow:hidden}
-        .cc-gutter{width:54px;flex:none;padding:12px 12px 12px 0;overflow:hidden;text-align:right;color:#6d5f5c;font:12px/22px var(--mono);user-select:none}.cc-gutter span{display:block}.cc-gutter .cur{color:var(--tx)}
-        .cc-layer,.cc-input{position:absolute;inset:0 0 0 54px;width:calc(100% - 54px);height:100%;margin:0;padding:12px 16px;border:0;overflow:auto;white-space:pre;tab-size:2;font:12px/22px var(--mono);letter-spacing:0}
+        .cc-gutter{width:54px;flex:none;padding:12px 12px 12px 0;overflow:hidden;text-align:right;color:#6d5f5c;font:12px/22px var(--mono);font-variant-ligatures:none;-webkit-font-smoothing:antialiased;user-select:none}.cc-gutter span{display:block}.cc-gutter .cur{color:var(--tx)}
+        .cc-layer,.cc-input{position:absolute;inset:0 0 0 54px;width:calc(100% - 54px);height:100%;margin:0;padding:12px 16px;border:0;overflow:auto;white-space:pre;tab-size:2;font:12px/22px var(--mono);letter-spacing:0;font-variant-ligatures:none;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
         .cc-layer{pointer-events:none;color:#e6dcd9}.cc-input{z-index:2;resize:none;outline:0;background:none;color:transparent;-webkit-text-fill-color:transparent;caret-color:#fff}.cc-input::selection{background:#e45b5540;-webkit-text-fill-color:transparent}
         .tk-c{color:#8c7d79;font-style:italic}.tk-s{color:#e8c48f}.tk-n{color:#c8a8f0}.tk-k{color:#f08a84}.tk-t{color:#ef8f7a}.tk-p{color:#9fc6ff}.tk-x{color:#a89a96}
         .cc-bottom{height:180px;flex:none;display:flex;flex-direction:column;border-top:1px solid var(--ln);background:var(--p1)}
         .cc-btabs{height:34px;flex:none;display:flex;align-items:center;gap:2px;padding:0 8px;border-bottom:1px solid var(--ln)}.cc-btabs button{height:26px;padding:0 10px;border-radius:6px;color:var(--mu);font-size:12px}.cc-btabs button.act{color:var(--tx);background:#ffffff0d}.cc-btabs .x{margin-left:auto;width:26px;padding:0;display:grid;place-items:center}
         .cc-btabs b{margin-left:6px;padding:0 6px;border-radius:8px;background:#ffffff14;font-size:11px}.cc-btabs b.err,.cc-st .err{background:var(--red);color:#fff}
-        .cc-term{flex:1;overflow:auto;padding:8px 14px;font:12px/20px var(--mono);color:#cdbfbb}.cc-term .cmd{color:var(--tx)}.cc-term form{display:flex;gap:8px}.cc-term form span{color:var(--co)}.cc-term input{flex:1;border:0;outline:0;background:none;font:inherit}
+        .cc-term{flex:1;overflow:auto;padding:8px 14px;font:12px/20px var(--mono);font-variant-ligatures:none;-webkit-font-smoothing:antialiased;color:#cdbfbb}.cc-term .cmd{color:var(--tx)}.cc-term form{display:flex;gap:8px}.cc-term form span{color:var(--co)}.cc-term input{flex:1;border:0;outline:0;background:none;font:inherit}
         .cc-diag{width:100%;display:flex;align-items:center;gap:8px;padding:3px 0;text-align:left;font:12px var(--mono)}.cc-diag span{margin-left:auto;color:var(--mu)}.cc-diag .error{color:#ff6b64}.cc-diag .warn{color:#e8c48f}.cc-term .ok{display:flex;align-items:center;gap:8px;color:#8fd0a6;font-family:inherit}
         .cc-pv{width:34%;min-width:280px;flex:none;display:flex;flex-direction:column;border-left:1px solid var(--ln);background:var(--p2)}
         .cc-pv-bar{height:38px;flex:none;display:flex;align-items:center;gap:4px;padding:0 8px 0 12px;border-bottom:1px solid var(--ln)}.cc-pv-bar .dot{width:7px;height:7px;border-radius:50%;background:#79c295;margin-right:6px}.cc-pv-bar .url{flex:1;margin-right:6px;padding:4px 10px;border-radius:6px;background:var(--ink);color:var(--mu);font-size:12px}
@@ -489,7 +489,7 @@ export default function CodeWorkspace() {
         .cc-user{align-self:flex-end;max-width:88%;padding:8px 12px;border-radius:12px 12px 3px 12px;background:#ac201c33}
         .cc-agent p{margin:0 0 10px;font:14px/1.65 var(--serif)}.cc-agent .step{display:flex;align-items:center;gap:7px;margin-bottom:4px;color:var(--mu);font-size:12px}.cc-agent .step svg{color:#79c295}
         .cc-prop{border:1px solid var(--ln);border-radius:10px;overflow:hidden;background:var(--ink)}.cc-prop-h{padding:9px 12px;border-bottom:1px solid var(--ln);font-weight:600}
-        .cc-diff>div{display:flex;justify-content:space-between;padding:6px 12px;background:#ffffff06;font-size:12px}.cc-diff em{color:#8fd0a6;font:12px var(--mono);font-style:normal}.cc-diff pre{margin:0;padding:6px 12px;overflow-x:auto;font:11px/18px var(--mono);color:#cfe8d6}.cc-diff pre div{background:#79c29514;white-space:pre}.cc-diff b{display:inline-block;width:14px;color:#79c295}
+        .cc-diff>div{display:flex;justify-content:space-between;padding:6px 12px;background:#ffffff06;font-size:12px}.cc-diff em{color:#8fd0a6;font:12px var(--mono);font-style:normal}.cc-diff pre{margin:0;padding:6px 12px;overflow-x:auto;font:11px/18px var(--mono);font-variant-ligatures:none;-webkit-font-smoothing:antialiased;color:#cfe8d6}.cc-diff pre div{background:#79c29514;white-space:pre}.cc-diff b{display:inline-block;width:14px;color:#79c295}
         .cc-prop-a{display:flex;gap:8px;padding:10px 12px}.cc-prop-a button{height:30px;padding:0 12px;border:1px solid var(--ln);border-radius:7px}.cc-prop-a .apply{background:var(--red);border-color:var(--red);color:#fff;font-weight:600}.cc-prop-a .apply:hover{background:#c22621}
         .cc-prop-s{display:flex;align-items:center;gap:6px;padding:10px 12px;color:var(--mu);font-size:12px}.cc-prop-s.ok{color:#8fd0a6}
         .cc-busy{display:flex;align-items:center;gap:5px;color:var(--mu);font-size:12px}.cc-busy i{width:5px;height:5px;border-radius:50%;background:var(--co);animation:ccp 1s infinite}.cc-busy i:nth-child(2){animation-delay:.15s}.cc-busy i:nth-child(3){animation-delay:.3s;margin-right:6px}
