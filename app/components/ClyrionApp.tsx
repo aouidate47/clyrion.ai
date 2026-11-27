@@ -1155,7 +1155,7 @@ Clyrion AI | Think clearly. Build what matters.`;
         .cl-scroll-bottom{position:absolute;z-index:5;left:50%;bottom:102px;transform:translateX(-50%);width:38px;height:38px;display:grid;place-items:center;border:1px solid rgba(255,255,255,.16);border-radius:50%;background:rgba(42,42,42,.82);-webkit-backdrop-filter:blur(22px) saturate(150%);backdrop-filter:blur(22px) saturate(150%);color:rgba(255,255,255,.9);box-shadow:0 5px 18px rgba(0,0,0,.28);cursor:pointer;transition:background .2s,border-color .2s,opacity .2s}
         .cl-scroll-bottom:hover{background:rgba(65,65,65,.94);border-color:rgba(255,255,255,.28)}
         .cl-scroll-bottom svg{width:17px;height:17px;stroke:currentColor;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round}
-        @media(max-width:680px){.cl-scroll-bottom{bottom:100px}}
+        @media(max-width:767px){.cl-scroll-bottom{bottom:100px}}
         .cl-conversation:not([data-hydrated="true"]){visibility:hidden}
         .cl-empty{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:30px 10px 50px}
         .cl-orb{width:49px;height:49px;display:grid;place-items:center;border-radius:16px;background:linear-gradient(145deg,#B41F1F,#6d1313);color:#fff;font:500 25px "Lora",serif;box-shadow:0 8px 25px rgba(180,31,31,.3)}
@@ -1171,7 +1171,7 @@ Clyrion AI | Think clearly. Build what matters.`;
         .cl-user-message-wrap .cl-message.user{max-width:100%;margin:0;cursor:context-menu;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;touch-action:pan-y;transition:transform .18s cubic-bezier(.2,.8,.2,1),box-shadow .18s,filter .18s}
         .cl-inline-edit-textarea{display:block;width:100%;min-width:0;box-sizing:border-box;resize:none;overflow:hidden;outline:none;font:inherit;line-height:inherit;white-space:pre-wrap;overflow-wrap:anywhere;border-color:rgba(255,255,255,.2);-webkit-user-select:text;user-select:text;cursor:text}
         .cl-inline-edit-textarea:focus{box-shadow:0 0 0 1px rgba(255,255,255,.16)}
-        @media(max-width:680px){.cl-inline-edit-textarea{font-size:16px!important;line-height:1.7!important}.cl-main input,.cl-main textarea,.cl-main select{font-size:16px!important}}
+        @media(max-width:767px){.cl-inline-edit-textarea{font-size:16px!important;line-height:1.7!important}.cl-main input,.cl-main textarea,.cl-main select{font-size:16px!important}}
         .cl-user-message-wrap.is-pressed .cl-message.user,.cl-user-message-wrap.is-menu-open .cl-message.user{transform:scale(1.035);box-shadow:0 9px 28px rgba(0,0,0,.34),0 0 0 1px rgba(255,255,255,.16);filter:brightness(1.12);animation:cl-message-haptic .22s ease-out}
         @keyframes cl-message-haptic{0%{transform:scale(1)}35%{transform:scale(1.045) translateX(-1px)}65%{transform:scale(1.035) translateX(1px)}100%{transform:scale(1.035) translateX(0)}}
         .cl-user-prompt-menu{position:absolute;right:0;top:calc(100% + 10px);z-index:35;width:224px;padding:7px;border:1px solid rgba(255,255,255,.16);border-radius:18px;background:rgba(28,28,30,.98);box-shadow:0 18px 48px rgba(0,0,0,.58),inset 0 1px 0 rgba(255,255,255,.08);backdrop-filter:blur(30px) saturate(160%);-webkit-backdrop-filter:blur(30px) saturate(160%);font-family:"DM Sans",system-ui,sans-serif;animation:cl-prompt-menu-in .18s cubic-bezier(.2,.8,.2,1)}
@@ -1188,8 +1188,8 @@ Clyrion AI | Think clearly. Build what matters.`;
         .cl-message-actions button:focus,.cl-message-actions button:focus-visible{outline:none;box-shadow:none}
         .cl-message-actions button.is-selected{color:var(--red2);background:transparent;border:0;box-shadow:none}
         .cl-message-actions svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-        @media(min-width:681px){.cl-message-actions{display:none}}
-        @media(max-width:680px){.cl-message-actions{gap:3px;margin-top:8px}.cl-message-actions button{width:30px;height:30px}}
+        @media(min-width:768px){.cl-message-actions{display:none}}
+        @media(max-width:767px){.cl-message-actions{gap:3px;margin-top:8px}.cl-message-actions button{width:30px;height:30px}}
         .cl-thinking-status{align-self:flex-start;display:flex;align-items:center;gap:9px;margin:0 0 20px;padding:3px 0;color:rgba(255,255,255,.48);font:12px/1.5 "DM Sans",system-ui,sans-serif;letter-spacing:.01em;animation:cl-status-in .22s ease-out}
         .cl-thinking-status img{width:30px;height:30px;flex:none;object-fit:contain;display:block}
         .cl-thinking-dot{width:8px;height:8px;flex:none;border-radius:50%;background:#E45B55;animation:cl-dot-pulse 1s ease-in-out infinite}
@@ -1221,7 +1221,7 @@ Clyrion AI | Think clearly. Build what matters.`;
         .cl-composer:focus-within{border-color:rgba(255,255,255,.24);background:rgba(58,58,58,.97);box-shadow:0 10px 30px rgba(0,0,0,.28),0 0 0 3px rgba(180,31,31,.09)}
         .cl-composer textarea{position:relative;z-index:2;display:block;box-sizing:border-box;flex:1 1 auto;pointer-events:auto;touch-action:auto;-webkit-user-select:text;user-select:text;align-self:center;min-width:0;width:100%;height:42px;min-height:42px;max-height:150px;margin:0;padding:8px 2px;resize:none;overflow-x:hidden;overflow-y:hidden;border:0;outline:0;background:transparent;color:var(--text);font:14px/1.5 "DM Sans",system-ui,sans-serif;cursor:text;transition:height .12s ease}
         .cl-composer textarea::placeholder{color:rgba(255,255,255,.3)}
-        @media(max-width:680px){.cl-composer textarea{font-size:16px}}
+        @media(max-width:767px){.cl-composer textarea{font-size:16px}}
         .cl-composer-tools{display:flex;align-items:center;justify-content:space-between;gap:4px;flex:0 0 auto;min-width:max-content}
         .cl-tools-left,.cl-tools-right{display:flex;align-items:center;gap:4px}
         .cl-attachment-wrap{position:relative;display:flex;align-items:center}
@@ -1299,7 +1299,7 @@ Clyrion AI | Think clearly. Build what matters.`;
         .cl-page-action{margin-top:14px;padding:14px 16px;border:1px solid var(--line);border-radius:16px;background:var(--panel);color:rgba(255,255,255,.45);font-size:12.5px;line-height:1.6}
 
         @media(max-width:900px){.cl-sidebar{width:300px;flex-basis:300px}.cl-card-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-        @media(max-width:680px){
+        @media(max-width:767px){
           .cl-app{padding:8px;gap:0;overflow-x:hidden;overflow-y:hidden}
           /* Mobile navigation is a flex-column push drawer, never an overlay. */
           .cl-sidebar{position:relative;top:auto;left:auto;bottom:auto;height:100%;min-width:0;width:0;flex:0 0 0;margin:0;padding:0;overflow:hidden;visibility:hidden;border:0;border-radius:0;box-shadow:none;transition:width .14s cubic-bezier(.2,.8,.2,1),flex-basis .14s cubic-bezier(.2,.8,.2,1),padding .14s ease,visibility 0s linear .14s}
@@ -1340,7 +1340,7 @@ Clyrion AI | Think clearly. Build what matters.`;
         .cl-desktop-chat-actions{display:none;align-items:center;gap:10px}
         .cl-desktop-share{width:42px!important;min-width:42px;padding:0!important;display:grid!important;place-items:center;border-radius:50%!important}
         .cl-desktop-share svg{width:20px!important;height:20px!important;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-        @media(min-width:681px){
+        @media(min-width:768px){
           .cl-main.is-chat-view .cl-mobile-toggle{display:none!important}
           .cl-main.is-chat-view .cl-mobile-chat-actions{display:none!important}
           .cl-main.is-chat-view .cl-desktop-chat-actions{display:flex!important}
@@ -1348,7 +1348,7 @@ Clyrion AI | Think clearly. Build what matters.`;
         }
 
         /* Mobile menus retain their original anchor positions and compact popover sizing. */
-        @media(max-width:680px){
+        @media(max-width:767px){
           .cl-chat-menu{position:absolute!important;top:calc(100% + 8px)!important;right:0!important;left:auto!important;bottom:auto!important;width:284px!important;max-width:calc(100vw - 24px)!important;max-height:min(60dvh,440px);overflow-y:auto;padding:8px!important;border:1px solid rgba(255,255,255,.16)!important;border-radius:16px!important;background:rgba(23,23,23,.97)!important;box-shadow:0 12px 34px rgba(0,0,0,.42)!important;-webkit-backdrop-filter:blur(18px) saturate(145%)!important;backdrop-filter:blur(18px) saturate(145%)!important;animation:cl-liquid-in .16s ease-out}
           .cl-attachment-menu{position:absolute!important;left:0!important;right:auto!important;top:auto!important;bottom:calc(100% + 8px)!important;width:190px!important;max-width:calc(100vw - 32px)!important;max-height:min(55dvh,360px);overflow-y:auto;padding:6px!important;border:1px solid rgba(255,255,255,.16)!important;border-radius:14px!important;background:rgba(35,35,35,.97)!important;box-shadow:0 12px 34px rgba(0,0,0,.42)!important;-webkit-backdrop-filter:blur(18px) saturate(145%)!important;backdrop-filter:blur(18px) saturate(145%)!important}
           .cl-chat-menu button{min-height:42px;padding:10px 11px;font-size:13px;gap:10px}
@@ -1380,10 +1380,10 @@ Clyrion AI | Think clearly. Build what matters.`;
         .cl-main.is-chat-view .cl-mobile-toggle{background:rgba(32,32,32,.22)!important;border:1px solid rgba(255,255,255,.13)!important;box-shadow:0 3px 12px rgba(0,0,0,.12)!important;-webkit-backdrop-filter:blur(28px) saturate(165%)!important;backdrop-filter:blur(28px) saturate(165%)!important}
         /* Keep the jump-to-latest control fixed above the composer, not centered in the scroll area. */
         .cl-main.is-chat-view .cl-scroll-bottom{position:fixed!important;left:50%!important;bottom:calc(96px + env(safe-area-inset-bottom))!important;z-index:35!important;transform:translateX(-50%)!important;opacity:1;pointer-events:auto}
-        @media(max-width:680px){.cl-main.is-chat-view .cl-scroll-bottom{bottom:calc(88px + env(safe-area-inset-bottom))!important}}
-        @media(max-width:680px){.cl-main.is-chat-view .cl-conversation{padding:68px 20px 128px}.cl-main.is-chat-view .cl-composer-inner{padding:8px 14px max(18px,env(safe-area-inset-bottom))}}
+        @media(max-width:767px){.cl-main.is-chat-view .cl-scroll-bottom{bottom:calc(88px + env(safe-area-inset-bottom))!important}}
+        @media(max-width:767px){.cl-main.is-chat-view .cl-conversation{padding:68px 20px 128px}.cl-main.is-chat-view .cl-composer-inner{padding:8px 14px max(18px,env(safe-area-inset-bottom))}}
 
-        @media(max-width:680px){
+        @media(max-width:767px){
           .cl-main.is-chat-view>.cl-topbar{height:54px;min-height:54px;flex-basis:54px}
           .cl-main.is-chat-view .cl-conversation{padding:12px 20px 24px}
           .cl-main.is-chat-view .cl-composer-inner{padding:8px 14px 10px}
@@ -1398,7 +1398,7 @@ Clyrion AI | Think clearly. Build what matters.`;
         .cl-main.is-chat-view .cl-conversation{padding-top:14px;padding-bottom:28px}
         .cl-main.is-chat-view>.cl-composer-wrap{position:relative!important;inset:auto!important;left:auto;right:auto;bottom:auto;z-index:20;flex:0 0 auto;width:100%;margin:0;padding:0 0 env(safe-area-inset-bottom);background:#212121!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
         .cl-main.is-chat-view .cl-composer-inner{padding:8px 0 12px;background:transparent!important}
-        @media(max-width:680px){
+        @media(max-width:767px){
           .cl-main.is-chat-view .cl-conversation{padding:14px 20px 28px}
           .cl-main.is-chat-view .cl-composer-inner{padding:8px 14px 10px}
         }
