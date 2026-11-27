@@ -126,7 +126,7 @@ function NavIcon({ name }: { name: string }) {
 
 const navigation: { id: Section; label: string; icon: string; href: string }[] = [
   { id: "workspace", label: "Cly chat", icon: "chat", href: "/workspace" },
-  { id: "automation", label: "Automation", icon: "automation", href: "/automation" },
+  { id: "automation", label: "Connected apps", icon: "automation", href: "/automation" },
   { id: "models", label: "Models", icon: "models", href: "/models" },
   { id: "agents", label: "Agents", icon: "agents", href: "/agents" },
   { id: "code", label: "Cly Code", icon: "code", href: "/code" },
