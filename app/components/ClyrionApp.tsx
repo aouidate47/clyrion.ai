@@ -1305,10 +1305,16 @@ Clyrion AI | Think clearly. Build what matters.`;
           .cl-scrim{position:fixed;inset:0;border:0;background:rgba(0,0,0,.6);z-index:45}
         }
 
-        /* Desktop chat header: keep the three utility controls on mobile only. */
+        /* Desktop and mobile use separate triggers but share one menu and state. */
+        .cl-mobile-chat-actions{display:flex;align-items:center;gap:8px}
+        .cl-desktop-chat-actions{display:none;align-items:center;gap:10px}
+        .cl-desktop-share{width:auto!important;min-width:92px;padding:0 15px;display:flex!important;align-items:center;justify-content:center;gap:8px;border-radius:999px!important;font-size:14px;font-weight:500;white-space:nowrap}
+        .cl-desktop-share svg{width:18px!important;height:18px!important}
         @media(min-width:681px){
           .cl-main.is-chat-view .cl-mobile-toggle{display:none!important}
-          .cl-main.is-chat-view .cl-chat-menu-wrap{display:none!important}
+          .cl-main.is-chat-view .cl-mobile-chat-actions{display:none!important}
+          .cl-main.is-chat-view .cl-desktop-chat-actions{display:flex!important}
+          .cl-main.is-chat-view .cl-chat-menu-wrap{display:flex!important;transform:none;gap:10px;padding:0}
         }
 
         /* Chat screen: header, full-width scroll area, and composer footer are separate flex rows. */
@@ -1379,12 +1385,23 @@ Clyrion AI | Think clearly. Build what matters.`;
           <div className="cl-top-right">
             {isChatView && (
               <div className="cl-chat-menu-wrap" ref={conversationMenuRef}>
-                <button type="button" className="cl-chat-action" onClick={startNewChat} aria-label="New conversation" title="New conversation">
-                  <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 20h4l11-11a2.1 2.1 0 0 0-4-4L4 16v4Z"/><path d="m13.5 6.5 4 4"/></svg>
-                </button>
-                <button type="button" className="cl-chat-action" onClick={() => setConversationMenuOpen((open) => !open)} aria-label="Conversation options" title="More options" aria-expanded={conversationMenuOpen}>
-                  <svg viewBox="0 0 24 24" width="19" height="19" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/></svg>
-                </button>
+                <div className="cl-mobile-chat-actions">
+                  <button type="button" className="cl-chat-action" onClick={startNewChat} aria-label="New conversation" title="New conversation">
+                    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 20h4l11-11a2.1 2.1 0 0 0-4-4L4 16v4Z"/><path d="m13.5 6.5 4 4"/></svg>
+                  </button>
+                  <button type="button" className="cl-chat-action" onClick={() => setConversationMenuOpen((open) => !open)} aria-label="Conversation options" title="More options" aria-expanded={conversationMenuOpen}>
+                    <svg viewBox="0 0 24 24" width="19" height="19" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/></svg>
+                  </button>
+                </div>
+                <div className="cl-desktop-chat-actions">
+                  <button type="button" className="cl-chat-action cl-desktop-share" onClick={shareConversation} aria-label="Share conversation" title="Share conversation">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V3m0 0L7.5 7.5M12 3l4.5 4.5"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>
+                    <span>Share</span>
+                  </button>
+                  <button type="button" className="cl-chat-action" onClick={() => setConversationMenuOpen((open) => !open)} aria-label="Conversation options" title="More options" aria-expanded={conversationMenuOpen}>
+                    <svg viewBox="0 0 24 24" width="19" height="19" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/></svg>
+                  </button>
+                </div>
                 {conversationMenuOpen && (
                   <div className="cl-chat-menu" role="menu">
                     <button type="button" role="menuitem" className="cl-search-action" onClick={() => setConversationSearchOpen((open) => !open)}><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4.2 4.2"/></svg>Search in conversation</button>
