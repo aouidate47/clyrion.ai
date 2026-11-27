@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
+import { Blocks, CircleAlert, Files, GitBranch, House, Search, Settings, Eye } from "lucide-react";
 
 type ProjectFile = { name: string; language: string; content: string };
 
@@ -104,17 +105,11 @@ function highlightSource(source: string) {
   if (cursor < source.length) nodes.push(source.slice(cursor));
   return nodes;
 }
-function ClayIcon({ name }: { name: "explorer" | "search" | "extensions" | "settings" | "home" | "preview" | "problems" }) {
-  const paths: Record<string, React.ReactNode> = {
-    explorer: <><path d="M4 5.5h6l1.7 2H20v11H4z"/><path d="M4 9h16"/></>,
-    search: <><circle cx="10.8" cy="10.8" r="6.2"/><path d="m15.4 15.4 4.2 4.2"/></>,
-    extensions: <><rect x="4" y="4" width="6.5" height="6.5" rx="1.4"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.4"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.4"/><path d="M16.7 13.5v6.5M13.5 16.7H20"/></>,
-    settings: <><circle cx="12" cy="12" r="3"/><path d="m19.2 13.5 1.1.8-1.2 2.1-1.3-.5a7.7 7.7 0 0 1-1.7 1l-.2 1.4h-2.4l-.3-1.4a7.7 7.7 0 0 1-1.7-1l-1.3.5L9 14.3l1.1-.8a7 7 0 0 1 0-2.1L9 10.6l1.2-2.1 1.3.5a7.7 7.7 0 0 1 1.7-1l.3-1.4h2.4l.2 1.4a7.7 7.7 0 0 1 1.7 1l1.3-.5 1.2 2.1-1.1.8a7 7 0 0 1 0 2.1Z"/></>,
-    home: <><path d="m3.5 10 8.5-7 8.5 7"/><path d="M5.5 9v11h13V9M9.5 20v-6h5v6"/></>,
-    preview: <><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="M3.5 8.5h17M7 6.5h.01M10 6.5h.01"/></>,
-    problems: <><path d="M12 3.5 21 20H3z"/><path d="M12 9v5M12 17.2h.01"/></>,
-  };
-  return <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{paths[name]}</svg>;
+type ClayIconName = "explorer" | "search" | "extensions" | "settings" | "home" | "preview" | "problems" | "source-control";
+const clayIcons = { explorer: Files, search: Search, extensions: Blocks, settings: Settings, home: House, preview: Eye, problems: CircleAlert, "source-control": GitBranch };
+function ClayIcon({ name }: { name: ClayIconName }) {
+  const Icon = clayIcons[name];
+  return <Icon size={19} strokeWidth={1.65} aria-hidden="true" />;
 }
 
 export default function CodeWorkspace() {
@@ -126,7 +121,7 @@ export default function CodeWorkspace() {
   const [showAssistant, setShowAssistant] = useState(true);
   const [assistantPrompt, setAssistantPrompt] = useState("");
   const [assistantNotice, setAssistantNotice] = useState("");
-  const [activePanel, setActivePanel] = useState<"files" | "search" | "extensions">("files");
+  const [activePanel, setActivePanel] = useState<"files" | "search" | "extensions" | "source-control">("files");
   const [searchQuery, setSearchQuery] = useState("");
 
   const currentFile = files.find((file) => file.name === activeFile) ?? files[0];
@@ -172,6 +167,7 @@ export default function CodeWorkspace() {
         <Link href="/workspace" className="cc-mark" title="Back to Clyrion workspace"><img src="/clyrion-mark-red.svg" alt="Clyrion" /></Link>
         <button className={activePanel === "files" ? "selected" : ""} onClick={() => setActivePanel("files")} title="Explorer" aria-label="Explorer"><ClayIcon name="explorer" /></button>
         <button className={activePanel === "search" ? "selected" : ""} onClick={() => setActivePanel("search")} title="Search" aria-label="Search"><ClayIcon name="search" /></button>
+        <button className={activePanel === "source-control" ? "selected" : ""} onClick={() => setActivePanel("source-control")} title="Source Control" aria-label="Source Control"><ClayIcon name="source-control" /></button>
         <button className={activePanel === "extensions" ? "selected" : ""} onClick={() => setActivePanel("extensions")} title="Extensions" aria-label="Extensions"><ClayIcon name="extensions" /></button>
         <div className="cc-activity-bottom"><Link href="/workspace" title="Clyrion workspace"><ClayIcon name="home" /></Link><button title="Settings" aria-label="Settings"><ClayIcon name="settings" /></button></div>
       </aside>
@@ -189,6 +185,10 @@ export default function CodeWorkspace() {
           <div className="cc-panel-intro">Find anything in this project.</div>
           <div className="cc-search-field"><ClayIcon name="search" /><input value={searchQuery} onChange={(event) => setSearchQuery(event.target.value)} placeholder="Search files..." aria-label="Search project files" /></div>
           <div className="cc-search-results">{files.filter((file) => !searchQuery.trim() || file.name.toLowerCase().includes(searchQuery.toLowerCase()) || file.content.toLowerCase().includes(searchQuery.toLowerCase())).map((file) => <button key={file.name} onClick={() => openFile(file.name)}><span className={`cc-file-icon ${file.language}`}>{fileIcon(file.name)}</span><span><strong>{file.name}</strong><small>{file.language}</small></span></button>)}{files.every((file) => !file.name.toLowerCase().includes(searchQuery.toLowerCase()) && !file.content.toLowerCase().includes(searchQuery.toLowerCase())) && <p>No matches found.</p>}</div>
+        </> : activePanel === "source-control" ? <>
+          <div className="cc-panel-intro">Review project changes and connect a repository.</div>
+          <div className="cc-source-control-card"><ClayIcon name="source-control" /><div><strong>Source control is not connected</strong><small>Clay Code is currently running as a browser prototype.</small></div></div>
+          <div className="cc-extension-note">Git operations will become available when the workspace is connected to a repository runtime.</div>
         </> : <>
           <div className="cc-panel-intro">A focused toolkit for your workspace.</div>
           <div className="cc-extension-card"><span className="cc-extension-glyph html">5</span><div><strong>HTML Language Support</strong><small>Syntax highlighting · Built in</small></div><span className="cc-extension-check">✓</span></div>
@@ -243,9 +243,8 @@ export default function CodeWorkspace() {
       <footer className="cc-statusbar"><span className="cc-status-brand"><b>✳</b> Clay Code</span><span>Workspace</span><span>UTF-8</span><span>Ln {currentFile.content.split("\n").length}, Col 1</span><span>Preview mode</span></footer>
 
       <style jsx global>{`
-        @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap');
         html,body{margin:0;min-height:100%;background:#202022;color:#f3f3f4}
-        .cc-shell{--bg:#202022;--panel:#252528;--line:rgba(255,255,255,.075);--muted:#85858d;--text:#f1f1f3;--red:#b41f1f;position:fixed;inset:0;display:flex;overflow:hidden;background:var(--bg);color:var(--text);font:13px/1.5 "DM Sans",system-ui,sans-serif;letter-spacing:-.01em}
+        .cc-shell{--bg:#202022;--panel:#252528;--line:rgba(255,255,255,.075);--muted:#85858d;--text:#f1f1f3;--red:#b41f1f;position:fixed;inset:0;display:flex;overflow:hidden;background:var(--bg);color:var(--text);font:inherit;letter-spacing:-.01em}
         .cc-shell *{box-sizing:border-box}.cc-shell button,.cc-shell input,.cc-shell textarea{font:inherit}.cc-shell button{color:inherit;cursor:pointer}
         .cc-activity{width:62px;flex:0 0 62px;display:flex;flex-direction:column;align-items:center;gap:8px;padding:18px 0;background:#1c1c1e;border-right:1px solid var(--line)}
         .cc-mark{width:38px;height:40px;display:grid;place-items:center;margin-bottom:17px}.cc-mark img{width:24px;height:24px;object-fit:contain;filter:drop-shadow(0 3px 9px #b41f1f30)}
@@ -262,6 +261,7 @@ export default function CodeWorkspace() {
         .cc-explorer-foot{display:flex;justify-content:space-between;margin-top:18px;padding:14px 19px 10px;border-top:1px solid var(--line);color:#85858d;font-size:9px;font-weight:700;letter-spacing:.14em}
         .cc-open-list button{display:block;width:100%;padding:7px 19px;border:0;background:transparent;text-align:left;color:#8e8e97;font-size:11px}.cc-open-list button:hover{color:#eee}
         .cc-panel-intro{padding:2px 19px 14px;color:#85858d;font-size:11px;line-height:1.65}
+        .cc-source-control-card{display:flex;gap:12px;align-items:flex-start;margin:2px 12px;padding:13px;border:1px solid #ffffff0e;border-radius:10px;background:#ffffff04;color:#9999a1}.cc-source-control-card>svg{flex:none;margin-top:2px;color:#d5d5dc}.cc-source-control-card div{display:flex;flex-direction:column;gap:5px}.cc-source-control-card strong{font-size:11px;font-weight:600;color:#d8d8de}.cc-source-control-card small{font-size:10px;line-height:1.6;color:#85858d}
         .cc-search-field{height:37px;display:flex;align-items:center;gap:8px;margin:0 13px 12px;padding:0 10px;border:1px solid #44444b;border-radius:9px;background:#1b1b1e;color:#888891}.cc-search-field:focus-within{border-color:#777780;box-shadow:0 0 0 3px #ffffff08}.cc-search-field svg{width:16px;height:16px;flex:none}.cc-search-field input{width:100%;min-width:0;border:0;outline:0;background:transparent;color:#eee;font-size:11px}.cc-search-field input::placeholder{color:#74747d}
         .cc-search-results{padding:0 9px}.cc-search-results button{width:100%;display:flex;align-items:center;gap:10px;padding:9px 10px;border:0;border-radius:8px;background:transparent;text-align:left}.cc-search-results button:hover{background:#ffffff09}.cc-search-results button span:last-child{display:flex;flex-direction:column;gap:1px}.cc-search-results strong{color:#d9d9de;font-size:11px;font-weight:500}.cc-search-results small{color:#777780;font-size:9px}.cc-search-results p{padding:8px 10px;color:#898991;font-size:11px}
         .cc-extension-card{display:flex;align-items:center;gap:10px;margin:0 10px 6px;padding:11px 9px;border:1px solid transparent;border-radius:10px}.cc-extension-card:hover{border-color:#ffffff0d;background:#ffffff06}.cc-extension-glyph{width:30px;height:30px;display:grid;place-items:center;border-radius:8px;font-size:11px;font-weight:700}.cc-extension-glyph.html{color:#f29a78;background:#59382f}.cc-extension-glyph.css{color:#8dbbff;background:#2c405a}.cc-extension-glyph.js{color:#eadb83;background:#514a2c}.cc-extension-card div{display:flex;flex:1;flex-direction:column;gap:2px;min-width:0}.cc-extension-card strong{color:#dedee2;font-size:10px;font-weight:600}.cc-extension-card small{color:#85858d;font-size:9px}.cc-extension-check{color:#83b99b;font-size:13px}.cc-extension-note{margin:14px 19px;color:#777780;font-size:10px;line-height:1.6}
