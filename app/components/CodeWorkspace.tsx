@@ -1,10 +1,15 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState } from "react";
-import { Blocks, CircleAlert, Files, GitBranch, House, Search, Settings, Eye, Terminal } from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { ArrowUp, Check, CircleAlert, Files, GitBranch, House, Monitor, Play, Plus, RotateCw, Search, Settings, Smartphone, Sparkles, Tablet, Terminal, X } from "lucide-react";
 
-type ProjectFile = { name: string; language: string; content: string };
+/* ───────── Types & starter project ───────── */
+type ProjectFile = { name: string; language: "html" | "css" | "javascript"; content: string };
+type Edit = { file: string; text: string; before?: string };
+type Proposal = { title: string; edits: Edit[] };
+type Msg = { id: number; role: "user" | "agent"; text: string; steps?: string[]; proposal?: Proposal; state?: "open" | "applied" | "discarded" };
+type Diag = { file: string; line: number; level: "error" | "warn"; msg: string };
 
 const starterFiles: ProjectFile[] = [
   { name: "index.html", language: "html", content: `<!DOCTYPE html>
@@ -17,7 +22,7 @@ const starterFiles: ProjectFile[] = [
 </head>
 <body>
   <main class="hero">
-    <span class="eyebrow">MADE WITH CLAY CODE</span>
+    <span class="eyebrow">Made with Clay Code</span>
     <h1>Ideas become<br /><span>experiences.</span></h1>
     <p>A clean starting point for your next website.</p>
     <a class="button" href="#about">Explore the project <span>↗</span></a>
@@ -50,8 +55,7 @@ body {
 
 .eyebrow {
   color: #ed7771;
-  font-size: 11px;
-  letter-spacing: .22em;
+  font-size: 13px;
 }
 
 h1 {
@@ -81,228 +85,423 @@ button?.addEventListener("click", () => {
 });` },
 ];
 
-const fileIcon = (name: string) => name.endsWith(".html") ? "◇" : name.endsWith(".css") ? "#" : name.endsWith(".js") ? "JS" : "TS";
+/* ───────── Syntax highlighting (per language, so CSS #colors aren't comments) ───────── */
+const GRAMMAR: Record<string, RegExp> = {
+  html: /(<!--[\s\S]*?-->)|("[^"]*"|'[^']*')|(<\/?[A-Za-z][\w-]*|\/?>)/g,
+  css: /(\/\*[\s\S]*?\*\/)|("[^"]*"|'[^']*')|(#[0-9a-fA-F]{3,8}\b|(?<![\w.-])-?\d*\.?\d+(?:px|rem|em|vh|vw|%|s|ms)?\b)|([\w-]+(?=\s*:))|([{}:;,])/g,
+  javascript: /(\/\/[^\n]*|\/\*[\s\S]*?\*\/)|("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|`(?:\\.|[^`\\])*`)|(\b\d+(?:\.\d+)?\b)|(\b(?:const|let|var|function|return|if|else|for|while|async|await|import|from|export|default|class|new|this|throw|try|catch|true|false|null|undefined)\b)|([{}()[\];,.<>:=+\-*/?!&|])/g,
+};
+const KINDS: Record<string, string[]> = { html: ["c", "s", "t"], css: ["c", "s", "n", "p", "x"], javascript: ["c", "s", "n", "k", "x"] };
 
-
-function highlightSource(source: string) {
-  const tokenPattern = /(\/\/[^\n]*|#[^\n]*|\/\*[\s\S]*?\*\/|<!--[\s\S]*?-->|<\/?[A-Za-z][\w:-]*|\b(?:const|let|var|function|return|if|else|for|while|async|await|import|from|export|default|class|new|this|throw|try|catch|true|false|null|undefined)\b|\b\d+(?:\.\d+)?\b|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|[{}()[\];,.<>:=+\/?!-])/g;
-  const nodes = [];
-  let cursor = 0;
-  for (const match of source.matchAll(tokenPattern)) {
-    const token = match[0];
-    const index = match.index ?? 0;
-    if (index > cursor) nodes.push(source.slice(cursor, index));
-    let kind = "plain";
-    if (/^(\/\/|#|\/\*|<!--)/.test(token)) kind = "comment";
-    else if (/^["']/.test(token)) kind = "string";
-    else if (/^\d/.test(token)) kind = "number";
-    else if (/^<\/?[A-Za-z]/.test(token)) kind = "tag";
-    else if (/^(const|let|var|function|return|if|else|for|while|async|await|import|from|export|default|class|new|this|throw|try|catch)\b/.test(token)) kind = "keyword";
-    else if (/^[{}()[\];,.<>:=+\/?!-]$/.test(token)) kind = "punctuation";
-    nodes.push(<span className={kind} key={index}>{token}</span>);
-    cursor = index + token.length;
+function highlight(src: string, lang: string) {
+  const re = GRAMMAR[lang];
+  if (!re) return src;
+  const out: React.ReactNode[] = [];
+  let last = 0;
+  for (const m of src.matchAll(re)) {
+    const i = m.index ?? 0;
+    if (i > last) out.push(src.slice(last, i));
+    out.push(<span key={i} className={`tk-${KINDS[lang][m.slice(1).findIndex(Boolean)]}`}>{m[0]}</span>);
+    last = i + m[0].length;
   }
-  if (cursor < source.length) nodes.push(source.slice(cursor));
-  return nodes;
+  out.push(src.slice(last));
+  return out;
 }
-type ClayIconName = "explorer" | "search" | "extensions" | "settings" | "home" | "preview" | "problems" | "source-control";
-const clayIcons = { explorer: Files, search: Search, extensions: Blocks, settings: Settings, home: House, preview: Eye, problems: CircleAlert, "source-control": GitBranch };
-function ClayIcon({ name }: { name: ClayIconName }) {
-  const Icon = clayIcons[name];
-  return <Icon size={19} strokeWidth={1.65} aria-hidden="true" />;
+
+/* ───────── Real (lightweight) diagnostics ───────── */
+function diagnose(f: ProjectFile): Diag[] {
+  const d: Diag[] = [];
+  const lines = f.content.split("\n");
+  if (f.language !== "html") {
+    const open = (f.content.match(/{/g) ?? []).length, close = (f.content.match(/}/g) ?? []).length;
+    if (open !== close) d.push({ file: f.name, line: lines.length, level: "error", msg: `Unbalanced braces: ${open} “{” and ${close} “}”` });
+  }
+  lines.forEach((l, i) => {
+    if (f.language === "html" && /<img\b(?![^>]*\balt=)/i.test(l)) d.push({ file: f.name, line: i + 1, level: "warn", msg: "Image is missing an alt attribute" });
+    if (/TODO/.test(l)) d.push({ file: f.name, line: i + 1, level: "warn", msg: "TODO left in code" });
+  });
+  return d;
 }
+
+/* ───────── Agent ─────────
+   Demo planner. Replace the body with a call to your model route, e.g.
+   const res = await fetch("/api/agent", { method: "POST", body: JSON.stringify({ prompt, files }) });
+   and return the same shape: { text, steps, proposal? }                                          */
+async function planChange(prompt: string, files: ProjectFile[]): Promise<{ text: string; steps: string[]; proposal?: Proposal }> {
+  await new Promise((r) => setTimeout(r, 900));
+  const p = prompt.toLowerCase();
+  if (/responsive|mobile|hero/.test(p))
+    return {
+      text: "The hero is fixed-width on small screens. I added a phone breakpoint that tightens the padding, scales the headline and makes the button full width.",
+      steps: ["Read style.css", "Checked .hero and h1 sizing"],
+      proposal: { title: "Make the hero responsive", edits: [{ file: "style.css", text: `@media (max-width: 600px) {\n  .hero { padding: 48px 7%; }\n  h1 { font-size: 44px; }\n  .button { width: 100%; justify-content: space-between; }\n}` }] },
+    };
+  if (/feature|section|card/.test(p))
+    return {
+      text: "I added a three-card features section under the hero, plus the grid styles it needs.",
+      steps: ["Read index.html and style.css", "Planned markup and styles"],
+      proposal: {
+        title: "Add a features section",
+        edits: [
+          { file: "index.html", before: "  </main>", text: `    <section class="features" id="about">\n      <article><h3>Fast to start</h3><p>Edit a file and the preview updates.</p></article>\n      <article><h3>Plain files</h3><p>HTML, CSS and JavaScript. Nothing hidden.</p></article>\n      <article><h3>Ask the agent</h3><p>Describe a change and review it first.</p></article>\n    </section>\n` },
+          { file: "style.css", text: `.features { display: grid; gap: 14px; margin-top: 56px; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); }\n.features article { padding: 18px; border: 1px solid #ffffff14; border-radius: 10px; background: #ffffff06; }\n.features h3 { margin: 0 0 6px; font-size: 15px; }\n.features p { margin: 0; font-size: 14px; }` },
+        ],
+      },
+    };
+  if (/review|explain|improve/.test(p))
+    return { text: `This project has ${files.length} files (${files.map((f) => `${f.name}: ${f.content.split("\n").length} lines`).join(", ")}). A good next step is making the hero responsive or adding a features section.`, steps: ["Read all project files"] };
+  return { text: "No model is connected to this workspace yet, so I can only run the built-in examples: “make the hero responsive” and “add a features section”.", steps: [] };
+}
+
+const SUGGESTIONS = ["Make the hero responsive", "Add a features section", "Review this project"];
+const DEVICES = { desktop: "100%", tablet: "768px", phone: "390px" } as const;
 
 export default function CodeWorkspace() {
   const [files, setFiles] = useState(starterFiles);
-  const [activeFile, setActiveFile] = useState("index.html");
-  const [openFiles, setOpenFiles] = useState(["index.html", "style.css"]);
-  const [showProblems, setShowProblems] = useState(false);
-  const [showTerminal, setShowTerminal] = useState(true);
+  const [saved, setSaved] = useState<Record<string, string>>(() => Object.fromEntries(starterFiles.map((f) => [f.name, f.content])));
+  const [active, setActive] = useState("index.html");
+  const [open, setOpen] = useState(["index.html", "style.css"]);
+  const [panel, setPanel] = useState<"files" | "search" | "git">("files");
+  const [query, setQuery] = useState("");
   const [showPreview, setShowPreview] = useState(true);
-  const [showAssistant, setShowAssistant] = useState(true);
-  const [assistantPrompt, setAssistantPrompt] = useState("");
-  const [assistantNotice, setAssistantNotice] = useState("");
-  const [activePanel, setActivePanel] = useState<"files" | "search" | "extensions" | "source-control">("files");
-  const [searchQuery, setSearchQuery] = useState("");
+  const [showBottom, setShowBottom] = useState(true);
+  const [showAgent, setShowAgent] = useState(true);
+  const [bottomTab, setBottomTab] = useState<"terminal" | "problems">("terminal");
+  const [device, setDevice] = useState<keyof typeof DEVICES>("desktop");
+  const [previewKey, setPreviewKey] = useState(0);
+  const [cursor, setCursor] = useState({ ln: 1, col: 1 });
+  const [palette, setPalette] = useState(false);
+  const [paletteQ, setPaletteQ] = useState("");
+  const [term, setTerm] = useState<string[]>(["Simulated shell. Type help to see commands."]);
+  const [termIn, setTermIn] = useState("");
+  const [msgs, setMsgs] = useState<Msg[]>([]);
+  const [prompt, setPrompt] = useState("");
+  const [busy, setBusy] = useState(false);
 
-  const currentFile = files.find((file) => file.name === activeFile) ?? files[0];
-  const previewDocument = useMemo(() => {
-    const html = files.find((file) => file.name === "index.html")?.content ?? "";
-    const css = files.find((file) => file.name === "style.css")?.content ?? "";
-    const js = files.find((file) => file.name === "script.js")?.content ?? "";
-    return html
-      .replace(/<link[^>]*href=["']style\.css["'][^>]*>/i, `<style>${css}</style>`)
-      .replace(/<script[^>]*src=["']script\.js["'][^>]*><\/script>/i, `<script>${js.replace(/<\/script/gi, "<\\/script")}</script>`);
+  const seq = useRef(0);
+  const layerRef = useRef<HTMLPreElement>(null);
+  const gutterRef = useRef<HTMLDivElement>(null);
+  const termRef = useRef<HTMLDivElement>(null);
+  const threadRef = useRef<HTMLDivElement>(null);
+
+  const file = files.find((f) => f.name === active) ?? files[0];
+  const dirty = (name: string) => files.find((f) => f.name === name)?.content !== saved[name];
+  const changed = files.filter((f) => f.content !== saved[f.name]);
+  const diags = useMemo(() => files.flatMap(diagnose), [files]);
+  const errors = diags.filter((d) => d.level === "error").length;
+
+  const previewDoc = useMemo(() => {
+    const get = (n: string) => files.find((f) => f.name === n)?.content ?? "";
+    return get("index.html")
+      .replace(/<link[^>]*href=["']style\.css["'][^>]*>/i, () => `<style>${get("style.css")}</style>`)
+      .replace(/<script[^>]*src=["']script\.js["'][^>]*><\/script>/i, () => `<script>${get("script.js").replace(/<\/script/gi, "<\\/script")}</script>`);
   }, [files]);
 
-  const updateCurrentFile = (value: string) => {
-    setFiles((previous) => previous.map((file) => file.name === activeFile ? { ...file, content: value } : file));
-  };
+  const hits = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    if (!q) return [];
+    return files.flatMap((f) => f.content.split("\n").flatMap((text, i) => (text.toLowerCase().includes(q) ? [{ file: f.name, line: i + 1, text: text.trim() }] : []))).slice(0, 40);
+  }, [files, query]);
 
-  const openFile = (name: string) => {
-    setActiveFile(name);
-    setOpenFiles((previous) => previous.includes(name) ? previous : [...previous, name]);
-  };
+  const update = (value: string) => setFiles((p) => p.map((f) => (f.name === active ? { ...f, content: value } : f)));
+  const openFile = (name: string) => { setActive(name); setOpen((p) => (p.includes(name) ? p : [...p, name])); };
+  const closeTab = (name: string) => { const rest = open.filter((n) => n !== name); setOpen(rest); if (active === name) setActive(rest[rest.length - 1] ?? files[0].name); };
+  const save = () => setSaved((s) => ({ ...s, [file.name]: file.content }));
+  const runPreview = () => { setPreviewKey((k) => k + 1); setShowPreview(true); };
 
   const addFile = () => {
-    let index = 1;
-    let name = "new-file.js";
-    while (files.some((file) => file.name === name)) {
-      index += 1;
-      name = `new-file-${index}.js`;
-    }
-    setFiles((previous) => [...previous, { name, language: "javascript", content: "// Start building something new.\n" }]);
-    setOpenFiles((previous) => [...previous, name]);
-    setActiveFile(name);
+    let i = 1, name = "new-file.js";
+    while (files.some((f) => f.name === name)) name = `new-file-${++i}.js`;
+    setFiles((p) => [...p, { name, language: "javascript", content: "" }]);
+    setSaved((s) => ({ ...s, [name]: "" }));
+    openFile(name);
   };
 
-  const askAssistant = (event: React.FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    if (!assistantPrompt.trim()) return;
-    setAssistantNotice("Clay Code AI editing is not connected yet. Your prompt is ready for the next integration stage.");
+  const runCommand = (raw: string) => {
+    const [cmd, ...args] = raw.trim().split(/\s+/);
+    let out: string[] = [];
+    if (!cmd) return;
+    if (cmd === "clear") return setTerm([]);
+    if (cmd === "help") out = ["help · ls · cat <file> · run · clear"];
+    else if (cmd === "ls") out = [files.map((f) => f.name).join("   ")];
+    else if (cmd === "cat") out = files.find((f) => f.name === args[0])?.content.split("\n") ?? [`cat: ${args[0] ?? ""}: no such file`];
+    else if (cmd === "run") { runPreview(); out = ["Preview reloaded."]; }
+    else out = [`${cmd}: command not found. Type help.`];
+    setTerm((t) => [...t, `$ ${raw}`, ...out]);
   };
+
+  const send = async (text: string) => {
+    const t = text.trim();
+    if (!t || busy) return;
+    setMsgs((m) => [...m, { id: ++seq.current, role: "user", text: t }]);
+    setPrompt("");
+    setBusy(true);
+    const r = await planChange(t, files);
+    setMsgs((m) => [...m, { id: ++seq.current, role: "agent", text: r.text, steps: r.steps, proposal: r.proposal, state: "open" }]);
+    setBusy(false);
+  };
+
+  const setState = (id: number, state: Msg["state"]) => setMsgs((m) => m.map((x) => (x.id === id ? { ...x, state } : x)));
+  const applyProposal = (msg: Msg) => {
+    const edits = msg.proposal?.edits ?? [];
+    setFiles((prev) => prev.map((f) => {
+      let c = f.content;
+      for (const e of edits.filter((x) => x.file === f.name)) c = e.before && c.includes(e.before) ? c.replace(e.before, () => e.text + e.before) : c.replace(/\s*$/, "\n\n") + e.text + "\n";
+      return c === f.content ? f : { ...f, content: c };
+    }));
+    if (edits[0]) openFile(edits[0].file);
+    setState(msg.id, "applied");
+  };
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const mod = e.metaKey || e.ctrlKey;
+      if (mod && e.key.toLowerCase() === "k") { e.preventDefault(); setPalette((v) => !v); setPaletteQ(""); }
+      if (mod && e.key.toLowerCase() === "s") { e.preventDefault(); save(); }
+      if (e.key === "Escape") setPalette(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  });
+  useEffect(() => { termRef.current?.scrollTo({ top: 1e6 }); }, [term, showBottom, bottomTab]);
+  useEffect(() => { threadRef.current?.scrollTo({ top: 1e6, behavior: "smooth" }); }, [msgs, busy]);
+
+  const commands = [
+    ...files.map((f) => ({ label: `Open ${f.name}`, run: () => openFile(f.name) })),
+    { label: "Save file", run: save },
+    { label: "New file", run: addFile },
+    { label: "Run preview", run: runPreview },
+    { label: "Toggle preview", run: () => setShowPreview((v) => !v) },
+    { label: "Toggle terminal", run: () => setShowBottom((v) => !v) },
+    { label: "Toggle agent", run: () => setShowAgent((v) => !v) },
+  ].filter((c) => c.label.toLowerCase().includes(paletteQ.toLowerCase()));
+
+  const lineCount = file.content.split("\n").length;
 
   return (
-    <div className="cc-shell">
-      <aside className="cc-activity" aria-label="Activity bar">
-        <Link href="/workspace" className="cc-mark" title="Back to Clyrion workspace"><img src="/clyrion-mark-red.svg" alt="Clyrion" /></Link>
-        <button className={activePanel === "files" ? "selected" : ""} onClick={() => setActivePanel("files")} title="Explorer" aria-label="Explorer"><ClayIcon name="explorer" /></button>
-        <button className={activePanel === "search" ? "selected" : ""} onClick={() => setActivePanel("search")} title="Search" aria-label="Search"><ClayIcon name="search" /></button>
-        <button className={activePanel === "source-control" ? "selected" : ""} onClick={() => setActivePanel("source-control")} title="Source Control" aria-label="Source Control"><ClayIcon name="source-control" /></button>
-        <button className={activePanel === "extensions" ? "selected" : ""} onClick={() => setActivePanel("extensions")} title="Extensions" aria-label="Extensions"><ClayIcon name="extensions" /></button>
-        <div className="cc-activity-bottom"><Link href="/workspace" title="Clyrion workspace"><ClayIcon name="home" /></Link><button title="Settings" aria-label="Settings"><ClayIcon name="settings" /></button></div>
-      </aside>
-
-      <aside className="cc-explorer">
-        <div className="cc-explorer-heading"><span>{activePanel === "files" ? "EXPLORER" : activePanel.toUpperCase()}</span><button onClick={addFile} title="New file">＋</button></div>
-        {activePanel === "files" ? <>
-          <div className="cc-project-name">⌄ &nbsp; CLYRION STARTER</div>
-          <div className="cc-file-list">
-            {files.map((file) => <button key={file.name} className={activeFile === file.name ? "active" : ""} onClick={() => openFile(file.name)}><span className={`cc-file-icon ${file.language}`}>{fileIcon(file.name)}</span>{file.name}</button>)}
-          </div>
-          <div className="cc-explorer-foot"><span>OPEN EDITORS</span><span>{openFiles.length}</span></div>
-          <div className="cc-open-list">{openFiles.map((name) => <button key={name} onClick={() => openFile(name)}>{name}</button>)}</div>
-        </> : activePanel === "search" ? <>
-          <div className="cc-panel-intro">Find anything in this project.</div>
-          <div className="cc-search-field"><ClayIcon name="search" /><input value={searchQuery} onChange={(event) => setSearchQuery(event.target.value)} placeholder="Search files..." aria-label="Search project files" /></div>
-          <div className="cc-search-results">{files.filter((file) => !searchQuery.trim() || file.name.toLowerCase().includes(searchQuery.toLowerCase()) || file.content.toLowerCase().includes(searchQuery.toLowerCase())).map((file) => <button key={file.name} onClick={() => openFile(file.name)}><span className={`cc-file-icon ${file.language}`}>{fileIcon(file.name)}</span><span><strong>{file.name}</strong><small>{file.language}</small></span></button>)}{files.every((file) => !file.name.toLowerCase().includes(searchQuery.toLowerCase()) && !file.content.toLowerCase().includes(searchQuery.toLowerCase())) && <p>No matches found.</p>}</div>
-        </> : activePanel === "source-control" ? <>
-          <div className="cc-panel-intro">Review project changes and connect a repository.</div>
-          <div className="cc-source-control-card"><ClayIcon name="source-control" /><div><strong>Source control is not connected</strong><small>Clay Code is currently running as a browser prototype.</small></div></div>
-          <div className="cc-extension-note">Git operations will become available when the workspace is connected to a repository runtime.</div>
-        </> : <>
-          <div className="cc-panel-intro">A focused toolkit for your workspace.</div>
-          <div className="cc-extension-card"><span className="cc-extension-glyph html">5</span><div><strong>HTML Language Support</strong><small>Syntax highlighting · Built in</small></div><span className="cc-extension-check">✓</span></div>
-          <div className="cc-extension-card"><span className="cc-extension-glyph css">✳</span><div><strong>CSS Language Support</strong><small>Syntax highlighting · Built in</small></div><span className="cc-extension-check">✓</span></div>
-          <div className="cc-extension-card"><span className="cc-extension-glyph js">JS</span><div><strong>JavaScript Support</strong><small>Syntax highlighting · Built in</small></div><span className="cc-extension-check">✓</span></div>
-          <div className="cc-extension-note">More extensions will appear as the Clay Code runtime evolves.</div>
-        </>}
-      </aside>
-
-      <main className="cc-main">
-        <header className="cc-titlebar">
-          <div className="cc-title-left">
-            <div className="cc-window-controls" aria-hidden="true"><i /><i /><i /></div>
-            <div className="cc-brand-lockup"><span className="cc-brand-mark">C</span><strong>Clay Code</strong><span className="cc-repo-pill">clyrion-ai</span></div>
-          </div>
-          <div className="cc-title-actions"><span className="cc-save-status"><i /> Local preview</span><button onClick={() => setShowTerminal((value) => !value)} className={showTerminal ? "on" : ""} title="Toggle terminal"><Terminal size={15} /> <span>Terminal</span></button><button onClick={() => setShowAssistant((value) => !value)} className={showAssistant ? "on" : ""}><span className="cc-ai-spark">✦</span> <span>AI Assistant</span></button></div>
-        </header>
-
-        <div className="cc-workarea">
-          <section className="cc-editor-column">
-            <div className="cc-tabs">
-              {openFiles.map((name) => <button key={name} onClick={() => setActiveFile(name)} className={activeFile === name ? "active" : ""}><span className={`cc-tab-icon ${files.find((file) => file.name === name)?.language ?? "text"}`}>{fileIcon(name)}</span> <span>{name}</span><i onClick={(event) => { event.stopPropagation(); setOpenFiles((previous) => previous.filter((item) => item !== name)); if (activeFile === name) setActiveFile(files.find((file) => file.name !== name)?.name ?? "index.html"); }}>×</i></button>)}
-              <div className="cc-tabs-spacer" />
-              <button className="cc-icon-button" onClick={() => setShowTerminal((value) => !value)} title="Toggle terminal" aria-label="Toggle terminal"><Terminal size={16} strokeWidth={1.6} /></button>
-              <button className="cc-icon-button" onClick={() => setShowPreview((value) => !value)} title="Toggle preview"><ClayIcon name="preview" /></button>
-              <button className={showProblems ? "cc-icon-button selected" : "cc-icon-button"} onClick={() => setShowProblems((value) => !value)} title="Toggle problems"><ClayIcon name="problems" /></button>
-            </div>
-
-            <div className="cc-editor-heading"><span>{currentFile.name}</span><span>{currentFile.language.toUpperCase()}</span></div>
-            <div className="cc-code-editor">
-              <div className="cc-line-numbers" aria-hidden="true">{currentFile.content.split("\n").map((_, index) => <span key={index}>{index + 1}</span>)}</div>
-              <pre className="cc-highlight-layer" aria-hidden="true">{highlightSource(currentFile.content)}{"\n"}</pre>
-              <textarea className="cc-code-input" spellCheck={false} aria-label={`Edit ${currentFile.name}`} value={currentFile.content} onChange={(event) => updateCurrentFile(event.target.value)} onScroll={(event) => { const layer = event.currentTarget.previousElementSibling as HTMLPreElement | null; if (layer) { layer.scrollTop = event.currentTarget.scrollTop; layer.scrollLeft = event.currentTarget.scrollLeft; } }} />
-            </div>
-
-            {showProblems && <section className="cc-problems">
-              <div className="cc-problems-heading"><strong>DIAGNOSTICS</strong><button onClick={() => setShowProblems(false)} aria-label="Close diagnostics">×</button></div>
-              <div className="cc-problems-empty"><span>i</span><div><strong>Diagnostics are not connected</strong><small>This editor does not currently run a compiler or linter.</small></div></div>
-            </section>}
-
-            {showTerminal && <section className="cc-terminal"><div className="cc-terminal-heading"><strong>TERMINAL</strong><span>Browser preview</span><button onClick={() => setShowTerminal(false)} aria-label="Close terminal">×</button></div><div className="cc-terminal-body"><span className="cc-terminal-prompt">›</span><div><strong>Terminal runtime is not connected</strong><small>Command execution will be enabled when Clay Code is connected to a secure workspace runtime.</small></div></div></section>}
-          </section>
-
-          {showPreview && <section className="cc-preview">
-            <div className="cc-preview-toolbar"><span className="cc-preview-label"><i /> Preview</span><span className="cc-preview-url">localhost:3000</span><button onClick={() => setShowPreview(false)} title="Close preview">×</button></div>
-            <iframe title="Website preview" sandbox="allow-scripts" srcDoc={previewDocument} />
-          </section>}
+    <div className="cc">
+      <header className="cc-top">
+        <div className="cc-top-l">
+          <Link href="/workspace" className="cc-logo" title="Back to Clyrion workspace"><img src="/clyrion-mark-red.svg" alt="Clyrion" /></Link>
+          <span className="cc-proj">clyrion-starter</span>
+          <span className="cc-branch"><GitBranch size={13} />main{changed.length > 0 && "*"}</span>
         </div>
+        <button className="cc-cmd" onClick={() => { setPalette(true); setPaletteQ(""); }}><Search size={14} />Search files or run a command<kbd>Ctrl K</kbd></button>
+        <div className="cc-top-r">
+          <button className={showPreview ? "on" : ""} onClick={() => setShowPreview((v) => !v)}><Monitor size={15} />Preview</button>
+          <button className={showBottom ? "on" : ""} onClick={() => setShowBottom((v) => !v)}><Terminal size={15} />Terminal</button>
+          <button className={showAgent ? "on" : ""} onClick={() => setShowAgent((v) => !v)}><Sparkles size={15} />Agent</button>
+          <button className="cc-run" onClick={runPreview}><Play size={12} fill="currentColor" />Run</button>
+        </div>
+      </header>
 
-        {showAssistant && <aside className="cc-assistant">
-          <div className="cc-assistant-heading"><div><span>✧</span><strong>Clyrion AI</strong></div><button onClick={() => setShowAssistant(false)} aria-label="Close AI assistant">×</button></div>
-          <div className="cc-assistant-body"><div className="cc-ai-orb">✧</div><h2>Build with Clyrion AI</h2><p>Describe a change, ask a question, or plan your next feature. AI file editing will connect in the next stage.</p><div className="cc-suggestion" onClick={() => setAssistantPrompt("Create a responsive hero section for this website.")}>Create a responsive hero section <span>↗</span></div><div className="cc-suggestion" onClick={() => setAssistantPrompt("Review this project and suggest improvements.")}>Review this project <span>↗</span></div></div>
-          <form className="cc-ai-input" onSubmit={askAssistant}><textarea value={assistantPrompt} onChange={(event) => setAssistantPrompt(event.target.value)} placeholder="Ask Clyrion to build..." rows={3} /><button disabled={!assistantPrompt.trim()} type="submit" aria-label="Send prompt">↑</button></form>
-          {assistantNotice && <p className="cc-ai-notice">{assistantNotice}</p>}
-        </aside>}
-      </main>
+      <div className="cc-body">
+        <nav className="cc-act" aria-label="Activity bar">
+          {([["files", Files, "Explorer"], ["search", Search, "Search"], ["git", GitBranch, "Source control"]] as const).map(([id, Icon, label]) => (
+            <button key={id} className={panel === id ? "sel" : ""} onClick={() => setPanel(id)} title={label} aria-label={label}>
+              <Icon size={19} strokeWidth={1.6} />{id === "git" && changed.length > 0 && <b>{changed.length}</b>}
+            </button>
+          ))}
+          <div className="cc-act-end"><Link href="/workspace" title="Clyrion workspace"><House size={19} strokeWidth={1.6} /></Link><button title="Settings" aria-label="Settings"><Settings size={19} strokeWidth={1.6} /></button></div>
+        </nav>
 
-      <footer className="cc-statusbar"><span className="cc-status-brand"><b>✳</b> Clay Code</span><span>Workspace</span><span>UTF-8</span><span>Ln {currentFile.content.split("\n").length}, Col 1</span><span>Preview mode</span></footer>
+        <aside className="cc-side">
+          {panel === "files" && <>
+            <div className="cc-side-h"><span>Explorer</span><button onClick={addFile} title="New file" aria-label="New file"><Plus size={16} /></button></div>
+            <div className="cc-folder">clyrion-starter</div>
+            {files.map((f) => (
+              <button key={f.name} className={`cc-file${active === f.name ? " act" : ""}`} onClick={() => openFile(f.name)}>
+                <i className={`ic ${f.language}`}>{f.language === "html" ? "◇" : f.language === "css" ? "#" : "JS"}</i>{f.name}{dirty(f.name) && <em>M</em>}
+              </button>
+            ))}
+          </>}
+          {panel === "search" && <>
+            <div className="cc-side-h"><span>Search</span></div>
+            <label className="cc-sfield"><Search size={14} /><input autoFocus value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search in project" /></label>
+            {query.trim() && !hits.length && <p className="cc-note">No results for “{query}”.</p>}
+            {hits.map((h, i) => <button key={i} className="cc-hit" onClick={() => openFile(h.file)}><span>{h.file}:{h.line}</span><code>{h.text}</code></button>)}
+          </>}
+          {panel === "git" && <>
+            <div className="cc-side-h"><span>Source control</span></div>
+            {changed.length ? changed.map((f) => <button key={f.name} className="cc-file" onClick={() => openFile(f.name)}><i className={`ic ${f.language}`}>{f.language === "html" ? "◇" : f.language === "css" ? "#" : "JS"}</i>{f.name}<em>M</em></button>) : <p className="cc-note">No unsaved changes.</p>}
+            <p className="cc-note">Commits become available once a repository is connected. Changes shown here are unsaved edits.</p>
+          </>}
+        </aside>
+
+        <section className="cc-ed">
+          <div className="cc-tabs">
+            {open.map((n) => (
+              <button key={n} className={active === n ? "act" : ""} onClick={() => setActive(n)}>
+                {n}<span onClick={(e) => { e.stopPropagation(); closeTab(n); }} aria-label={`Close ${n}`}>{dirty(n) ? <u /> : <X size={13} />}</span>
+              </button>
+            ))}
+          </div>
+          <div className="cc-crumb"><span>clyrion-starter / {file.name}</span><span>{dirty(file.name) ? "Unsaved · Ctrl S to save" : "Saved"}</span></div>
+          <div className="cc-code">
+            <div className="cc-gutter" ref={gutterRef} aria-hidden="true">{Array.from({ length: lineCount }, (_, i) => <span key={i} className={cursor.ln === i + 1 ? "cur" : ""}>{i + 1}</span>)}</div>
+            <pre className="cc-layer" ref={layerRef} aria-hidden="true">{highlight(file.content, file.language)}{"\n"}</pre>
+            <textarea
+              className="cc-input" wrap="off" spellCheck={false} aria-label={`Edit ${file.name}`} value={file.content}
+              onChange={(e) => update(e.target.value)}
+              onSelect={(e) => { const t = e.currentTarget, b = t.value.slice(0, t.selectionStart).split("\n"); setCursor({ ln: b.length, col: b[b.length - 1].length + 1 }); }}
+              onKeyDown={(e) => { if (e.key === "Tab") { e.preventDefault(); const t = e.currentTarget, s = t.selectionStart; update(t.value.slice(0, s) + "  " + t.value.slice(t.selectionEnd)); requestAnimationFrame(() => t.setSelectionRange(s + 2, s + 2)); } }}
+              onScroll={(e) => { const t = e.currentTarget; if (layerRef.current) { layerRef.current.scrollTop = t.scrollTop; layerRef.current.scrollLeft = t.scrollLeft; } if (gutterRef.current) gutterRef.current.scrollTop = t.scrollTop; }}
+            />
+          </div>
+
+          {showBottom && (
+            <section className="cc-bottom">
+              <div className="cc-btabs">
+                <button className={bottomTab === "terminal" ? "act" : ""} onClick={() => setBottomTab("terminal")}>Terminal</button>
+                <button className={bottomTab === "problems" ? "act" : ""} onClick={() => setBottomTab("problems")}>Problems{diags.length > 0 && <b className={errors ? "err" : ""}>{diags.length}</b>}</button>
+                <button className="x" onClick={() => setShowBottom(false)} aria-label="Close panel"><X size={15} /></button>
+              </div>
+              {bottomTab === "terminal" ? (
+                <div className="cc-term" ref={termRef} onClick={(e) => (e.currentTarget.querySelector("input") as HTMLInputElement | null)?.focus()}>
+                  {term.map((l, i) => <div key={i} className={l.startsWith("$") ? "cmd" : ""}>{l || "\u00a0"}</div>)}
+                  <form onSubmit={(e) => { e.preventDefault(); runCommand(termIn); setTermIn(""); }}><span>$</span><input value={termIn} onChange={(e) => setTermIn(e.target.value)} spellCheck={false} aria-label="Terminal input" /></form>
+                </div>
+              ) : (
+                <div className="cc-term">
+                  {diags.length ? diags.map((d, i) => <button key={i} className="cc-diag" onClick={() => openFile(d.file)}><CircleAlert size={14} className={d.level} />{d.msg}<span>{d.file}:{d.line}</span></button>) : <div className="ok"><Check size={14} /> No problems found.</div>}
+                </div>
+              )}
+            </section>
+          )}
+        </section>
+
+        {showPreview && (
+          <section className="cc-pv">
+            <div className="cc-pv-bar">
+              <span className="dot" />
+              <span className="url">localhost:3000</span>
+              {([["desktop", Monitor], ["tablet", Tablet], ["phone", Smartphone]] as const).map(([k, Icon]) => <button key={k} className={device === k ? "act" : ""} onClick={() => setDevice(k)} title={k} aria-label={k}><Icon size={15} /></button>)}
+              <button onClick={runPreview} title="Reload preview" aria-label="Reload preview"><RotateCw size={14} /></button>
+              <button onClick={() => setShowPreview(false)} title="Close preview" aria-label="Close preview"><X size={15} /></button>
+            </div>
+            <div className="cc-pv-stage"><iframe key={previewKey} title="Website preview" sandbox="allow-scripts" srcDoc={previewDoc} style={{ width: DEVICES[device] }} /></div>
+          </section>
+        )}
+
+        {showAgent && (
+          <aside className="cc-ag">
+            <div className="cc-ag-h"><strong>Clyrion agent</strong><select aria-label="Model" defaultValue="auto"><option value="auto">Auto</option><option value="anthropic">Anthropic</option><option value="openai">OpenAI</option><option value="gemini">Gemini</option></select><button onClick={() => setShowAgent(false)} aria-label="Close agent"><X size={15} /></button></div>
+            <div className="cc-thread" ref={threadRef}>
+              {!msgs.length && (
+                <div className="cc-empty">
+                  <h2>What are we building?</h2>
+                  <p>Describe a change. The agent proposes edits and you review them before anything touches your files.</p>
+                  {SUGGESTIONS.map((s) => <button key={s} onClick={() => send(s)}>{s}</button>)}
+                </div>
+              )}
+              {msgs.map((m) => m.role === "user" ? <div key={m.id} className="cc-user">{m.text}</div> : (
+                <div key={m.id} className="cc-agent">
+                  {m.steps?.map((s) => <div key={s} className="step"><Check size={12} />{s}</div>)}
+                  <p>{m.text}</p>
+                  {m.proposal && (
+                    <div className="cc-prop">
+                      <div className="cc-prop-h">{m.proposal.title}</div>
+                      {m.proposal.edits.map((e, i) => (
+                        <div key={i} className="cc-diff"><div><span>{e.file}</span><em>+{e.text.trim().split("\n").length}</em></div><pre>{e.text.trim().split("\n").slice(0, 6).map((l, j) => <div key={j}><b>+</b>{l}</div>)}</pre></div>
+                      ))}
+                      {m.state === "open" && <div className="cc-prop-a"><button className="apply" onClick={() => applyProposal(m)}>Apply changes</button><button onClick={() => setState(m.id, "discarded")}>Discard</button></div>}
+                      {m.state === "applied" && <div className="cc-prop-s ok"><Check size={13} />Applied. Save with Ctrl S.</div>}
+                      {m.state === "discarded" && <div className="cc-prop-s">Discarded.</div>}
+                    </div>
+                  )}
+                </div>
+              ))}
+              {busy && <div className="cc-busy"><i /><i /><i />Reading your project</div>}
+            </div>
+            <form className="cc-compose" onSubmit={(e) => { e.preventDefault(); send(prompt); }}>
+              <textarea rows={2} value={prompt} onChange={(e) => setPrompt(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send(prompt); } }} placeholder="Describe a change…" />
+              <div><span className="chip">{file.name}</span><button disabled={!prompt.trim() || busy} type="submit" aria-label="Send"><ArrowUp size={16} /></button></div>
+            </form>
+          </aside>
+        )}
+      </div>
+
+      <footer className="cc-st">
+        <span className="br"><GitBranch size={12} />main{changed.length > 0 && "*"}</span>
+        <span className={errors ? "err" : ""}><CircleAlert size={12} />{diags.length} problem{diags.length === 1 ? "" : "s"}</span>
+        <span className="gap" />
+        <span>Ln {cursor.ln}, Col {cursor.col}</span><span>Spaces: 2</span><span>UTF-8</span><span>{file.language}</span><span>Agent: demo mode</span>
+      </footer>
+
+      {palette && (
+        <div className="cc-ov" onMouseDown={() => setPalette(false)}>
+          <div className="cc-pal" onMouseDown={(e) => e.stopPropagation()}>
+            <input autoFocus value={paletteQ} onChange={(e) => setPaletteQ(e.target.value)} placeholder="Type a file name or command" onKeyDown={(e) => { if (e.key === "Enter" && commands[0]) { commands[0].run(); setPalette(false); } }} />
+            {commands.map((c) => <button key={c.label} onClick={() => { c.run(); setPalette(false); }}>{c.label}</button>)}
+            {!commands.length && <p>No matching command.</p>}
+          </div>
+        </div>
+      )}
 
       <style jsx global>{`
-        html,body{margin:0;min-height:100%;background:#202022;color:#f3f3f4}
-        .cc-shell{--bg:#161616;--panel:#181818;--line:rgba(255,255,255,.06);--muted:#85858d;--text:#f1f1f3;--red:#b91c1c;position:fixed;inset:0;display:flex;overflow:hidden;background:var(--bg);color:var(--text);font:inherit;letter-spacing:-.01em}
-        .cc-shell *{box-sizing:border-box}.cc-shell button,.cc-shell input,.cc-shell textarea{font:inherit}.cc-shell button{color:inherit;cursor:pointer}
-        .cc-activity{width:62px;flex:0 0 62px;display:flex;flex-direction:column;align-items:center;gap:8px;padding:18px 0;background:#1c1c1e;border-right:1px solid var(--line)}
-        .cc-mark{width:38px;height:40px;display:grid;place-items:center;margin-bottom:17px}.cc-mark img{width:24px;height:24px;object-fit:contain;filter:drop-shadow(0 3px 9px #b41f1f30)}
-        .cc-activity>button,.cc-activity-bottom button,.cc-activity-bottom a{position:relative;width:42px;height:42px;display:grid;place-items:center;border:0;border-radius:12px;background:transparent;color:#777780;text-decoration:none;transition:background .18s,color .18s}
-        .cc-activity>button:hover,.cc-activity-bottom button:hover,.cc-activity-bottom a:hover{background:#ffffff0a;color:#ededf0}.cc-activity>button.selected{background:#ffffff0d;color:#f4f4f5;box-shadow:inset 0 0 0 1px #ffffff0d}.cc-activity>button.selected:before{content:"";position:absolute;left:-10px;top:11px;bottom:11px;width:2px;border-radius:2px;background:#d45a55}
-        .cc-activity-bottom{margin-top:auto;display:flex;flex-direction:column;align-items:center;gap:8px}
-        .cc-explorer{width:250px;flex:0 0 250px;display:flex;flex-direction:column;background:#181818;border-right:1px solid var(--line);min-width:0}
-        .cc-explorer-heading{height:58px;display:flex;align-items:center;justify-content:space-between;padding:0 19px;color:#a3a3ab;font-size:10px;font-weight:700;letter-spacing:.15em}
-        .cc-explorer-heading button{width:29px;height:29px;display:grid;place-items:center;border:0;border-radius:8px;background:transparent;color:#a5a5ad;font-size:20px}.cc-explorer-heading button:hover{background:#ffffff0c;color:white}
-        .cc-project-name{height:42px;display:flex;align-items:center;padding:0 18px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);color:#dedee2;font-size:11px;font-weight:600;letter-spacing:.055em}
-        .cc-file-list{padding:11px 9px}.cc-file-list button{width:100%;height:37px;display:flex;align-items:center;gap:11px;padding:0 11px;border:0;border-radius:8px;background:transparent;text-align:left;color:#b7b7bf;font-size:12px;transition:background .16s,color .16s}.cc-file-list button:hover{background:#ffffff08;color:#fff}.cc-file-list button.active{background:#ffffff0c;color:#fff}
-        .cc-file-icon,.cc-tab-icon{width:19px;height:19px;display:inline-flex;align-items:center;justify-content:center;flex:none;border-radius:5px;font-size:10px;font-weight:700;letter-spacing:-.04em}
-        .cc-file-icon.html,.cc-tab-icon.html{color:#f29a78;background:#59382f}.cc-file-icon.css,.cc-tab-icon.css{color:#8dbbff;background:#2c405a}.cc-file-icon.javascript,.cc-tab-icon.javascript{color:#eadb83;background:#514a2c}.cc-file-icon.typescript,.cc-tab-icon.typescript{color:#8dbbff;background:#2c405a}
-        .cc-explorer-foot{display:flex;justify-content:space-between;margin-top:18px;padding:14px 19px 10px;border-top:1px solid var(--line);color:#85858d;font-size:9px;font-weight:700;letter-spacing:.14em}
-        .cc-open-list button{display:block;width:100%;padding:7px 19px;border:0;background:transparent;text-align:left;color:#8e8e97;font-size:11px}.cc-open-list button:hover{color:#eee}
-        .cc-panel-intro{padding:2px 19px 14px;color:#85858d;font-size:11px;line-height:1.65}
-        .cc-source-control-card{display:flex;gap:12px;align-items:flex-start;margin:2px 12px;padding:13px;border:1px solid #ffffff0e;border-radius:10px;background:#ffffff04;color:#9999a1}.cc-source-control-card>svg{flex:none;margin-top:2px;color:#d5d5dc}.cc-source-control-card div{display:flex;flex-direction:column;gap:5px}.cc-source-control-card strong{font-size:11px;font-weight:600;color:#d8d8de}.cc-source-control-card small{font-size:10px;line-height:1.6;color:#85858d}
-        .cc-search-field{height:37px;display:flex;align-items:center;gap:8px;margin:0 13px 12px;padding:0 10px;border:1px solid #44444b;border-radius:9px;background:#1b1b1e;color:#888891}.cc-search-field:focus-within{border-color:#777780;box-shadow:0 0 0 3px #ffffff08}.cc-search-field svg{width:16px;height:16px;flex:none}.cc-search-field input{width:100%;min-width:0;border:0;outline:0;background:transparent;color:#eee;font-size:11px}.cc-search-field input::placeholder{color:#74747d}
-        .cc-search-results{padding:0 9px}.cc-search-results button{width:100%;display:flex;align-items:center;gap:10px;padding:9px 10px;border:0;border-radius:8px;background:transparent;text-align:left}.cc-search-results button:hover{background:#ffffff09}.cc-search-results button span:last-child{display:flex;flex-direction:column;gap:1px}.cc-search-results strong{color:#d9d9de;font-size:11px;font-weight:500}.cc-search-results small{color:#777780;font-size:9px}.cc-search-results p{padding:8px 10px;color:#898991;font-size:11px}
-        .cc-extension-card{display:flex;align-items:center;gap:10px;margin:0 10px 6px;padding:11px 9px;border:1px solid transparent;border-radius:10px}.cc-extension-card:hover{border-color:#ffffff0d;background:#ffffff06}.cc-extension-glyph{width:30px;height:30px;display:grid;place-items:center;border-radius:8px;font-size:11px;font-weight:700}.cc-extension-glyph.html{color:#f29a78;background:#59382f}.cc-extension-glyph.css{color:#8dbbff;background:#2c405a}.cc-extension-glyph.js{color:#eadb83;background:#514a2c}.cc-extension-card div{display:flex;flex:1;flex-direction:column;gap:2px;min-width:0}.cc-extension-card strong{color:#dedee2;font-size:10px;font-weight:600}.cc-extension-card small{color:#85858d;font-size:9px}.cc-extension-check{color:#83b99b;font-size:13px}.cc-extension-note{margin:14px 19px;color:#777780;font-size:10px;line-height:1.6}
-        .cc-main{display:grid;grid-template-columns:minmax(0,1fr) 310px;grid-template-rows:58px minmax(0,1fr);flex:1;min-width:0;min-height:0;padding-bottom:29px}
-        .cc-titlebar{grid-column:1/-1;grid-row:1;height:58px;display:flex;align-items:center;justify-content:space-between;padding:0 18px;border-bottom:1px solid var(--line);background:#161616}
-        .cc-title-left{display:flex;align-items:center;gap:16px;min-width:0}.cc-window-controls{display:flex;align-items:center;gap:6px}.cc-window-controls i{width:10px;height:10px;border-radius:50%;background:#ff5f56}.cc-window-controls i:nth-child(2){background:#ffbd2e}.cc-window-controls i:nth-child(3){background:#27c93f}
-        .cc-brand-lockup{display:flex;align-items:center;gap:8px;padding-left:14px;border-left:1px solid var(--line);white-space:nowrap}.cc-brand-mark{width:19px;height:19px;display:grid;place-items:center;border-radius:5px;background:#b91c1c;color:#fff;font-size:11px;font-weight:700}.cc-brand-lockup strong{color:#f1f1f3;font-size:12px;font-weight:600}.cc-repo-pill{padding:4px 7px;border-radius:5px;background:#ffffff0a;color:#85858d;font-size:10px}
-        .cc-breadcrumb,.cc-title-actions{display:flex;align-items:center;gap:12px;color:#777780;font-size:11px}.cc-breadcrumb a{color:#a4a4ac;text-decoration:none}.cc-breadcrumb a:hover{color:#fff}.cc-breadcrumb strong{color:#f1f1f3;font-weight:600}
-        .cc-title-actions button{display:flex;align-items:center;gap:8px;padding:8px 13px;border:1px solid #ffffff16;border-radius:9px;background:#ffffff08;color:#e0e0e4;font-size:11px;transition:background .16s,border-color .16s}.cc-title-actions button:hover{background:#ffffff0d;border-color:#ffffff25}.cc-title-actions button.on{border-color:#9d4c493f;background:#b41f1f14;color:#f0c2bf}.cc-ai-spark{color:#e17b75;font-size:15px}
-        .cc-save-status{display:flex;align-items:center;gap:7px;color:#9999a1}.cc-save-status i{width:6px;height:6px;border-radius:50%;background:#79b58e;box-shadow:0 0 0 3px #79b58e17}
-        .cc-workarea{grid-column:1;grid-row:2;display:flex;min-height:0;min-width:0;padding:17px;gap:14px;background:#202022}
-        .cc-editor-column{display:flex;flex:1;flex-direction:column;min-width:0;min-height:0;overflow:hidden;border:1px solid #ffffff0e;border-radius:13px;background:#1e1e1e;box-shadow:0 12px 35px #00000012}
-        .cc-tabs{height:46px;flex:0 0 46px;display:flex;align-items:stretch;overflow-x:auto;background:#181818;border-bottom:1px solid var(--line)}
-        .cc-tabs>button:not(.cc-icon-button){min-width:130px;display:flex;align-items:center;gap:9px;padding:0 15px;border:0;border-right:1px solid #ffffff09;border-top:2px solid transparent;background:transparent;color:#92929b;font-size:11px}.cc-tabs>button.active{border-top-color:#d66a64;background:#1e1e1e;color:#f1f1f3}.cc-tabs>button i{margin-left:auto;font-style:normal;font-size:15px;color:#777780}.cc-tabs>button i:hover{color:white}
-        .cc-tabs-spacer{flex:1}.cc-tabs .cc-icon-button{width:40px;flex:none;display:grid;place-items:center;border:0;background:transparent;color:#85858d}.cc-tabs .cc-icon-button svg{width:16px;height:16px}.cc-tabs .cc-icon-button:hover,.cc-tabs .cc-icon-button.selected{color:#f0aaa5}
-        .cc-editor-heading{height:38px;display:flex;align-items:center;justify-content:space-between;padding:0 19px;color:#8f8f98;font-size:10px}.cc-editor-heading span:last-child{padding:3px 7px;border:1px solid #ffffff12;border-radius:5px;color:#9999a2;font-size:9px;letter-spacing:.08em}
-        .cc-code-editor{position:relative;display:flex;flex:1;min-height:130px;overflow:hidden;background:#1e1e1e}
-        .cc-line-numbers{width:57px;flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:0;padding:17px 15px 15px 0;overflow:hidden;border-right:1px solid #ffffff08;color:#666670;font:12px/23px ui-monospace,SFMono-Regular,monospace;user-select:none}
-        .cc-highlight-layer,.cc-code-input{position:absolute;inset:0 0 0 57px;width:calc(100% - 57px);height:100%;margin:0;padding:17px 19px;border:0;white-space:pre;tab-size:2;overflow:auto;font:12px/23px ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:0}
-        .cc-highlight-layer{pointer-events:none;color:#d7d7dd}.cc-code-input{resize:none;outline:none;background:transparent;color:transparent;-webkit-text-fill-color:transparent;caret-color:#f5f5f5;z-index:2}.cc-code-input::selection{background:#586b9a66;-webkit-text-fill-color:transparent}
-        .cc-highlight-layer .comment{color:#849081;font-style:italic}.cc-highlight-layer .string{color:#cdb58c}.cc-highlight-layer .number{color:#b8a4dd}.cc-highlight-layer .keyword{color:#c7a0e4}.cc-highlight-layer .tag{color:#e69a83}.cc-highlight-layer .punctuation{color:#92929d}.cc-highlight-layer .plain{color:#d7d7dd}
-        .cc-problems{height:126px;flex:0 0 126px;border-top:1px solid #ffffff10;background:#181818}.cc-problems-heading{height:39px;display:flex;align-items:center;gap:9px;padding:0 17px;border-bottom:1px solid #ffffff0a;color:#c5c5cc;font-size:10px;letter-spacing:.1em}.cc-problems-heading span{padding:1px 6px;border-radius:10px;background:#ffffff0d;color:#aeb1bb;font-size:9px}.cc-problems-heading button{margin-left:auto;border:0;background:transparent;color:#85858d;font-size:17px}.cc-problems-empty{display:flex;align-items:center;gap:11px;padding:20px;color:#75b58b}.cc-problems-empty>span{width:25px;height:25px;display:grid;place-items:center;border-radius:50%;background:#24372d;font-size:14px}.cc-problems-empty strong{display:block;color:#d5d7de;font-size:11px;font-weight:600}.cc-problems-empty small{display:block;margin-top:3px;color:#85858d;font-size:10px}
-        .cc-terminal{height:142px;flex:0 0 142px;border-top:1px solid #ffffff10;background:#202022}.cc-terminal-heading{height:39px;display:flex;align-items:center;gap:12px;padding:0 17px;border-bottom:1px solid #ffffff0a;color:#c5c5cc;font-size:10px;letter-spacing:.1em}.cc-terminal-heading span{font-size:10px;letter-spacing:0;color:#777780}.cc-terminal-heading button{margin-left:auto;border:0;background:transparent;color:#85858d;font-size:17px}.cc-terminal-body{display:flex;align-items:flex-start;gap:12px;padding:19px 17px}.cc-terminal-prompt{color:#d7837e;font-size:19px;line-height:1}.cc-terminal-body strong{display:block;color:#d5d5dc;font-size:11px;font-weight:600}.cc-terminal-body small{display:block;max-width:460px;margin-top:5px;color:#85858d;font-size:10px;line-height:1.6}
-        .cc-preview{width:39%;min-width:280px;display:flex;flex-direction:column;overflow:hidden;border:1px solid #ffffff0e;border-radius:13px;background:#252528;box-shadow:0 12px 35px #00000012}.cc-preview-toolbar{height:46px;flex:none;display:flex;align-items:center;gap:12px;padding:0 14px;border-bottom:1px solid var(--line);color:#b9bbc4;font-size:11px}.cc-preview-label{display:flex;align-items:center;gap:8px}.cc-preview-label i{width:7px;height:7px;border-radius:50%;background:#75b68c}.cc-preview-url{flex:1;padding:6px 10px;border:1px solid #ffffff0d;border-radius:7px;background:#202022;color:#85858d;text-align:center;font-size:10px}.cc-preview-toolbar button{border:0;background:transparent;color:#85858d;font-size:17px}.cc-preview iframe{width:100%;height:100%;flex:1;border:0;background:#101010}
-        .cc-assistant{grid-column:2;grid-row:2;width:auto;min-width:0;display:flex;flex-direction:column;overflow:hidden;border:1px solid #ffffff0e;border-radius:13px;background:#252528;box-shadow:0 12px 35px #00000012}
-        .cc-assistant-heading{height:48px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 16px;border-bottom:1px solid var(--line)}.cc-assistant-heading>div{display:flex;align-items:center;gap:9px}.cc-assistant-heading>div span{color:#e17b75;font-size:17px}.cc-assistant-heading strong{font-size:11px;font-weight:600}.cc-assistant-heading button{border:0;background:transparent;color:#85858d;font-size:17px}
-        .cc-assistant-body{flex:1;display:flex;flex-direction:column;align-items:flex-start;padding:25px 18px;overflow:auto}.cc-ai-orb{width:43px;height:43px;display:grid;place-items:center;margin-bottom:19px;border:1px solid #ffffff17;border-radius:13px;background:linear-gradient(145deg,#3a292a,#292629);color:#edaaa5;font-size:22px;box-shadow:0 8px 22px #0002}.cc-assistant-body h2{margin:0 0 8px;font-size:15px;font-weight:600;letter-spacing:-.025em}.cc-assistant-body p{margin:0;color:#96969f;font-size:11px;line-height:1.75}
-        .cc-suggestion{width:100%;display:flex;justify-content:space-between;gap:8px;margin-top:11px;padding:12px 13px;border:1px solid #ffffff10;border-radius:9px;background:#2a2a2e;color:#c8c8cf;font-size:10px;cursor:pointer;transition:border .16s,background .16s}.cc-suggestion:hover{border-color:#ffffff25;background:#303034}.cc-suggestion span{color:#d7837e}
-        .cc-ai-input{position:relative;margin:13px;padding:11px;border:1px solid #ffffff18;border-radius:11px;background:#202022;box-shadow:0 5px 18px #0002}.cc-ai-input:focus-within{border-color:#ffffff30}.cc-ai-input textarea{width:100%;resize:none;border:0;outline:0;background:transparent;color:#eee;font-size:11px;line-height:1.6}.cc-ai-input textarea::placeholder{color:#777780}.cc-ai-input button{width:29px;height:29px;display:grid;place-items:center;margin-left:auto;border:0;border-radius:8px;background:#b41f1f;color:#fff;font-size:18px}.cc-ai-input button:disabled{opacity:.4}.cc-ai-notice{margin:0 13px 13px;color:#d8a09d;font-size:10px;line-height:1.5}
-        .cc-statusbar{position:absolute;bottom:0;left:0;right:0;height:29px;display:flex;align-items:center;gap:19px;padding:0 16px;background:#1b1b1e;border-top:1px solid var(--line);color:#92929b;font-size:10px}.cc-statusbar span:first-child{margin-right:auto;color:#e4e4e8;font-weight:600}.cc-status-brand b{margin-right:7px;color:#df7771;font-size:13px}
-        @media(max-width:1280px){.cc-preview{display:none}.cc-main{grid-template-columns:minmax(0,1fr) 285px}}
-        @media(max-width:980px){.cc-explorer{width:215px;flex-basis:215px}.cc-main{grid-template-columns:minmax(0,1fr) 265px}.cc-workarea{padding:10px;gap:10px}}
-        @media(max-width:720px){.cc-window-controls{display:none}.cc-title-left{gap:8px}.cc-brand-lockup{padding-left:8px}.cc-explorer{width:180px;flex-basis:180px}.cc-main{grid-template-columns:minmax(0,1fr)}.cc-assistant{display:none}.cc-save-status{display:none}.cc-titlebar{padding:0 14px}.cc-breadcrumb{gap:7px}}
-        @media(max-width:480px){.cc-activity{width:48px;flex-basis:48px}.cc-activity>button,.cc-activity-bottom button,.cc-activity-bottom a{width:37px;height:39px}.cc-explorer{width:137px;flex-basis:137px}.cc-explorer-heading{padding:0 10px}.cc-file-list button{padding:0 6px;gap:6px;font-size:10px}.cc-project-name{font-size:9px;padding-left:9px}.cc-open-list{display:none}.cc-title-actions button{padding:7px 9px;font-size:0}.cc-title-actions button span{display:none}.cc-workarea{padding:6px;gap:6px}.cc-tabs>button:not(.cc-icon-button){min-width:104px}.cc-statusbar{gap:8px;font-size:9px}.cc-statusbar span:nth-child(2){display:none}.cc-highlight-layer,.cc-code-input{font-size:11px;padding-left:12px}}
+        html,body{margin:0;background:#140b0a}
+        .cc{--ink:#140b0a;--p1:#1a1110;--p2:#231716;--ln:#ffffff14;--tx:#f7faf5;--mu:#a09390;--red:#ac201c;--co:#e45b55;--mono:ui-monospace,"JetBrains Mono",SFMono-Regular,Menlo,monospace;--serif:var(--font-lora,Lora),Georgia,serif;position:fixed;inset:0;display:grid;grid-template-rows:46px minmax(0,1fr) 26px;background:var(--ink);color:var(--tx);font:13px/1.45 ui-sans-serif,system-ui,sans-serif}
+        .cc *{box-sizing:border-box}.cc button,.cc input,.cc textarea,.cc select{font:inherit;color:inherit}.cc button{cursor:pointer;background:none;border:0}
+        .cc button:focus-visible,.cc input:focus-visible,.cc select:focus-visible,.cc a:focus-visible{outline:2px solid var(--co);outline-offset:-2px}
+        .cc-top{display:grid;grid-template-columns:1fr minmax(240px,420px) 1fr;align-items:center;padding:0 12px;border-bottom:1px solid var(--ln);background:var(--p1)}
+        .cc-top-l,.cc-top-r{display:flex;align-items:center;gap:10px;min-width:0}.cc-top-r{justify-content:flex-end;gap:6px}
+        .cc-logo{width:28px;height:28px;display:grid;place-items:center}.cc-logo img{width:22px;height:22px}
+        .cc-proj{font:600 15px var(--serif)}.cc-branch{display:flex;align-items:center;gap:4px;padding:3px 8px;border-radius:6px;background:#ffffff0a;color:var(--mu);font-size:12px}
+        .cc-cmd{display:flex;align-items:center;gap:8px;height:30px;padding:0 10px;border:1px solid var(--ln)!important;border-radius:8px;background:var(--ink)!important;color:var(--mu);font-size:12px}.cc-cmd:hover{border-color:#ffffff30!important}.cc-cmd kbd{margin-left:auto;padding:1px 6px;border-radius:4px;background:#ffffff0d;font:11px var(--mono)}
+        .cc-top-r button{display:flex;align-items:center;gap:6px;height:30px;padding:0 10px;border-radius:8px;color:var(--mu)}.cc-top-r button:hover{background:#ffffff0a;color:var(--tx)}.cc-top-r button.on{color:var(--tx);background:#ffffff0d}
+        .cc-top-r .cc-run{margin-left:6px;background:var(--red);color:#fff;font-weight:600}.cc-top-r .cc-run:hover{background:#c22621;color:#fff}
+        .cc-body{display:flex;min-height:0}
+        .cc-act{width:50px;flex:none;display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 0;background:var(--p1);border-right:1px solid var(--ln)}
+        .cc-act button,.cc-act a{position:relative;width:38px;height:38px;display:grid;place-items:center;border-radius:9px;color:var(--mu)}.cc-act button:hover,.cc-act a:hover{color:var(--tx);background:#ffffff0a}.cc-act .sel{color:var(--tx);background:#ffffff0d}.cc-act .sel:before{content:"";position:absolute;left:-6px;top:9px;bottom:9px;width:2px;background:var(--co);border-radius:2px}
+        .cc-act b{position:absolute;right:3px;top:3px;min-width:15px;height:15px;padding:0 4px;border-radius:8px;background:var(--red);font-size:10px;line-height:15px;text-align:center}
+        .cc-act-end{margin-top:auto;display:flex;flex-direction:column;gap:4px}
+        .cc-side{width:236px;flex:none;overflow:auto;background:var(--p1);border-right:1px solid var(--ln)}
+        .cc-side-h{height:40px;display:flex;align-items:center;justify-content:space-between;padding:0 14px;font:600 14px var(--serif)}.cc-side-h button{width:26px;height:26px;display:grid;place-items:center;border-radius:6px;color:var(--mu)}.cc-side-h button:hover{background:#ffffff0d;color:var(--tx)}
+        .cc-folder{padding:6px 14px;color:var(--mu);font-size:12px}
+        .cc-file{width:100%;display:flex;align-items:center;gap:9px;height:30px;padding:0 14px 0 22px;text-align:left;color:#cdbfbb}.cc-file:hover{background:#ffffff08}.cc-file.act{background:#ac201c26;color:#fff}.cc-file em{margin-left:auto;color:var(--co);font:600 11px var(--mono)}
+        .ic{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:4px;font:700 10px var(--mono);font-style:normal}.ic.html{background:#5a3228;color:#f5a58a}.ic.css{background:#2a3f5c;color:#92bdff}.ic.javascript{background:#4f4826;color:#ecdc86}
+        .cc-note{margin:10px 14px;color:var(--mu);font-size:12px;line-height:1.6}
+        .cc-sfield{display:flex;align-items:center;gap:8px;height:32px;margin:2px 12px 10px;padding:0 10px;border:1px solid var(--ln);border-radius:8px;background:var(--ink);color:var(--mu)}.cc-sfield input{flex:1;min-width:0;border:0;outline:0;background:none}
+        .cc-hit{width:100%;display:block;padding:6px 14px;text-align:left}.cc-hit:hover{background:#ffffff08}.cc-hit span{display:block;color:var(--co);font-size:11px}.cc-hit code{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:12px var(--mono);color:#cdbfbb}
+        .cc-ed{flex:1;min-width:0;display:flex;flex-direction:column;background:#1d1413}
+        .cc-tabs{height:38px;flex:none;display:flex;overflow-x:auto;background:var(--p1);border-bottom:1px solid var(--ln)}
+        .cc-tabs button{display:flex;align-items:center;gap:10px;padding:0 10px 0 14px;border-right:1px solid var(--ln);color:var(--mu);font-size:12px;white-space:nowrap}.cc-tabs button.act{background:#1d1413;color:var(--tx);box-shadow:inset 0 -2px var(--co)}
+        .cc-tabs span{width:18px;height:18px;display:grid;place-items:center;border-radius:4px}.cc-tabs span:hover{background:#ffffff14}.cc-tabs u{width:8px;height:8px;border-radius:50%;background:var(--co)}
+        .cc-crumb{height:28px;flex:none;display:flex;justify-content:space-between;align-items:center;padding:0 16px;color:var(--mu);font-size:12px}
+        .cc-code{position:relative;flex:1;min-height:90px;display:flex;overflow:hidden}
+        .cc-gutter{width:54px;flex:none;padding:12px 12px 12px 0;overflow:hidden;text-align:right;color:#6d5f5c;font:12px/22px var(--mono);user-select:none}.cc-gutter span{display:block}.cc-gutter .cur{color:var(--tx)}
+        .cc-layer,.cc-input{position:absolute;inset:0 0 0 54px;width:calc(100% - 54px);height:100%;margin:0;padding:12px 16px;border:0;overflow:auto;white-space:pre;tab-size:2;font:12px/22px var(--mono);letter-spacing:0}
+        .cc-layer{pointer-events:none;color:#e6dcd9}.cc-input{z-index:2;resize:none;outline:0;background:none;color:transparent;-webkit-text-fill-color:transparent;caret-color:#fff}.cc-input::selection{background:#e45b5540;-webkit-text-fill-color:transparent}
+        .tk-c{color:#8c7d79;font-style:italic}.tk-s{color:#e8c48f}.tk-n{color:#c8a8f0}.tk-k{color:#f08a84}.tk-t{color:#ef8f7a}.tk-p{color:#9fc6ff}.tk-x{color:#a89a96}
+        .cc-bottom{height:180px;flex:none;display:flex;flex-direction:column;border-top:1px solid var(--ln);background:var(--p1)}
+        .cc-btabs{height:34px;flex:none;display:flex;align-items:center;gap:2px;padding:0 8px;border-bottom:1px solid var(--ln)}.cc-btabs button{height:26px;padding:0 10px;border-radius:6px;color:var(--mu);font-size:12px}.cc-btabs button.act{color:var(--tx);background:#ffffff0d}.cc-btabs .x{margin-left:auto;width:26px;padding:0;display:grid;place-items:center}
+        .cc-btabs b{margin-left:6px;padding:0 6px;border-radius:8px;background:#ffffff14;font-size:11px}.cc-btabs b.err,.cc-st .err{background:var(--red);color:#fff}
+        .cc-term{flex:1;overflow:auto;padding:8px 14px;font:12px/20px var(--mono);color:#cdbfbb}.cc-term .cmd{color:var(--tx)}.cc-term form{display:flex;gap:8px}.cc-term form span{color:var(--co)}.cc-term input{flex:1;border:0;outline:0;background:none;font:inherit}
+        .cc-diag{width:100%;display:flex;align-items:center;gap:8px;padding:3px 0;text-align:left;font:12px var(--mono)}.cc-diag span{margin-left:auto;color:var(--mu)}.cc-diag .error{color:#ff6b64}.cc-diag .warn{color:#e8c48f}.cc-term .ok{display:flex;align-items:center;gap:8px;color:#8fd0a6;font-family:inherit}
+        .cc-pv{width:34%;min-width:280px;flex:none;display:flex;flex-direction:column;border-left:1px solid var(--ln);background:var(--p2)}
+        .cc-pv-bar{height:38px;flex:none;display:flex;align-items:center;gap:4px;padding:0 8px 0 12px;border-bottom:1px solid var(--ln)}.cc-pv-bar .dot{width:7px;height:7px;border-radius:50%;background:#79c295;margin-right:6px}.cc-pv-bar .url{flex:1;margin-right:6px;padding:4px 10px;border-radius:6px;background:var(--ink);color:var(--mu);font-size:12px}
+        .cc-pv-bar button{width:26px;height:26px;display:grid;place-items:center;border-radius:6px;color:var(--mu)}.cc-pv-bar button:hover,.cc-pv-bar .act{background:#ffffff0d;color:var(--tx)}
+        .cc-pv-stage{flex:1;min-height:0;display:flex;justify-content:center;background:#0d0706}.cc-pv iframe{max-width:100%;height:100%;border:0;background:#101010}
+        .cc-ag{width:340px;flex:none;display:flex;flex-direction:column;border-left:1px solid var(--ln);background:var(--p1)}
+        .cc-ag-h{height:40px;flex:none;display:flex;align-items:center;gap:8px;padding:0 10px 0 16px;border-bottom:1px solid var(--ln)}.cc-ag-h strong{font:600 15px var(--serif);margin-right:auto}.cc-ag-h select{height:26px;padding:0 6px;border:1px solid var(--ln);border-radius:6px;background:var(--ink);font-size:12px}.cc-ag-h button{width:26px;height:26px;display:grid;place-items:center;color:var(--mu)}
+        .cc-thread{flex:1;overflow:auto;padding:16px;display:flex;flex-direction:column;gap:16px}
+        .cc-empty{margin:auto 0}.cc-empty h2{margin:0 0 8px;font:500 24px/1.2 var(--serif)}.cc-empty p{margin:0 0 16px;color:var(--mu);font:14px/1.6 var(--serif)}.cc-empty button{display:block;width:100%;margin-top:6px;padding:10px 12px;border:1px solid var(--ln);border-radius:8px;text-align:left}.cc-empty button:hover{border-color:var(--co);background:#ac201c14}
+        .cc-user{align-self:flex-end;max-width:88%;padding:8px 12px;border-radius:12px 12px 3px 12px;background:#ac201c33}
+        .cc-agent p{margin:0 0 10px;font:14px/1.65 var(--serif)}.cc-agent .step{display:flex;align-items:center;gap:7px;margin-bottom:4px;color:var(--mu);font-size:12px}.cc-agent .step svg{color:#79c295}
+        .cc-prop{border:1px solid var(--ln);border-radius:10px;overflow:hidden;background:var(--ink)}.cc-prop-h{padding:9px 12px;border-bottom:1px solid var(--ln);font-weight:600}
+        .cc-diff>div{display:flex;justify-content:space-between;padding:6px 12px;background:#ffffff06;font-size:12px}.cc-diff em{color:#8fd0a6;font:12px var(--mono);font-style:normal}.cc-diff pre{margin:0;padding:6px 12px;overflow-x:auto;font:11px/18px var(--mono);color:#cfe8d6}.cc-diff pre div{background:#79c29514;white-space:pre}.cc-diff b{display:inline-block;width:14px;color:#79c295}
+        .cc-prop-a{display:flex;gap:8px;padding:10px 12px}.cc-prop-a button{height:30px;padding:0 12px;border:1px solid var(--ln);border-radius:7px}.cc-prop-a .apply{background:var(--red);border-color:var(--red);color:#fff;font-weight:600}.cc-prop-a .apply:hover{background:#c22621}
+        .cc-prop-s{display:flex;align-items:center;gap:6px;padding:10px 12px;color:var(--mu);font-size:12px}.cc-prop-s.ok{color:#8fd0a6}
+        .cc-busy{display:flex;align-items:center;gap:5px;color:var(--mu);font-size:12px}.cc-busy i{width:5px;height:5px;border-radius:50%;background:var(--co);animation:ccp 1s infinite}.cc-busy i:nth-child(2){animation-delay:.15s}.cc-busy i:nth-child(3){animation-delay:.3s;margin-right:6px}
+        @keyframes ccp{50%{opacity:.25}}@media(prefers-reduced-motion:reduce){.cc-busy i{animation:none}}
+        .cc-compose{margin:0 12px 12px;border:1px solid var(--ln);border-radius:10px;background:var(--ink)}.cc-compose:focus-within{border-color:#ffffff40}.cc-compose textarea{display:block;width:100%;padding:10px 12px 0;resize:none;border:0;outline:0;background:none;line-height:1.5}.cc-compose>div{display:flex;align-items:center;justify-content:space-between;padding:6px 8px}
+        .cc-compose .chip{padding:2px 8px;border-radius:5px;background:#ffffff0d;color:var(--mu);font:11px var(--mono)}.cc-compose button{width:28px;height:28px;display:grid;place-items:center;border-radius:7px;background:var(--red);color:#fff}.cc-compose button:disabled{opacity:.35;cursor:default}
+        .cc-st{display:flex;align-items:center;gap:16px;padding:0 12px;background:var(--red);color:#fff;font-size:12px}.cc-st span{display:flex;align-items:center;gap:5px}.cc-st .gap{flex:1}.cc-st .err{background:#00000040;padding:0 6px;border-radius:4px}
+        .cc-ov{position:fixed;inset:0;z-index:50;display:flex;justify-content:center;padding-top:12vh;background:#0009}.cc-pal{width:min(520px,92vw);max-height:60vh;overflow:auto;align-self:flex-start;border:1px solid #ffffff22;border-radius:12px;background:var(--p2);box-shadow:0 24px 60px #000a}
+        .cc-pal input{width:100%;height:46px;padding:0 16px;border:0;border-bottom:1px solid var(--ln);outline:0;background:none;font-size:14px}.cc-pal button{display:block;width:100%;padding:9px 16px;text-align:left}.cc-pal button:hover,.cc-pal button:first-of-type{background:#ac201c26}.cc-pal p{margin:0;padding:12px 16px;color:var(--mu)}
+        @media(max-width:1200px){.cc-pv{display:none}}
+        @media(max-width:900px){.cc-side{display:none}.cc-ag{width:300px}.cc-top{grid-template-columns:1fr auto}.cc-cmd{display:none}}
+        @media(max-width:640px){.cc-ag{display:none}.cc-top-r button:not(.cc-run){font-size:0;gap:0}.cc-st span:nth-child(n+5){display:none}}
       `}</style>
     </div>
   );
