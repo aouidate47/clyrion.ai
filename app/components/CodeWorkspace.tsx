@@ -241,13 +241,13 @@ export default function CodeWorkspace() {
       language: languageFor(f.name),
       content: await f.text(),
     })));
-    setFiles((prev) => {
-      const names = new Set(prev.map((f) => f.name));
-      const unique = incoming.filter((f) => !names.has(f.name));
-      setSaved((savedState) => ({ ...savedState, ...Object.fromEntries(unique.map((f) => [f.name, f.content])) }));
-      if (unique[0]) { setActive(unique[0].name); setOpen((tabs) => [...tabs, ...unique.filter((f) => !tabs.includes(f.name)).map((f) => f.name)]); }
-      return [...prev, ...unique];
-    });
+    const existing = new Set(files.map((f) => f.name));
+    const unique = incoming.filter((f) => !existing.has(f.name));
+    if (!unique.length) return;
+    setFiles((prev) => [...prev, ...unique]);
+    setSaved((prev) => ({ ...prev, ...Object.fromEntries(unique.map((f) => [f.name, f.content])) }));
+    setActive(unique[0].name);
+    setOpen((prev) => [...prev, ...unique.filter((f) => !prev.includes(f.name)).map((f) => f.name)]);
     const importedFolders = incoming.flatMap((f) => {
       const parts = f.name.split("/");
       return parts.slice(0, -1).map((_, i) => parts.slice(0, i + 1).join("/"));
