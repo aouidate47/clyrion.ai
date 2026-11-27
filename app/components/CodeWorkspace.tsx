@@ -239,7 +239,7 @@ export default function CodeWorkspace() {
     if (!clean || folders.includes(clean)) return;
     setFolders((p) => [...p, clean]);
   };
-  const importFiles = async (list: FileList | File[]) => {
+  const importFiles = async (list: FileList | File[] | null) => {
     if (!list.length) return;
     const incoming = await Promise.all(Array.from(list).map(async (f) => ({
       name: (f as File & { webkitRelativePath?: string }).webkitRelativePath || f.name,
