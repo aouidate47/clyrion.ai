@@ -105,7 +105,6 @@ function NavIcon({ name }: { name: string }) {
 
   const paths: Record<string, ReactNode> = {
     home: <><path d="M3 10.7 12 3l9 7.7" /><path d="M5 9.6V21h5v-6h4v6h5V9.6" /></>,
-    chat: <path d="M21 11.6a8.4 8.4 0 0 1-9 8.4 9.7 9.7 0 0 1-3.3-.6L4 21l1.5-4.2A8.2 8.2 0 0 1 4 11.6 8.4 8.4 0 0 1 12.5 3 8.4 8.4 0 0 1 21 11.6Z" />,
     settings: <><path d="M4 7h10M18 7h2M4 17h2M10 17h10" /><circle cx="16" cy="7" r="2" /><circle cx="8" cy="17" r="2" /></>,
     help: <><circle cx="12" cy="12" r="9" /><path d="M9.6 9.4a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1.1.9-1.1 1.8M12 17h.01" /></>,
   };
@@ -123,7 +122,6 @@ function NavIcon({ name }: { name: string }) {
 
 const navigation: { id: Section; label: string; icon: string; href: string }[] = [
   { id: "workspace", label: "My workspace", icon: "home", href: "/workspace" },
-  { id: "chat", label: "Chat", icon: "chat", href: "/chat" },
   { id: "automation", label: "Automation", icon: "automation", href: "/automation" },
   { id: "models", label: "Models", icon: "models", href: "/models" },
   { id: "agents", label: "Agents", icon: "agents", href: "/agents" },
@@ -1278,8 +1276,8 @@ Clyrion AI | Think clearly. Build what matters.`;
         @media(max-width:680px){
           .cl-app{padding:8px;gap:0;overflow-x:hidden;overflow-y:hidden}
           /* Mobile navigation is a flex-column push drawer, never an overlay. */
-          .cl-sidebar{position:relative;top:auto;left:auto;bottom:auto;height:100%;min-width:0;width:0;flex:0 0 0;margin:0;padding:0;overflow:hidden;visibility:hidden;border:0;border-radius:0;box-shadow:none;transition:width .3s ease-in-out,flex-basis .3s ease-in-out,padding .3s ease-in-out,visibility 0s linear .3s}
-          .cl-app.mobile-open .cl-sidebar{width:min(68vw,280px);flex-basis:min(68vw,280px);padding:12px 8px 14px;visibility:visible;border-right:1px solid rgba(255,255,255,.12);transition:width .3s ease-in-out,flex-basis .3s ease-in-out,padding .3s ease-in-out,visibility 0s}
+          .cl-sidebar{position:relative;top:auto;left:auto;bottom:auto;height:100%;min-width:0;width:0;flex:0 0 0;margin:0;padding:0;overflow:hidden;visibility:hidden;border:0;border-radius:0;box-shadow:none;transition:width .14s cubic-bezier(.2,.8,.2,1),flex-basis .14s cubic-bezier(.2,.8,.2,1),padding .14s ease,visibility 0s linear .14s}
+          .cl-app.mobile-open .cl-sidebar{width:min(68vw,280px);flex-basis:min(68vw,280px);padding:12px 8px 14px;visibility:visible;border-right:1px solid rgba(255,255,255,.12);transition:width .14s cubic-bezier(.2,.8,.2,1),flex-basis .14s cubic-bezier(.2,.8,.2,1),padding .14s ease,visibility 0s}
           .cl-app.is-collapsed .cl-sidebar{width:0;flex-basis:0}
           .cl-app:not(.mobile-open) .cl-sidebar{width:0;flex-basis:0;padding:0;border:0}
           .cl-app.is-collapsed .cl-brand strong,.cl-app.is-collapsed .cl-new span:not(.cl-plus),.cl-app.is-collapsed .cl-nav a span:not(.cl-icon),.cl-app.is-collapsed .cl-side-action span:not(.cl-icon),.cl-app.is-collapsed .cl-side-label,.cl-app.is-collapsed .cl-recent,.cl-app.is-collapsed .cl-profile>div:not(.cl-avatar){display:initial}
