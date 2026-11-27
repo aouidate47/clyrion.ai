@@ -1285,7 +1285,8 @@ Clyrion AI | Think clearly. Build what matters.`;
           .cl-app.is-collapsed .cl-brand{justify-content:flex-start;padding:4px 8px 12px}
           .cl-app.is-collapsed .cl-new,.cl-app.is-collapsed .cl-nav a,.cl-app.is-collapsed .cl-side-action{justify-content:flex-start;padding:0 12px}
           .cl-app.is-collapsed .cl-profile{justify-content:flex-start}
-          .cl-app.is-collapsed .cl-collapse{display:block}
+          /* Mobile drawer uses the top-navbar toggle and backdrop as its only close controls. */
+          .cl-collapse,.cl-brand-toggle{display:none!important}
           .cl-main{height:100%;min-height:0}
           .cl-mobile-toggle{display:grid;width:42px;height:42px;place-items:center;border:1px solid rgba(255,255,255,.14);border-radius:50%;transform:translateY(5px);background:rgba(42,42,42,.48);-webkit-backdrop-filter:blur(24px) saturate(155%);backdrop-filter:blur(24px) saturate(155%);color:rgba(255,255,255,.92);font-size:19px;box-shadow:0 4px 14px rgba(0,0,0,.18)}
           .cl-status{display:none}
@@ -1373,7 +1374,7 @@ Clyrion AI | Think clearly. Build what matters.`;
       <main className={`cl-main${isChatView ? " is-chat-view" : ""}`} onClick={(event) => { if (!(event.target as HTMLElement).closest(".cl-attachment-wrap")) setAttachmentMenuOpen(false); }}>
         <header className="cl-topbar">
           <div className="cl-top-left">
-            <button type="button" className="cl-mobile-toggle" onClick={() => setMobileOpen((v) => !v)} aria-label="Open sidebar"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3.5" y="4" width="17" height="16" rx="2"/><path d="M9 4v16M13 8h4M13 12h4M13 16h4"/></svg></button>
+            <button type="button" className="cl-mobile-toggle" onClick={() => setMobileOpen((open) => { if (!open) setCollapsed(false); return !open; })} aria-label="Open sidebar"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3.5" y="4" width="17" height="16" rx="2"/><path d="M9 4v16M13 8h4M13 12h4M13 16h4"/></svg></button>
           </div>
           <div className="cl-top-right">
             {isChatView && (
