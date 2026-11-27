@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState, type ComponentType, type ReactNode, type SVGProps } from "react";
 
-type Section = "workspace" | "chat" | "automation" | "models" | "agents";
+type Section = "workspace" | "chat" | "automation" | "models" | "agents" | "code";
 type Message = { id?: string; role: "user" | "assistant"; text: string; createdAt?: number };
 
 type SpeechRecognitionResultLike = { isFinal: boolean; [index: number]: { transcript: string } };
@@ -107,6 +107,7 @@ function NavIcon({ name }: { name: string }) {
     home: <><path d="M3 10.7 12 3l9 7.7" /><path d="M5 9.6V21h5v-6h4v6h5V9.6" /></>,
     settings: <><path d="M4 7h10M18 7h2M4 17h2M10 17h10" /><circle cx="16" cy="7" r="2" /><circle cx="8" cy="17" r="2" /></>,
     help: <><circle cx="12" cy="12" r="9" /><path d="M9.6 9.4a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1.1.9-1.1 1.8M12 17h.01" /></>,
+    code: <><path d="m8 7-5 5 5 5M16 7l5 5-5 5M14 4l-4 16" /></>,
   };
 
   return (
@@ -125,6 +126,7 @@ const navigation: { id: Section; label: string; icon: string; href: string }[] =
   { id: "automation", label: "Automation", icon: "automation", href: "/automation" },
   { id: "models", label: "Models", icon: "models", href: "/models" },
   { id: "agents", label: "Agents", icon: "agents", href: "/agents" },
+  { id: "code", label: "Code", icon: "code", href: "/code" },
 ];
 
 const sectionData = {
