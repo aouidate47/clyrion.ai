@@ -16,7 +16,7 @@ const starterFiles: ProjectFile[] = [
 </head>
 <body>
   <main class="hero">
-    <span class="eyebrow">MADE WITH CLYRION CODE</span>
+    <span class="eyebrow">MADE WITH CLAY CODE</span>
     <h1>Ideas become<br /><span>experiences.</span></h1>
     <p>A clean starting point for your next website.</p>
     <a class="button" href="#about">Explore the project <span>↗</span></a>
@@ -104,6 +104,19 @@ function highlightSource(source: string) {
   if (cursor < source.length) nodes.push(source.slice(cursor));
   return nodes;
 }
+function ClayIcon({ name }: { name: "explorer" | "search" | "extensions" | "settings" | "home" | "preview" | "problems" }) {
+  const paths: Record<string, React.ReactNode> = {
+    explorer: <><path d="M4 5.5h6l1.7 2H20v11H4z"/><path d="M4 9h16"/></>,
+    search: <><circle cx="10.8" cy="10.8" r="6.2"/><path d="m15.4 15.4 4.2 4.2"/></>,
+    extensions: <><rect x="4" y="4" width="6.5" height="6.5" rx="1.4"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.4"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.4"/><path d="M16.7 13.5v6.5M13.5 16.7H20"/></>,
+    settings: <><circle cx="12" cy="12" r="3"/><path d="m19.2 13.5 1.1.8-1.2 2.1-1.3-.5a7.7 7.7 0 0 1-1.7 1l-.2 1.4h-2.4l-.3-1.4a7.7 7.7 0 0 1-1.7-1l-1.3.5L9 14.3l1.1-.8a7 7 0 0 1 0-2.1L9 10.6l1.2-2.1 1.3.5a7.7 7.7 0 0 1 1.7-1l.3-1.4h2.4l.2 1.4a7.7 7.7 0 0 1 1.7 1l1.3-.5 1.2 2.1-1.1.8a7 7 0 0 1 0 2.1Z"/></>,
+    home: <><path d="m3.5 10 8.5-7 8.5 7"/><path d="M5.5 9v11h13V9M9.5 20v-6h5v6"/></>,
+    preview: <><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="M3.5 8.5h17M7 6.5h.01M10 6.5h.01"/></>,
+    problems: <><path d="M12 3.5 21 20H3z"/><path d="M12 9v5M12 17.2h.01"/></>,
+  };
+  return <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{paths[name]}</svg>;
+}
+
 export default function CodeWorkspace() {
   const [files, setFiles] = useState(starterFiles);
   const [activeFile, setActiveFile] = useState("index.html");
@@ -114,6 +127,7 @@ export default function CodeWorkspace() {
   const [assistantPrompt, setAssistantPrompt] = useState("");
   const [assistantNotice, setAssistantNotice] = useState("");
   const [activePanel, setActivePanel] = useState<"files" | "search" | "extensions">("files");
+  const [searchQuery, setSearchQuery] = useState("");
 
   const currentFile = files.find((file) => file.name === activeFile) ?? files[0];
   const previewDocument = useMemo(() => {
@@ -149,17 +163,17 @@ export default function CodeWorkspace() {
   const askAssistant = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!assistantPrompt.trim()) return;
-    setAssistantNotice("The Clyrion AI coding connection will be added in the next integration stage. Your prompt is ready to connect.");
+    setAssistantNotice("Clay Code AI editing is not connected yet. Your prompt is ready for the next integration stage.");
   };
 
   return (
     <div className="cc-shell">
       <aside className="cc-activity" aria-label="Activity bar">
         <Link href="/workspace" className="cc-mark" title="Back to Clyrion workspace"><img src="/clyrion-mark-red.svg" alt="Clyrion" /></Link>
-        <button className={activePanel === "files" ? "selected" : ""} onClick={() => setActivePanel("files")} title="Explorer" aria-label="Explorer">▤</button>
-        <button className={activePanel === "search" ? "selected" : ""} onClick={() => setActivePanel("search")} title="Search" aria-label="Search">⌕</button>
-        <button className={activePanel === "extensions" ? "selected" : ""} onClick={() => setActivePanel("extensions")} title="Extensions" aria-label="Extensions">▦</button>
-        <div className="cc-activity-bottom"><Link href="/workspace" title="Clyrion workspace">⌂</Link><button title="Settings" aria-label="Settings">⚙</button></div>
+        <button className={activePanel === "files" ? "selected" : ""} onClick={() => setActivePanel("files")} title="Explorer" aria-label="Explorer"><ClayIcon name="explorer" /></button>
+        <button className={activePanel === "search" ? "selected" : ""} onClick={() => setActivePanel("search")} title="Search" aria-label="Search"><ClayIcon name="search" /></button>
+        <button className={activePanel === "extensions" ? "selected" : ""} onClick={() => setActivePanel("extensions")} title="Extensions" aria-label="Extensions"><ClayIcon name="extensions" /></button>
+        <div className="cc-activity-bottom"><Link href="/workspace" title="Clyrion workspace"><ClayIcon name="home" /></Link><button title="Settings" aria-label="Settings"><ClayIcon name="settings" /></button></div>
       </aside>
 
       <aside className="cc-explorer">
@@ -171,12 +185,22 @@ export default function CodeWorkspace() {
           </div>
           <div className="cc-explorer-foot"><span>OPEN EDITORS</span><span>{openFiles.length}</span></div>
           <div className="cc-open-list">{openFiles.map((name) => <button key={name} onClick={() => openFile(name)}>{name}</button>)}</div>
-        </> : <div className="cc-empty-panel">{activePanel === "search" ? "Search across project files" : "Extensions will be available when the runtime is connected."}</div>}
+        </> : activePanel === "search" ? <>
+          <div className="cc-panel-intro">Find anything in this project.</div>
+          <div className="cc-search-field"><ClayIcon name="search" /><input value={searchQuery} onChange={(event) => setSearchQuery(event.target.value)} placeholder="Search files..." aria-label="Search project files" /></div>
+          <div className="cc-search-results">{files.filter((file) => !searchQuery.trim() || file.name.toLowerCase().includes(searchQuery.toLowerCase()) || file.content.toLowerCase().includes(searchQuery.toLowerCase())).map((file) => <button key={file.name} onClick={() => openFile(file.name)}><span className={`cc-file-icon ${file.language}`}>{fileIcon(file.name)}</span><span><strong>{file.name}</strong><small>{file.language}</small></span></button>)}{files.every((file) => !file.name.toLowerCase().includes(searchQuery.toLowerCase()) && !file.content.toLowerCase().includes(searchQuery.toLowerCase())) && <p>No matches found.</p>}</div>
+        </> : <>
+          <div className="cc-panel-intro">A focused toolkit for your workspace.</div>
+          <div className="cc-extension-card"><span className="cc-extension-glyph html">5</span><div><strong>HTML Language Support</strong><small>Syntax highlighting · Built in</small></div><span className="cc-extension-check">✓</span></div>
+          <div className="cc-extension-card"><span className="cc-extension-glyph css">✳</span><div><strong>CSS Language Support</strong><small>Syntax highlighting · Built in</small></div><span className="cc-extension-check">✓</span></div>
+          <div className="cc-extension-card"><span className="cc-extension-glyph js">JS</span><div><strong>JavaScript Support</strong><small>Syntax highlighting · Built in</small></div><span className="cc-extension-check">✓</span></div>
+          <div className="cc-extension-note">More extensions will appear as the Clay Code runtime evolves.</div>
+        </>}
       </aside>
 
       <main className="cc-main">
         <header className="cc-titlebar">
-          <div className="cc-breadcrumb"><Link href="/workspace">Clyrion</Link><span>/</span><strong>Code</strong><span>/</span><span>clyrion-starter</span></div>
+          <div className="cc-breadcrumb"><Link href="/workspace">Clyrion</Link><span>/</span><strong>Clay Code</strong><span>/</span><span>clyrion-starter</span></div>
           <div className="cc-title-actions"><span className="cc-save-status"><i /> Saved locally</span><button onClick={() => setShowAssistant((value) => !value)} className={showAssistant ? "on" : ""}><span className="cc-ai-spark">✦</span> <span>AI Assistant</span></button></div>
         </header>
 
@@ -185,8 +209,8 @@ export default function CodeWorkspace() {
             <div className="cc-tabs">
               {openFiles.map((name) => <button key={name} onClick={() => setActiveFile(name)} className={activeFile === name ? "active" : ""}><span className={`cc-tab-icon ${files.find((file) => file.name === name)?.language ?? "text"}`}>{fileIcon(name)}</span> <span>{name}</span><i onClick={(event) => { event.stopPropagation(); setOpenFiles((previous) => previous.filter((item) => item !== name)); if (activeFile === name) setActiveFile(files.find((file) => file.name !== name)?.name ?? "index.html"); }}>×</i></button>)}
               <div className="cc-tabs-spacer" />
-              <button className="cc-icon-button" onClick={() => setShowPreview((value) => !value)} title="Toggle preview">▣</button>
-              <button className={showProblems ? "cc-icon-button selected" : "cc-icon-button"} onClick={() => setShowProblems((value) => !value)} title="Toggle problems">⚠</button>
+              <button className="cc-icon-button" onClick={() => setShowPreview((value) => !value)} title="Toggle preview"><ClayIcon name="preview" /></button>
+              <button className={showProblems ? "cc-icon-button selected" : "cc-icon-button"} onClick={() => setShowProblems((value) => !value)} title="Toggle problems"><ClayIcon name="problems" /></button>
             </div>
 
             <div className="cc-editor-heading"><span>{currentFile.name}</span><span>{currentFile.language.toUpperCase()}</span></div>
@@ -216,7 +240,7 @@ export default function CodeWorkspace() {
         </aside>}
       </main>
 
-      <footer className="cc-statusbar"><span className="cc-status-brand"><b>✳</b> Clyrion Code</span><span>Workspace</span><span>UTF-8</span><span>Ln {currentFile.content.split("\n").length}, Col 1</span><span>Preview mode</span></footer>
+      <footer className="cc-statusbar"><span className="cc-status-brand"><b>✳</b> Clay Code</span><span>Workspace</span><span>UTF-8</span><span>Ln {currentFile.content.split("\n").length}, Col 1</span><span>Preview mode</span></footer>
 
       <style jsx global>{`
         html,body{margin:0;min-height:100%;background:#171719;color:#e8e8ec}
