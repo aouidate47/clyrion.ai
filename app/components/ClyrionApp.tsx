@@ -302,6 +302,11 @@ export default function ClyrionApp({ section }: { section: Section }) {
   const [conversationSearch, setConversationSearch] = useState("");
   const [isPinned, setIsPinned] = useState(false);
   const [draft, setDraft] = useState("");
+  const [attachmentMenuOpen, setAttachmentMenuOpen] = useState(false);
+  const imageInputRef = useRef<HTMLInputElement>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const audioInputRef = useRef<HTMLInputElement>(null);
+  const cameraInputRef = useRef<HTMLInputElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const conversationRef = useRef<HTMLDivElement>(null);
   const [messages, setMessages] = useState<Message[]>([]);
@@ -1156,6 +1161,14 @@ Clyrion AI | Think clearly. Build what matters.`;
         @media(max-width:680px){.cl-composer textarea{font-size:16px}}
         .cl-composer-tools{display:flex;align-items:center;justify-content:space-between;gap:4px;flex:0 0 auto;min-width:max-content}
         .cl-tools-left,.cl-tools-right{display:flex;align-items:center;gap:4px}
+        .cl-attachment-wrap{position:relative;display:flex;align-items:center}
+        .cl-hidden-file{display:none}
+        .cl-attachment-menu{position:absolute;left:0;bottom:calc(100% + 12px);z-index:150;width:190px;padding:6px;border:1px solid rgba(255,255,255,.12);border-radius:14px;background:rgba(35,35,35,.97);box-shadow:0 14px 40px rgba(0,0,0,.4);-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px);display:flex;flex-direction:column;gap:2px}
+        .cl-attachment-menu button{display:flex;align-items:center;gap:11px;width:100%;min-height:42px;padding:0 10px;border:0;border-radius:9px;background:transparent;color:rgba(255,255,255,.88);font-size:13px;text-align:left;cursor:pointer}
+        .cl-attachment-menu button:hover{background:rgba(255,255,255,.08);color:#fff}
+        .cl-attachment-menu svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+        .cl-tool{height:28px;padding:0 8px;border:0;border-radius:8px;background:transparent;color:rgba(255,255,255,.45);font-size:12px}
+        .cl-tool:hover{background:rgba(255,255,255,.06);color:rgba(255,255,255,.85)}
         .cl-tool{height:28px;padding:0 8px;border:0;border-radius:8px;background:transparent;color:rgba(255,255,255,.45);font-size:12px}
         .cl-tool:hover{background:rgba(255,255,255,.06);color:rgba(255,255,255,.85)}
         .cl-plus-button{box-sizing:border-box;width:42px;height:42px;min-width:42px;min-height:42px;max-width:42px;max-height:42px;flex:0 0 42px;padding:0;display:grid;place-items:center;border:1px solid rgba(255,255,255,.13);border-radius:50%;background:rgba(32,32,32,.22);-webkit-backdrop-filter:blur(28px) saturate(165%);backdrop-filter:blur(28px) saturate(165%);box-shadow:0 3px 12px rgba(0,0,0,.12);color:rgba(255,255,255,.94);font-size:24px;line-height:1;transition:background .2s,border-color .2s,transform .2s}.cl-plus-button:hover{background:rgba(75,75,75,.34);border-color:rgba(255,255,255,.22);color:#fff}.cl-plus-button:active{transform:scale(.94)}
@@ -1380,7 +1393,21 @@ Clyrion AI | Think clearly. Build what matters.`;
             <div className="cl-composer-wrap">
               <div className={`cl-composer${isListening || isVoicePaused ? " is-voice-active" : ""}`}>
                 <div className="cl-composer-tools">
-                  <div className="cl-tools-left"><button className="cl-tool cl-plus-button" onClick={() => setNotice("Attachments and additional actions will be available here soon.")} aria-label="Add attachment" title="Add">＋</button></div>
+                  <div className="cl-tools-left">
+                    <div className="cl-attachment-wrap">
+                      <button type="button" className="cl-tool cl-plus-button" onClick={() => setAttachmentMenuOpen((open) => !open)} aria-label="Add attachment" title="Add" aria-expanded={attachmentMenuOpen}>＋</button>
+                      {attachmentMenuOpen && <div className="cl-attachment-menu" role="menu" aria-label="Add to message">
+                        <button type="button" role="menuitem" onClick={() => { setAttachmentMenuOpen(false); imageInputRef.current?.click(); }}><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9" r="1.5"/><path d="m21 15-5-5L5 20"/></svg><span>Image</span></button>
+                        <button type="button" role="menuitem" onClick={() => { setAttachmentMenuOpen(false); fileInputRef.current?.click(); }}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6M8 13h8M8 17h8"/></svg><span>Files</span></button>
+                        <button type="button" role="menuitem" onClick={() => { setAttachmentMenuOpen(false); audioInputRef.current?.click(); }}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg><span>Audio</span></button>
+                        <button type="button" role="menuitem" onClick={() => { setAttachmentMenuOpen(false); cameraInputRef.current?.click(); }}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h4l2-3h4l2 3h4a2 2 0 0 1 2 2v10H2V9a2 2 0 0 1 2-2Z"/><circle cx="12" cy="13" r="4"/></svg><span>Open camera</span></button>
+                      </div>}
+                    </div>
+                    <input ref={imageInputRef} className="cl-hidden-file" type="file" accept="image/*" multiple onChange={(event) => { const files = Array.from(event.currentTarget.files ?? []); if (files.length) setNotice(`Selected ${files.map((file) => file.name).join(", ")}. Image upload to Clyrion AI is not connected yet.`); event.currentTarget.value = ""; }} />
+                    <input ref={fileInputRef} className="cl-hidden-file" type="file" multiple onChange={(event) => { const files = Array.from(event.currentTarget.files ?? []); if (files.length) setNotice(`Selected ${files.map((file) => file.name).join(", ")}. File upload to Clyrion AI is not connected yet.`); event.currentTarget.value = ""; }} />
+                    <input ref={audioInputRef} className="cl-hidden-file" type="file" accept="audio/*" multiple onChange={(event) => { const files = Array.from(event.currentTarget.files ?? []); if (files.length) setNotice(`Selected ${files.map((file) => file.name).join(", ")}. Audio upload to Clyrion AI is not connected yet.`); event.currentTarget.value = ""; }} />
+                    <input ref={cameraInputRef} className="cl-hidden-file" type="file" accept="image/*" capture="environment" onChange={(event) => { const files = Array.from(event.currentTarget.files ?? []); if (files.length) setNotice(`Captured ${files[0].name}. Camera upload to Clyrion AI is not connected yet.`); event.currentTarget.value = ""; }} />
+                  </div>
                 </div>
                 {(isListening || isVoicePaused) && <div className="cl-voice-status" role="status" aria-live="polite">
                   <span className="cl-voice-wave" aria-hidden="true">{voiceLevels.map((level, index) => <span key={index} style={{ height: `${level}px` }} />)}</span>
