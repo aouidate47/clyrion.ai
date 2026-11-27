@@ -1300,6 +1300,10 @@ Clyrion AI | Think clearly. Build what matters.`;
           .cl-collapse,.cl-brand-toggle{display:none!important}
           .cl-main{height:100%;min-height:0;width:100%;min-width:0;flex:0 0 100%;transition:transform .3s ease-in-out}
           .cl-mobile-toggle{display:grid;width:42px;height:42px;place-items:center;border:1px solid rgba(255,255,255,.14);border-radius:50%;transform:translateY(5px);background:rgba(42,42,42,.48);-webkit-backdrop-filter:blur(24px) saturate(155%);backdrop-filter:blur(24px) saturate(155%);color:rgba(255,255,255,.92);font-size:19px;box-shadow:0 4px 14px rgba(0,0,0,.18)}
+          .cl-app.mobile-open .cl-topbar .cl-mobile-toggle{display:none!important}
+          .cl-sidebar-mobile-toggle{display:none!important}
+          .cl-app.mobile-open .cl-sidebar .cl-sidebar-mobile-toggle{display:grid!important;flex:none;margin-left:auto;transform:none;width:40px;height:40px}
+          .cl-app.mobile-open .cl-sidebar .cl-brand{width:100%;min-height:48px;justify-content:flex-start;gap:10px;padding:4px 8px 12px;box-sizing:border-box}
           .cl-status{display:none}
           .cl-chat-action{width:40px;height:40px}
           .cl-connect{padding:8px 14px}
@@ -1377,6 +1381,7 @@ Clyrion AI | Think clearly. Build what matters.`;
             <>
               <img src="/clyrion-mark-red.svg" alt="" />
               <strong>Clyrion</strong>
+              {mobileOpen && <button type="button" className="cl-mobile-toggle cl-sidebar-mobile-toggle" onClick={(event) => { event.stopPropagation(); setMobileOpen(false); }} aria-label="Close sidebar" title="Close sidebar"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3.5" y="4" width="17" height="16" rx="2"/><path d="M9 4v16M13 8h4M13 12h4M13 16h4"/></svg></button>}
               <button type="button" className="cl-collapse" onClick={() => setCollapsed(true)} aria-label="Collapse sidebar" title="Collapse sidebar"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3.5" y="4" width="17" height="16" rx="2"/><path d="M9 4v16"/></svg></button>
             </>
           )}
@@ -1407,7 +1412,7 @@ Clyrion AI | Think clearly. Build what matters.`;
       <main className={`cl-main${isChatView ? " is-chat-view" : ""}`} onClick={(event) => { if (mobileOpen) setMobileOpen(false); if (!(event.target as HTMLElement).closest(".cl-attachment-wrap")) setAttachmentMenuOpen(false); }}>
         <header className="cl-topbar">
           <div className="cl-top-left">
-            <button type="button" className="cl-mobile-toggle" onClick={(event) => { event.stopPropagation(); setMobileOpen((open) => { if (!open) setCollapsed(false); return !open; }); }} aria-label={mobileOpen ? "Close sidebar" : "Open sidebar"}><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3.5" y="4" width="17" height="16" rx="2"/><path d="M9 4v16M13 8h4M13 12h4M13 16h4"/></svg></button>
+            {!mobileOpen && <button type="button" className="cl-mobile-toggle" onClick={(event) => { event.stopPropagation(); setMobileOpen(true); setCollapsed(false); }} aria-label="Open sidebar" title="Open sidebar"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3.5" y="4" width="17" height="16" rx="2"/><path d="M9 4v16M13 8h4M13 12h4M13 16h4"/></svg></button>}
           </div>
           <div className="cl-top-right">
             {isChatView && (
