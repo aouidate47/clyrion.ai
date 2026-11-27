@@ -1018,7 +1018,7 @@ Clyrion AI | Think clearly. Build what matters.`;
         .cl-app.is-collapsed .cl-sidebar{width:52px;flex-basis:52px}
         .cl-brand{display:flex;align-items:center;gap:10px;padding:2px 8px 18px;min-width:0;min-height:48px}
         .cl-brand img{width:30px;height:30px;object-fit:contain;flex:none}
-        .cl-brand strong{font:600 21px "DM Sans",system-ui,sans-serif;color:#f5f5f5;letter-spacing:-.035em}
+        .cl-brand strong{font:600 21px/1.15 "Lora",Georgia,serif;color:#f5f5f5;letter-spacing:-.01em}
         .cl-collapse{margin-left:auto;width:32px;height:32px;display:grid;place-items:center;border:0;border-radius:8px;background:transparent;color:rgba(255,255,255,.68);font-size:17px}
         .cl-collapse:hover{background:rgba(255,255,255,.06);color:rgba(255,255,255,.85)}
         .cl-new{height:42px;min-height:42px;width:100%;display:flex;align-items:center;gap:10px;padding:0 12px;border:0;border-radius:10px;background:#1b1b1b;color:rgba(255,255,255,.94);font-size:14px;font-weight:500;text-align:left}
