@@ -220,7 +220,7 @@ export default function CodeWorkspace() {
   const addFile = () => {
     const requested = window.prompt("New file name", "new-file.js");
     if (!requested?.trim()) return;
-    const name = requested.trim().replace(/^\\/+/, "");
+    const name = requested.trim();
     if (files.some((f) => f.name === name)) { window.alert("A file with that name already exists."); return; }
     const language = languageFor(name);
     setFiles((p) => [...p, { name, language, content: "" }]);
@@ -230,14 +230,14 @@ export default function CodeWorkspace() {
   const addFolder = () => {
     const name = window.prompt("New folder name", "new-folder");
     if (!name?.trim()) return;
-    const clean = name.trim().replace(/^\\/+|\\/+$/g, "");
+    const clean = name.trim();
     if (!clean || folders.includes(clean)) return;
     setFolders((p) => [...p, clean]);
   };
   const importFiles = async (list: FileList | null) => {
     if (!list?.length) return;
     const incoming = await Promise.all(Array.from(list).map(async (f) => ({
-      name: ((f as File & { webkitRelativePath?: string }).webkitRelativePath || f.name).replace(/^\\/+/, ""),
+      name: (f as File & { webkitRelativePath?: string }).webkitRelativePath || f.name,
       language: languageFor(f.name),
       content: await f.text(),
     })));
