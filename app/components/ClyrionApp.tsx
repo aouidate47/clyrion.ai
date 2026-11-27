@@ -126,7 +126,7 @@ const navigation: { id: Section; label: string; icon: string; href: string }[] =
   { id: "automation", label: "Automation", icon: "automation", href: "/automation" },
   { id: "models", label: "Models", icon: "models", href: "/models" },
   { id: "agents", label: "Agents", icon: "agents", href: "/agents" },
-  { id: "code", label: "Code", icon: "code", href: "/code" },
+  { id: "code", label: "Clay Code", icon: "code", href: "/code" },
 ];
 
 const sectionData = {
