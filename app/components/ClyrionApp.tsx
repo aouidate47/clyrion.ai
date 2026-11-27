@@ -1347,9 +1347,11 @@ Clyrion AI | Think clearly. Build what matters.`;
         .cl-main.is-chat-view .cl-conversation{padding-top:68px;padding-bottom:120px}
         .cl-main.is-chat-view>.cl-composer-wrap{position:absolute;z-index:20;left:0;right:0;bottom:0;width:100%;background:transparent!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
         .cl-main.is-chat-view .cl-composer-inner{padding:8px 0 18px;background:transparent!important}
-        .cl-main.is-chat-view .cl-composer,.cl-main.is-chat-view .cl-composer:focus-within{background:transparent!important;border-color:transparent!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
-        .cl-main.is-chat-view .cl-chat-action{background:transparent!important;border-color:transparent!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
-        .cl-main.is-chat-view .cl-mobile-toggle{background:transparent!important;border-color:transparent!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+        /* Keep the outer chat footer and navbar clear, but retain the composer pill and liquid icon buttons. */
+        .cl-main.is-chat-view .cl-composer{background:rgba(48,48,48,.94)!important;border:1px solid rgba(255,255,255,.14)!important;box-shadow:0 8px 28px rgba(0,0,0,.2)!important;-webkit-backdrop-filter:blur(28px) saturate(150%)!important;backdrop-filter:blur(28px) saturate(150%)!important}
+        .cl-main.is-chat-view .cl-composer:focus-within{background:rgba(58,58,58,.97)!important;border-color:rgba(255,255,255,.24)!important;box-shadow:0 10px 30px rgba(0,0,0,.28),0 0 0 3px rgba(180,31,31,.09)!important}
+        .cl-main.is-chat-view .cl-chat-menu-wrap .cl-chat-action{background:rgba(32,32,32,.22)!important;border:1px solid rgba(255,255,255,.13)!important;box-shadow:0 3px 12px rgba(0,0,0,.12)!important;-webkit-backdrop-filter:blur(28px) saturate(165%)!important;backdrop-filter:blur(28px) saturate(165%)!important}
+        .cl-main.is-chat-view .cl-mobile-toggle{background:rgba(32,32,32,.22)!important;border:1px solid rgba(255,255,255,.13)!important;box-shadow:0 3px 12px rgba(0,0,0,.12)!important;-webkit-backdrop-filter:blur(28px) saturate(165%)!important;backdrop-filter:blur(28px) saturate(165%)!important}
         @media(max-width:680px){.cl-main.is-chat-view .cl-conversation{padding:68px 20px 128px}.cl-main.is-chat-view .cl-composer-inner{padding:8px 14px max(18px,env(safe-area-inset-bottom))}}
 
         @media(max-width:680px){
