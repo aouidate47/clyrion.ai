@@ -251,7 +251,7 @@ export default function CodeWorkspace() {
     setFolders((p) => [...new Set([...p, ...nested])]);
   };
   const importFiles = async (list: FileList | File[] | null) => {
-    if (!list.length) return;
+    if (!list || !list.length) return;
     const incoming = await Promise.all(Array.from(list).map(async (f) => ({
       name: (f as File & { webkitRelativePath?: string }).webkitRelativePath || f.name,
       language: languageFor(f.name),
