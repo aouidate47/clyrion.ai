@@ -98,7 +98,7 @@ function NavIcon({ name }: { name: string }) {
   if (ProductIcon) {
     return (
       <span className="cl-icon" aria-hidden="true">
-        <ProductIcon strokeWidth={3.4} />
+        <ProductIcon strokeWidth={1.7} />
       </span>
     );
   }
@@ -994,7 +994,7 @@ Clyrion AI | Think clearly. Build what matters.`;
 
         /* Sidebar */
         .cl-sidebar{width:clamp(270px,20.75vw,398px);flex:0 0 clamp(270px,20.75vw,398px);position:sticky;top:0;height:var(--cl-viewport-height,100dvh);margin:-12px 0 -12px -12px;display:flex;flex-direction:column;gap:4px;padding:12px 8px 14px;overflow:auto;background:var(--bg);border:0;border-right:1px solid rgba(255,255,255,.12);border-radius:0;transition:width .2s,flex-basis .2s}
-        .cl-app.is-collapsed .cl-sidebar{width:76px;flex-basis:76px}
+        .cl-app.is-collapsed .cl-sidebar{width:52px;flex-basis:52px}
         .cl-brand{display:flex;align-items:center;gap:10px;padding:2px 8px 18px;min-width:0;min-height:48px}
         .cl-brand img{width:30px;height:30px;object-fit:contain;flex:none}
         .cl-brand strong{font:600 21px "DM Sans",system-ui,sans-serif;color:#f5f5f5;letter-spacing:-.035em}
@@ -1024,6 +1024,27 @@ Clyrion AI | Think clearly. Build what matters.`;
         .cl-brand-toggle{display:none}.cl-app.is-collapsed .cl-brand{justify-content:center;gap:0;padding:4px 0 12px}.cl-app.is-collapsed .cl-brand>img,.cl-app.is-collapsed .cl-collapse{display:none}.cl-app.is-collapsed .cl-brand-toggle{position:relative;display:grid;place-items:center;width:38px;height:38px;flex:none;padding:0;border:0;border-radius:10px;background:transparent;color:rgba(255,255,255,.82);cursor:pointer}.cl-brand-toggle img{width:24px;height:24px;object-fit:contain;transition:opacity .14s}.cl-brand-toggle svg{position:absolute;width:22px;height:22px;opacity:0;transition:opacity .14s}.cl-brand-toggle:hover{background:#1b1b1b}.cl-brand-toggle:hover img{opacity:0}.cl-brand-toggle:hover svg{opacity:1}.cl-brand-toggle:focus-visible{outline:2px solid rgba(255,255,255,.65);outline-offset:2px}
         .cl-app.is-collapsed .cl-new,.cl-app.is-collapsed .cl-nav a,.cl-app.is-collapsed .cl-side-action{justify-content:center;padding:0}
         .cl-app.is-collapsed .cl-profile{justify-content:center}
+        /* Compact, ChatGPT-style collapsed rail */
+        .cl-app.is-collapsed .cl-sidebar{padding:8px 4px 8px;gap:2px;border-right:1px solid rgba(255,255,255,.08)}
+        .cl-app.is-collapsed .cl-brand{min-height:0;padding:0 0 6px}
+        .cl-app.is-collapsed .cl-brand-toggle{width:42px;height:42px;border-radius:10px}
+        .cl-app.is-collapsed .cl-brand-toggle:hover{background:rgba(255,255,255,.10)}
+        .cl-app.is-collapsed .cl-new,
+        .cl-app.is-collapsed .cl-nav a,
+        .cl-app.is-collapsed .cl-side-action{width:42px;height:42px;min-height:42px;margin:0 auto;padding:0;border:0;border-radius:10px;background:transparent;color:rgba(255,255,255,.76);display:flex;align-items:center;justify-content:center;transition:background .15s ease,color .15s ease}
+        .cl-app.is-collapsed .cl-new:hover,
+        .cl-app.is-collapsed .cl-nav a:hover,
+        .cl-app.is-collapsed .cl-side-action:hover{background:rgba(255,255,255,.10);color:#fff}
+        .cl-app.is-collapsed .cl-nav a.active{background:rgba(255,255,255,.10);color:#fff}
+        .cl-app.is-collapsed .cl-nav{gap:4px}
+        .cl-app.is-collapsed .cl-new .cl-plus{font-size:21px;line-height:1}
+        .cl-app.is-collapsed .cl-icon,
+        .cl-app.is-collapsed .cl-icon svg{width:19px;height:19px}
+        .cl-app.is-collapsed .cl-side-bottom{width:100%}
+        .cl-app.is-collapsed .cl-side-footer{padding:4px 0}
+        .cl-app.is-collapsed .cl-profile{width:42px;height:42px;margin:0 auto;padding:4px;border-radius:10px;background:transparent}
+        .cl-app.is-collapsed .cl-profile:hover{background:rgba(255,255,255,.10)}
+        .cl-app.is-collapsed .cl-avatar{width:28px;height:28px;font-size:10px}
 
         /* Main column */
         .cl-main{min-width:0;flex:1;display:flex;flex-direction:column;gap:12px;height:100%;min-height:0;overflow:hidden}
@@ -1298,11 +1319,11 @@ Clyrion AI | Think clearly. Build what matters.`;
             </>
           )}
         </div>
-        <button type="button" className="cl-new" onClick={startNewChat}><span className="cl-plus">＋</span><span>New chat</span></button>
+        <button type="button" className="cl-new" onClick={startNewChat} aria-label="New chat" title="New chat"><span className="cl-plus">＋</span><span>New chat</span></button>
         <div className="cl-side-label">YOUR WORKSPACE</div>
         <nav className="cl-nav" aria-label="Workspace navigation">
           {navigation.map((item) => (
-            <Link key={item.id} href={item.href} className={section === item.id ? "active" : ""} aria-current={section === item.id ? "page" : undefined} onClick={() => setMobileOpen(false)}>
+            <Link key={item.id} href={item.href} className={section === item.id ? "active" : ""} aria-current={section === item.id ? "page" : undefined} aria-label={item.label} title={item.label} onClick={() => setMobileOpen(false)}>
               <NavIcon name={item.icon} /><span>{item.label}</span>
             </Link>
           ))}
@@ -1315,10 +1336,10 @@ Clyrion AI | Think clearly. Build what matters.`;
         </div>
         <div className="cl-side-bottom">
           <div className="cl-side-footer">
-            <button type="button" className="cl-side-action"><NavIcon name="settings" /><span>Settings</span></button>
-            <button type="button" className="cl-side-action"><NavIcon name="help" /><span>Help center</span></button>
+            <button type="button" className="cl-side-action" aria-label="Settings" title="Settings"><NavIcon name="settings" /><span>Settings</span></button>
+            <button type="button" className="cl-side-action" aria-label="Help center" title="Help center"><NavIcon name="help" /><span>Help center</span></button>
           </div>
-          <div className="cl-profile"><div className="cl-avatar">AA</div><div><b>My account</b><small>Personal workspace</small></div></div>
+          <div className="cl-profile" aria-label="My account" title="My account"><div className="cl-avatar">AA</div><div><b>My account</b><small>Personal workspace</small></div></div>
         </div>
       </aside>
       {mobileOpen && <button type="button" className="cl-scrim" onClick={() => setMobileOpen(false)} aria-label="Close navigation" />}
