@@ -94,7 +94,7 @@ const PRODUCT_ICONS: Record<string, ComponentType<IconProps>> = {
 };
 
 function NavIcon({ name }: { name: string }) {
-  const customIcons: Record<string, string> = { home: "/icons/workspace.svg", code: "/icons/cly-code.svg", team: "/icons/teams.svg" };
+  const customIcons: Record<string, string> = { code: "/icons/cly-code.svg", team: "/icons/teams.svg" };
   if (customIcons[name]) return <span className="cl-icon" aria-hidden="true"><img src={customIcons[name]} alt="" /></span>;
 
   const ProductIcon = PRODUCT_ICONS[name];
@@ -107,7 +107,7 @@ function NavIcon({ name }: { name: string }) {
   }
 
   const paths: Record<string, ReactNode> = {
-    home: <><path d="M3 10.7 12 3l9 7.7" /><path d="M5 9.6V21h5v-6h4v6h5V9.6" /></>,
+    home: <><path d="M4 5.5h16a1.5 1.5 0 0 1 1.5 1.5v9a1.5 1.5 0 0 1-1.5 1.5H9l-5 3v-3.5A1.5 1.5 0 0 1 2.5 16V7A1.5 1.5 0 0 1 4 5.5Z" /><path d="M7 10h10M7 13.5h7" /></>,
     settings: <><path d="M4 7h10M18 7h2M4 17h2M10 17h10" /><circle cx="16" cy="7" r="2" /><circle cx="8" cy="17" r="2" /></>,
     help: <><circle cx="12" cy="12" r="9" /><path d="M9.6 9.4a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1.1.9-1.1 1.8M12 17h.01" /></>,
   };
@@ -124,7 +124,7 @@ function NavIcon({ name }: { name: string }) {
 /* -------------------------------------------------------------------------- */
 
 const navigation: { id: Section; label: string; icon: string; href: string }[] = [
-  { id: "workspace", label: "My workspace", icon: "home", href: "/workspace" },
+  { id: "workspace", label: "Cly chat", icon: "chat", href: "/workspace" },
   { id: "automation", label: "Automation", icon: "automation", href: "/automation" },
   { id: "models", label: "Models", icon: "models", href: "/models" },
   { id: "agents", label: "Agents", icon: "agents", href: "/agents" },
@@ -1420,7 +1420,7 @@ Clyrion AI | Think clearly. Build what matters.`;
           )}
         </div>
         <button type="button" className="cl-new" onClick={startNewChat} aria-label="New chat" title="New chat"><span className="cl-plus">＋</span><span>New chat</span></button>
-        <div className="cl-side-label">YOUR WORKSPACE</div>
+        <div className="cl-side-label">MY WORKSPACE</div>
         <nav className="cl-nav" aria-label="Workspace navigation">
           {navigation.map((item) => (
             <Link key={item.id} href={item.href} className={section === item.id ? "active" : ""} aria-current={section === item.id ? "page" : undefined} aria-label={item.label} title={item.label} onClick={() => setMobileOpen(false)}>
