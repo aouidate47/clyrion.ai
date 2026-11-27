@@ -397,8 +397,7 @@ export default function ClyrionApp({ section }: { section: Section }) {
           let peak = 0;
           for (let i = 0; i < samples.length; i += 1) {
             const amplitude = Math.abs((samples[i] - 128) / 128);
-            energy += amplitude * amplitude;
-            if (amplitude > peak) peak = amplitude;
+            energy += amplitude * amplitude;            if (amplitude > peak) peak = amplitude;
           }
           const rms = Math.sqrt(energy / samples.length);
           // Speech can be quiet after iOS noise suppression. Combine RMS and
@@ -797,8 +796,7 @@ Clyrion AI | Think clearly. Build what matters.`;
               speechRecognitionRef.current?.stop();
               setIsListening(false);
               setCallTranscript("");
-              callBufferRef.current = "";
-              void sendMessage(message);
+              callBufferRef.current = "";              void sendMessage(message);
             }, 1150);
           }
           return;
@@ -1097,8 +1095,7 @@ Clyrion AI | Think clearly. Build what matters.`;
         .cl-orb{width:49px;height:49px;display:grid;place-items:center;border-radius:16px;background:linear-gradient(145deg,#B41F1F,#6d1313);color:#fff;font:500 25px "Lora",serif;box-shadow:0 8px 25px rgba(180,31,31,.3)}
         .cl-empty-logo{display:block;width:96px;height:96px;object-fit:contain;background:transparent;flex:none}
         .cl-empty-title{margin:18px 0 0;font:500 22px/1.3 "Lora",Georgia,serif;letter-spacing:.01em;color:rgba(255,255,255,.82)}
-        .cl-empty p{max-width:440px;margin:0;color:rgba(255,255,255,.45);font-size:13.5px;line-height:1.7}
-        .cl-suggestions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;width:min(100%,560px);margin-top:25px}
+        .cl-empty p{max-width:440px;margin:0;color:rgba(255,255,255,.45);font-size:13.5px;line-height:1.7}        .cl-suggestions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;width:min(100%,560px);margin-top:25px}
         .cl-suggestions button{min-height:54px;padding:10px 14px;border:1px solid rgba(255,255,255,.08);border-radius:12px;background:rgba(255,255,255,.03);color:rgba(255,255,255,.7);text-align:left;font-size:13px;line-height:1.45;transition:border-color .15s,background .15s}
         .cl-suggestions button:hover{border-color:rgba(228,91,85,.5);background:rgba(255,255,255,.05);color:#fff}
         .cl-suggestions button span{float:right;color:var(--red2)}
@@ -1258,6 +1255,12 @@ Clyrion AI | Think clearly. Build what matters.`;
           .cl-card{min-height:0;padding:16px}
           .cl-card h2{margin-top:13px}
           .cl-scrim{position:fixed;inset:0;border:0;background:rgba(0,0,0,.6);z-index:45}
+        }
+
+        /* Desktop chat header: keep the three utility controls on mobile only. */
+        @media(min-width:681px){
+          .cl-main.is-chat-view .cl-mobile-toggle{display:none!important}
+          .cl-main.is-chat-view .cl-chat-menu-wrap{display:none!important}
         }
 
         /* Chat screen: header, full-width scroll area, and composer footer are separate flex rows. */
