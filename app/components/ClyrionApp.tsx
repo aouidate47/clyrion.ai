@@ -706,7 +706,7 @@ Clyrion AI | Think clearly. Build what matters.`;
   };
 
   const isChatView = section === "workspace" || section === "chat";
-  const page = isChatView ? null : sectionData[section];
+  const page = isChatView || section === "code" ? null : sectionData[section];
 
   const shareConversation = async () => {
     const conversationText = messages.map((message) => `${message.role === "user" ? "You" : "Clyrion"}: ${message.text}`).join("\n\n");
