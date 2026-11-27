@@ -1276,10 +1276,11 @@ Clyrion AI | Think clearly. Build what matters.`;
 
         @media(max-width:900px){.cl-sidebar{width:300px;flex-basis:300px}.cl-card-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
         @media(max-width:680px){
-          .cl-app{padding:8px;gap:0}
-          .cl-sidebar{position:fixed;top:0;bottom:0;left:0;height:auto;width:275px;flex-basis:275px;border-radius:0 16px 16px 0;transform:translateX(-105%);box-shadow:15px 0 40px rgba(0,0,0,.5);transition:transform .2s;z-index:50}
-          .cl-app.mobile-open .cl-sidebar{transform:translateX(0)}
-          .cl-app.is-collapsed .cl-sidebar{width:275px;flex-basis:275px}
+          .cl-app{padding:8px;gap:0;overflow-x:hidden;overflow-y:hidden}
+          /* Mobile navigation is a flex-column push drawer, never an overlay. */
+          .cl-sidebar{position:relative;top:auto;left:auto;bottom:auto;height:100%;min-width:0;width:0;flex:0 0 0;margin:0;padding:0;overflow:hidden;visibility:hidden;border:0;border-radius:0;box-shadow:none;transition:width .3s ease-in-out,flex-basis .3s ease-in-out,padding .3s ease-in-out,visibility 0s linear .3s}
+          .cl-app.mobile-open .cl-sidebar{width:min(68vw,280px);flex-basis:min(68vw,280px);padding:12px 8px 14px;visibility:visible;border-right:1px solid rgba(255,255,255,.12);transition:width .3s ease-in-out,flex-basis .3s ease-in-out,padding .3s ease-in-out,visibility 0s}
+          .cl-app.is-collapsed .cl-sidebar{width:0;flex-basis:0}
           .cl-app.is-collapsed .cl-brand strong,.cl-app.is-collapsed .cl-new span:not(.cl-plus),.cl-app.is-collapsed .cl-nav a span:not(.cl-icon),.cl-app.is-collapsed .cl-side-action span:not(.cl-icon),.cl-app.is-collapsed .cl-side-label,.cl-app.is-collapsed .cl-recent,.cl-app.is-collapsed .cl-profile>div:not(.cl-avatar){display:initial}
           .cl-app.is-collapsed .cl-recent{display:flex}
           .cl-app.is-collapsed .cl-brand{justify-content:flex-start;padding:4px 8px 12px}
@@ -1287,7 +1288,7 @@ Clyrion AI | Think clearly. Build what matters.`;
           .cl-app.is-collapsed .cl-profile{justify-content:flex-start}
           /* Mobile drawer uses the top-navbar toggle and backdrop as its only close controls. */
           .cl-collapse,.cl-brand-toggle{display:none!important}
-          .cl-main{height:100%;min-height:0}
+          .cl-main{height:100%;min-height:0;width:100%;min-width:0;flex:0 0 100%;transition:transform .3s ease-in-out}
           .cl-mobile-toggle{display:grid;width:42px;height:42px;place-items:center;border:1px solid rgba(255,255,255,.14);border-radius:50%;transform:translateY(5px);background:rgba(42,42,42,.48);-webkit-backdrop-filter:blur(24px) saturate(155%);backdrop-filter:blur(24px) saturate(155%);color:rgba(255,255,255,.92);font-size:19px;box-shadow:0 4px 14px rgba(0,0,0,.18)}
           .cl-status{display:none}
           .cl-chat-action{width:40px;height:40px}
@@ -1302,7 +1303,7 @@ Clyrion AI | Think clearly. Build what matters.`;
           .cl-card-grid{grid-template-columns:1fr;gap:9px;margin-top:24px}
           .cl-card{min-height:0;padding:16px}
           .cl-card h2{margin-top:13px}
-          .cl-scrim{position:fixed;inset:0;border:0;background:rgba(0,0,0,.6);z-index:45}
+
         }
 
         /* Desktop and mobile use separate triggers but share one menu and state. */
@@ -1375,12 +1376,10 @@ Clyrion AI | Think clearly. Build what matters.`;
           <div className="cl-profile" aria-label="My account" title="My account"><div className="cl-avatar">AA</div><div><b>My account</b><small>Personal workspace</small></div></div>
         </div>
       </aside>
-      {mobileOpen && <button type="button" className="cl-scrim" onClick={() => setMobileOpen(false)} aria-label="Close navigation" />}
-
-      <main className={`cl-main${isChatView ? " is-chat-view" : ""}`} onClick={(event) => { if (!(event.target as HTMLElement).closest(".cl-attachment-wrap")) setAttachmentMenuOpen(false); }}>
+      <main className={`cl-main${isChatView ? " is-chat-view" : ""}`} onClick={(event) => { if (mobileOpen) setMobileOpen(false); if (!(event.target as HTMLElement).closest(".cl-attachment-wrap")) setAttachmentMenuOpen(false); }}>
         <header className="cl-topbar">
           <div className="cl-top-left">
-            <button type="button" className="cl-mobile-toggle" onClick={() => setMobileOpen((open) => { if (!open) setCollapsed(false); return !open; })} aria-label="Open sidebar"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3.5" y="4" width="17" height="16" rx="2"/><path d="M9 4v16M13 8h4M13 12h4M13 16h4"/></svg></button>
+            <button type="button" className="cl-mobile-toggle" onClick={(event) => { event.stopPropagation(); setMobileOpen((open) => { if (!open) setCollapsed(false); return !open; }); }} aria-label={mobileOpen ? "Close sidebar" : "Open sidebar"}><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3.5" y="4" width="17" height="16" rx="2"/><path d="M9 4v16M13 8h4M13 12h4M13 16h4"/></svg></button>
           </div>
           <div className="cl-top-right">
             {isChatView && (
