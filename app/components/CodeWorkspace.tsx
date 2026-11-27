@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ArrowUp, Check, CircleAlert, Files, GitBranch, House, Monitor, Plus, RotateCw, Search, Settings, Smartphone, Sparkles, Tablet, Terminal, X } from "lucide-react";
+import { ArrowUp, Check, CircleAlert, Files, GitBranch, House, Monitor, Plus, RotateCw, Search, Settings, Smartphone, Tablet, Terminal, X } from "lucide-react";
 
 /* ───────── Types & starter project ───────── */
 type ProjectFile = { name: string; language: "html" | "css" | "javascript"; content: string };
@@ -290,7 +290,7 @@ export default function CodeWorkspace() {
         <div className="cc-top-r">
           <button className={showPreview ? "on" : ""} onClick={() => setShowPreview((v) => !v)}><Monitor size={15} />Preview</button>
           <button className={showBottom ? "on" : ""} onClick={() => setShowBottom((v) => !v)}><Terminal size={15} />Terminal</button>
-          <button className={showAgent ? "on" : ""} onClick={() => setShowAgent((v) => !v)}><Sparkles size={15} />Agent</button>
+          <button className={showAgent ? "on" : ""} onClick={() => setShowAgent((v) => !v)}><svg viewBox="0 0 48 48" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="9" y="16" width="30" height="23" rx="8" fill="currentColor" fillOpacity=".25" /><path d="M24 16v-5" /><circle cx="24" cy="8" r="2.6" fill="currentColor" /><rect x="3.5" y="24" width="5.5" height="8" rx="2.2" /><rect x="39" y="24" width="5.5" height="8" rx="2.2" /><circle cx="18" cy="26" r="2.2" fill="currentColor" /><circle cx="30" cy="26" r="2.2" fill="currentColor" /><path d="M19 32.5q5 3 10 0" /></svg>Agent</button>
           
         </div>
       </header>
@@ -358,7 +358,7 @@ export default function CodeWorkspace() {
               </div>
               {bottomTab === "terminal" ? (
                 <div className="cc-term" ref={termRef} onClick={(e) => (e.currentTarget.querySelector("input") as HTMLInputElement | null)?.focus()}>
-                  {term.map((l, i) => <div key={i} className={l.startsWith("$") ? "cmd" : ""}>{l || "\u00a0"}</div>)}
+                  {term.map((l, i) => <div key={i} className={l.startsWith("$") ? "cmd" : /not found|error/i.test(l) ? "error" : /reloaded|no problems/i.test(l) ? "ok" : ""}>{l || "\u00a0"}</div>)}
                   <form onSubmit={(e) => { e.preventDefault(); runCommand(termIn); setTermIn(""); }}><span>$</span><input value={termIn} onChange={(e) => setTermIn(e.target.value)} spellCheck={false} aria-label="Terminal input" /></form>
                 </div>
               ) : (
@@ -459,7 +459,7 @@ export default function CodeWorkspace() {
         .cc-side-h{height:40px;display:flex;align-items:center;justify-content:space-between;padding:0 14px;font:600 14px var(--serif)}.cc-side-h button{width:26px;height:26px;display:grid;place-items:center;border-radius:6px;color:var(--mu)}.cc-side-h button:hover{background:#ffffff0d;color:var(--tx)}
         .cc-folder{padding:6px 14px;color:var(--mu);font-size:12px}
         .cc-file{width:100%;display:flex;align-items:center;gap:9px;height:30px;padding:0 14px 0 22px;text-align:left;color:#c4c4c4}.cc-file:hover{background:#ffffff08}.cc-file.act{background:#55555526;color:#fff}.cc-file em{margin-left:auto;color:var(--co);font:600 11px var(--mono)}
-        .ic{display:inline-grid;place-items:center;flex:none;width:18px;height:18px;border:0;border-radius:0;background:transparent;font:700 10px var(--mono);font-style:normal;font-variant-ligatures:none;-webkit-font-smoothing:antialiased}.ic.html{color:#bdbdbd;font-size:11px;letter-spacing:-1px}.ic.css{color:#bdbdbd;font-size:15px}.ic.javascript{color:#bdbdbd;font-size:10px}
+        .ic{display:inline-grid;place-items:center;flex:none;width:18px;height:18px;border:0;border-radius:0;background:transparent;font:700 10px var(--mono);font-style:normal;font-variant-ligatures:none;-webkit-font-smoothing:antialiased}.ic.html{color:#e34f26;font-size:11px;letter-spacing:-1px}.ic.css{color:#1572b6;font-size:15px}.ic.javascript{color:#f7df1e;font-size:10px}
         .cc-note{margin:10px 14px;color:var(--mu);font-size:12px;line-height:1.6}
         .cc-sfield{display:flex;align-items:center;gap:8px;height:32px;margin:2px 12px 10px;padding:0 10px;border:1px solid var(--ln);border-radius:8px;background:var(--ink);color:var(--mu)}.cc-sfield input{flex:1;min-width:0;border:0;outline:0;background:none}
         .cc-hit{width:100%;display:block;padding:6px 14px;text-align:left}.cc-hit:hover{background:#ffffff08}.cc-hit span{display:block;color:var(--co);font-size:11px}.cc-hit code{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:12px var(--mono);color:#c4c4c4}
@@ -472,16 +472,16 @@ export default function CodeWorkspace() {
         .cc-gutter{width:54px;flex:none;padding:12px 12px 12px 0;overflow:hidden;text-align:right;color:#777777;font:12px/22px var(--mono);font-variant-ligatures:none;-webkit-font-smoothing:antialiased;user-select:none}.cc-gutter span{display:block}.cc-gutter .cur{color:var(--tx)}
         .cc-layer,.cc-input{position:absolute;inset:0 0 0 54px;width:calc(100% - 54px);height:100%;margin:0;padding:12px 16px;border:0;overflow:auto;white-space:pre;tab-size:2;font:12px/22px var(--mono);letter-spacing:0;font-variant-ligatures:none;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
         .cc-layer{pointer-events:none;color:#d0d0d0}.cc-input{z-index:2;resize:none;outline:0;background:none;color:transparent;-webkit-text-fill-color:transparent;caret-color:#fff}.cc-input::selection{background:#b8b8b840;-webkit-text-fill-color:transparent}
-        .tk-c{color:#929292;font-style:italic}.tk-s{color:#bdbdbd}.tk-n{color:#bdbdbd}.tk-k{color:#c4c4c4}.tk-t{color:#bdbdbd}.tk-p{color:#bdbdbd}.tk-x{color:#999999}
+        .tk-c{color:#6a9955;font-style:italic}.tk-s{color:#ce9178}.tk-n{color:#b5cea8}.tk-k{color:#c586c0}.tk-t{color:#569cd6}.tk-p{color:#9cdcfe}.tk-x{color:#d4d4d4}
         .cc-bottom{height:180px;flex:none;display:flex;flex-direction:column;border-top:1px solid var(--ln);background:var(--p1)}
         .cc-btabs{height:34px;flex:none;display:flex;align-items:center;gap:2px;padding:0 8px;border-bottom:1px solid var(--ln)}.cc-btabs button{height:26px;padding:0 10px;border-radius:6px;color:var(--mu);font-size:12px}.cc-btabs button.act{color:var(--tx);background:#ffffff0d}.cc-btabs .x{margin-left:auto;width:26px;padding:0;display:grid;place-items:center}
         .cc-btabs b{margin-left:6px;padding:0 6px;border-radius:8px;background:#ffffff14;font-size:11px}.cc-btabs b.err,.cc-st .err{background:#555;color:#eee}
-        .cc-term{flex:1;overflow:auto;padding:8px 14px;font:12px/20px var(--mono);font-variant-ligatures:none;-webkit-font-smoothing:antialiased;color:#c4c4c4}.cc-term .cmd{color:var(--tx)}.cc-term form{display:flex;gap:8px}.cc-term form span{color:var(--co)}.cc-term input{flex:1;border:0;outline:0;background:none;font:inherit}
-        .cc-diag{width:100%;display:flex;align-items:center;gap:8px;padding:3px 0;text-align:left;font:12px var(--mono)}.cc-diag span{margin-left:auto;color:var(--mu)}.cc-diag .error{color:#bdbdbd}.cc-diag .warn{color:#bdbdbd}.cc-term .ok{display:flex;align-items:center;gap:8px;color:#a0a0a0;font-family:inherit}
+        .cc-term{flex:1;overflow:auto;padding:8px 14px;font:12px/20px var(--mono);font-variant-ligatures:none;-webkit-font-smoothing:antialiased;color:#c4c4c4}.cc-term .cmd{color:#4ec9b0}.cc-term .error,.cc-diag .error{color:#f48771}.cc-term .ok{color:#89d185}.cc-term form{display:flex;gap:8px}.cc-term form span{color:var(--co)}.cc-term input{flex:1;border:0;outline:0;background:none;font:inherit}
+        .cc-diag{width:100%;display:flex;align-items:center;gap:8px;padding:3px 0;text-align:left;font:12px var(--mono)}.cc-diag span{margin-left:auto;color:var(--mu)}.cc-diag .error{color:#f48771}.cc-diag .warn{color:#dcdcaa}.cc-term .ok{display:flex;align-items:center;gap:8px;color:#89d185;font-family:inherit}
         .cc-pv{width:34%;min-width:280px;flex:none;display:flex;flex-direction:column;border-left:1px solid var(--ln);background:var(--p2)}
         .cc-pv-bar{height:38px;flex:none;display:flex;align-items:center;gap:4px;padding:0 8px 0 12px;border-bottom:1px solid var(--ln)}.cc-pv-bar .dot{width:7px;height:7px;border-radius:50%;background:#a0a0a0;margin-right:6px}.cc-pv-bar .url{flex:1;margin-right:6px;padding:4px 10px;border-radius:6px;background:var(--ink);color:var(--mu);font-size:12px}
         .cc-pv-bar button{width:26px;height:26px;display:grid;place-items:center;border-radius:6px;color:var(--mu)}.cc-pv-bar button:hover,.cc-pv-bar .act{background:#ffffff0d;color:var(--tx)}
-        .cc-pv-stage{flex:1;min-height:0;display:flex;justify-content:center;background:#1b1b1b}.cc-pv iframe{max-width:100%;height:100%;border:0;background:#181818}
+        .cc-pv-stage{flex:1;min-height:0;display:flex;justify-content:center;overflow:auto;background:#1b1b1b}.cc-pv iframe{max-width:100%;height:100%;border:0;background:transparent}
         .cc-ag{width:340px;flex:none;display:flex;flex-direction:column;border-left:1px solid var(--ln);background:var(--p1)}
         .cc-ag-h{height:40px;flex:none;display:flex;align-items:center;gap:8px;padding:0 10px 0 16px;border-bottom:1px solid var(--ln)}.cc-ag-h strong{font:600 15px var(--serif);margin-right:auto}.cc-ag-h select{height:26px;padding:0 6px;border:1px solid var(--ln);border-radius:6px;background:var(--ink);font-size:12px}.cc-ag-h button{width:26px;height:26px;display:grid;place-items:center;color:var(--mu)}
         .cc-thread{flex:1;overflow:auto;padding:16px;display:flex;flex-direction:column;gap:16px}
