@@ -309,6 +309,7 @@ function AssistantMessage({ text }: { text: string }) {
 export default function ClyrionApp({ section }: { section: Section }) {
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [accountMenuOpen, setAccountMenuOpen] = useState(false);
   const [conversationMenuOpen, setConversationMenuOpen] = useState(false);
   const conversationMenuRef = useRef<HTMLDivElement>(null);
   const [conversationSearchOpen, setConversationSearchOpen] = useState(false);
@@ -1049,13 +1050,21 @@ Clyrion AI | Think clearly. Build what matters.`;
         .cl-recent button{height:40px;min-height:40px;padding:0 12px;border:0;border-radius:8px;background:transparent;color:rgba(255,255,255,.78);text-align:left;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
         .cl-recent button:hover{background:#171717;color:#fff}
         .cl-side-bottom{margin-top:auto}
-        .cl-side-footer{padding:8px 0;border-top:0}
-        .cl-profile{display:flex;align-items:center;gap:10px;padding:10px 8px;border:0;border-radius:10px;background:transparent}
+        .cl-account-wrap{position:relative;padding-top:8px;border-top:1px solid rgba(255,255,255,.07)}
+        .cl-profile{display:flex;align-items:center;gap:10px;width:100%;padding:10px 8px;border:0;border-radius:10px;background:transparent;color:inherit;text-align:left;cursor:pointer}
+        .cl-profile:hover,.cl-profile[aria-expanded="true"]{background:#1b1b1b}
         .cl-avatar{width:32px;height:32px;flex:none;display:grid;place-items:center;border-radius:50%;background:linear-gradient(135deg,#B41F1F,#6d1313);color:#fff;font-size:11px;font-weight:600}
         .cl-profile b{display:block;color:rgba(255,255,255,.85);font-size:12px;font-weight:500}
         .cl-profile small{display:block;margin-top:2px;color:rgba(255,255,255,.4);font-size:11px}
+        .cl-account-chevron{width:17px;height:17px;margin-left:auto;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;color:rgba(255,255,255,.56)}
+        .cl-account-menu{position:absolute;z-index:80;left:0;bottom:calc(100% + 8px);width:100%;min-width:190px;padding:6px;border:1px solid rgba(255,255,255,.09);border-radius:12px;background:#202020;box-shadow:0 12px 36px rgba(0,0,0,.42)}
+        .cl-account-menu button{display:flex;align-items:center;gap:10px;width:100%;height:38px;padding:0 10px;border:0;border-radius:8px;background:transparent;color:rgba(255,255,255,.82);font-size:13px;text-align:left}
+        .cl-account-menu button:hover{background:#2b2b2b;color:#fff}
+        .cl-account-menu .cl-icon{width:17px;height:17px}
+        .cl-account-menu .cl-icon svg{width:17px;height:17px}
+        .cl-account-menu button>svg:not(.cl-icon svg){width:17px;height:17px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 
-        .cl-app.is-collapsed .cl-brand strong,.cl-app.is-collapsed .cl-new span:not(.cl-plus),.cl-app.is-collapsed .cl-side-label,.cl-app.is-collapsed .cl-nav a span:not(.cl-icon),.cl-app.is-collapsed .cl-side-action span:not(.cl-icon),.cl-app.is-collapsed .cl-recent,.cl-app.is-collapsed .cl-profile>div:not(.cl-avatar){display:none}
+        .cl-app.is-collapsed .cl-brand strong,.cl-app.is-collapsed .cl-new span:not(.cl-plus),.cl-app.is-collapsed .cl-side-label,.cl-app.is-collapsed .cl-nav a span:not(.cl-icon),.cl-app.is-collapsed .cl-side-action span:not(.cl-icon),.cl-app.is-collapsed .cl-recent,.cl-app.is-collapsed .cl-profile>div:not(.cl-avatar),.cl-app.is-collapsed .cl-account-chevron{display:none}
         .cl-brand-toggle{display:none}.cl-app.is-collapsed .cl-brand{justify-content:center;gap:0;padding:4px 0 12px}.cl-app.is-collapsed .cl-brand>img,.cl-app.is-collapsed .cl-collapse{display:none}.cl-app.is-collapsed .cl-brand-toggle{position:relative;display:grid;place-items:center;width:38px;height:38px;flex:none;padding:0;border:0;border-radius:10px;background:transparent;color:rgba(255,255,255,.82);cursor:pointer}.cl-brand-toggle img{width:24px;height:24px;object-fit:contain;transition:opacity .14s}.cl-brand-toggle svg{position:absolute;width:22px;height:22px;opacity:0;transition:opacity .14s}.cl-brand-toggle:hover{background:#1b1b1b}.cl-brand-toggle:hover img{opacity:0}.cl-brand-toggle:hover svg{opacity:1}.cl-brand-toggle:focus-visible{outline:2px solid rgba(255,255,255,.65);outline-offset:2px}
         .cl-app.is-collapsed .cl-new,.cl-app.is-collapsed .cl-nav a,.cl-app.is-collapsed .cl-side-action{justify-content:center;padding:0}
         .cl-app.is-collapsed .cl-profile{justify-content:center}
@@ -1426,11 +1435,26 @@ Clyrion AI | Think clearly. Build what matters.`;
           <button type="button" onClick={() => setNotice("Conversation history is not available yet.")}>Research and analysis</button>
         </div>
         <div className="cl-side-bottom">
-          <div className="cl-side-footer">
-            <button type="button" className="cl-side-action" aria-label="Settings" title="Settings"><NavIcon name="settings" /><span>Settings</span></button>
-            <button type="button" className="cl-side-action" aria-label="Help center" title="Help center"><NavIcon name="help" /><span>Help center</span></button>
+          <div className="cl-account-wrap">
+            {accountMenuOpen && (
+              <div className="cl-account-menu" role="menu" aria-label="Account menu">
+                <button type="button" role="menuitem" onClick={() => { setAccountMenuOpen(false); setNotice("Settings will be available here soon."); }}>
+                  <NavIcon name="settings" /><span>Settings</span>
+                </button>
+                <button type="button" role="menuitem" onClick={() => { setAccountMenuOpen(false); setNotice("Help Center will be available here soon."); }}>
+                  <NavIcon name="help" /><span>Help Center</span>
+                </button>
+                <button type="button" role="menuitem" onClick={() => { setAccountMenuOpen(false); setNotice("Admin tools will be available here soon."); }}>
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 20 7v5c0 4.5-3.1 7.6-8 9-4.9-1.4-8-4.5-8-9V7l8-4Z"/><path d="m9 12 2 2 4-4"/></svg><span>Admin</span>
+                </button>
+              </div>
+            )}
+            <button type="button" className="cl-profile" aria-label="My account" title="My account" aria-haspopup="menu" aria-expanded={accountMenuOpen} onClick={() => setAccountMenuOpen((open) => !open)}>
+              <div className="cl-avatar">AA</div>
+              <div><b>My account</b><small>Personal workspace</small></div>
+              <svg className="cl-account-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m8 10 4 4 4-4"/></svg>
+            </button>
           </div>
-          <div className="cl-profile" aria-label="My account" title="My account"><div className="cl-avatar">AA</div><div><b>My account</b><small>Personal workspace</small></div></div>
         </div>
       </aside>
       <main className={`cl-main${isChatView ? " is-chat-view" : ""}`} onClick={(event) => { if (mobileOpen) setMobileOpen(false); if (!(event.target as HTMLElement).closest(".cl-attachment-wrap")) setAttachmentMenuOpen(false); }}>
