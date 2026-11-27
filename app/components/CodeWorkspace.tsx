@@ -230,7 +230,7 @@ export default function CodeWorkspace() {
   const addFile = () => {
     const requested = window.prompt("New file name", "new-file.js");
     if (!requested?.trim()) return;
-    const name = requested.trim().replace(/^\\/+|\\/+$/g, "");
+    const name = requested.trim().split("/").filter(Boolean).join("/");
     if (!name) return;
     if (files.some((f) => f.name === name)) { window.alert("A file with that name already exists."); return; }
     const language = languageFor(name);
