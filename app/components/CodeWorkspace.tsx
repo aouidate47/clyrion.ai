@@ -167,6 +167,7 @@ export default function CodeWorkspace() {
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [editorFontSize, setEditorFontSize] = useState("12px");
   const [sessionId, setSessionId] = useState("");
+  const [projectLoaded, setProjectLoaded] = useState(false);
   const explorerRef = useRef<HTMLElement>(null);
   const filePickerRef = useRef<HTMLInputElement>(null);
   const folderPickerRef = useRef<HTMLInputElement>(null);
@@ -225,11 +226,15 @@ export default function CodeWorkspace() {
   const addFile = () => {
     const requested = window.prompt("New file name", "new-file.js");
     if (!requested?.trim()) return;
-    const name = requested.trim();
+    const name = requested.trim().replace(/^\\/+|\\/+$/g, "");
+    if (!name) return;
     if (files.some((f) => f.name === name)) { window.alert("A file with that name already exists."); return; }
     const language = languageFor(name);
     setFiles((p) => [...p, { name, language, content: "" }]);
     setSaved((s) => ({ ...s, [name]: "" }));
+    const parts = name.split("/");
+    const parentFolders = parts.slice(0, -1).map((_, i) => parts.slice(0, i + 1).join("/"));
+    setFolders((prev) => [...new Set([...prev, ...parentFolders])]);
     openFile(name);
   };
   const addFolder = () => {
@@ -237,7 +242,9 @@ export default function CodeWorkspace() {
     if (!name?.trim()) return;
     const clean = name.trim();
     if (!clean || folders.includes(clean)) return;
-    setFolders((p) => [...p, clean]);
+    const parts = clean.split("/");
+    const nested = parts.map((_, i) => parts.slice(0, i + 1).join("/"));
+    setFolders((p) => [...new Set([...p, ...nested])]);
   };
   const importFiles = async (list: FileList | File[] | null) => {
     if (!list.length) return;
@@ -337,7 +344,33 @@ export default function CodeWorkspace() {
 
   useEffect(() => {
     setSessionId(`cly-code-${crypto.randomUUID()}`);
+    try {
+      const raw = localStorage.getItem("cly-code-project-v1");
+      if (raw) {
+        const project = JSON.parse(raw) as { files?: ProjectFile[]; saved?: Record<string, string>; folders?: string[]; open?: string[]; active?: string };
+        if (Array.isArray(project.files) && project.files.length) {
+          setFiles(project.files);
+          setSaved(project.saved && typeof project.saved === "object" ? project.saved : Object.fromEntries(project.files.map((f) => [f.name, f.content])));
+          setFolders(Array.isArray(project.folders) ? project.folders : []);
+          const names = project.files.map((f) => f.name);
+          setOpen(Array.isArray(project.open) ? project.open.filter((n) => names.includes(n)) : [names[0]]);
+          setActive(project.active && names.includes(project.active) ? project.active : names[0]);
+        }
+      }
+    } catch {
+      // Keep the starter project if saved browser data cannot be read.
+    } finally {
+      setProjectLoaded(true);
+    }
   }, []);
+  useEffect(() => {
+    if (!projectLoaded) return;
+    try {
+      localStorage.setItem("cly-code-project-v1", JSON.stringify({ files, saved, folders, open, active }));
+    } catch {
+      setTerm((items) => [...items, "Warning: browser storage is full; recent edits may not persist after closing this tab."]);
+    }
+  }, [files, saved, folders, open, active, projectLoaded]);
   useEffect(() => {
     const closeExplorerMenu = (event: PointerEvent) => {
       if (explorerRef.current && !explorerRef.current.contains(event.target as Node)) setExplorerMenu(false);
@@ -475,7 +508,7 @@ export default function CodeWorkspace() {
           <section className="cc-pv">
             <div className="cc-pv-bar">
               <span className="dot" />
-              <span className="url">localhost:3000</span>
+              <span className="url">Local preview</span>
               {([["desktop", Monitor], ["tablet", Tablet], ["phone", Smartphone]] as const).map(([k, Icon]) => <button key={k} className={device === k ? "act" : ""} onClick={() => setDevice(k)} title={k} aria-label={k}><Icon size={15} /></button>)}
               <button onClick={runPreview} title="Reload preview" aria-label="Reload preview"><RotateCw size={14} /></button>
               <button onClick={() => setShowPreview(false)} title="Close preview" aria-label="Close preview"><X size={15} /></button>
