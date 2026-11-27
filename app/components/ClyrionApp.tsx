@@ -1365,6 +1365,7 @@ Clyrion AI | Think clearly. Build what matters.`;
         </header>
 
         {isChatView ? (
+          <>
           <section className="cl-workspace" ref={conversationRef} onScroll={handleConversationScroll} data-hydrated={isHydrated}>
             <div className="cl-conversation" data-hydrated={isHydrated}>
               {messages.length === 0 ? (
@@ -1420,6 +1421,7 @@ Clyrion AI | Think clearly. Build what matters.`;
               <p className="cl-disclaimer">Clyrion can make mistakes. Verify important information.</p>
             </div>
           </footer>
+          </>
         ) : page && (
           <section className="cl-page">
             <span className="cl-page-eyebrow">{page.eyebrow}</span>
