@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ArrowUp, Check, CircleAlert, Files, GitBranch, House, Monitor, Plus, RotateCw, Search, Settings, Smartphone, Tablet, Terminal, X } from "lucide-react";
+import { ArrowUp, Check, CircleAlert, Files, GitBranch, House, Monitor, MoreHorizontal, RotateCw, Search, Settings, Smartphone, Tablet, Terminal, X } from "lucide-react";
 
 /* ───────── Types & starter project ───────── */
 type ProjectFile = { name: string; language: "html" | "css" | "javascript"; content: string };
@@ -161,6 +161,10 @@ export default function CodeWorkspace() {
   const [saved, setSaved] = useState<Record<string, string>>(() => Object.fromEntries(starterFiles.map((f) => [f.name, f.content])));
   const [active, setActive] = useState("index.html");
   const [open, setOpen] = useState(["index.html", "style.css"]);
+  const [folders, setFolders] = useState<string[]>(["assets"]);
+  const [explorerMenu, setExplorerMenu] = useState(false);
+  const filePickerRef = useRef<HTMLInputElement>(null);
+  const folderPickerRef = useRef<HTMLInputElement>(null);
   const [panel, setPanel] = useState<"files" | "search" | "git">("files");
   const [query, setQuery] = useState("");
   const [showPreview, setShowPreview] = useState(true);
@@ -209,12 +213,46 @@ export default function CodeWorkspace() {
   const save = () => setSaved((s) => ({ ...s, [file.name]: file.content }));
   const runPreview = () => { setPreviewKey((k) => k + 1); setShowPreview(true); };
 
+  const languageFor = (name: string): ProjectFile["language"] => {
+    const ext = name.split(".").pop()?.toLowerCase();
+    return ext === "html" || ext === "htm" ? "html" : ext === "css" ? "css" : "javascript";
+  };
   const addFile = () => {
-    let i = 1, name = "new-file.js";
-    while (files.some((f) => f.name === name)) name = `new-file-${++i}.js`;
-    setFiles((p) => [...p, { name, language: "javascript", content: "" }]);
+    const requested = window.prompt("New file name", "new-file.js");
+    if (!requested?.trim()) return;
+    const name = requested.trim().replace(/^\\/+/, "");
+    if (files.some((f) => f.name === name)) { window.alert("A file with that name already exists."); return; }
+    const language = languageFor(name);
+    setFiles((p) => [...p, { name, language, content: "" }]);
     setSaved((s) => ({ ...s, [name]: "" }));
     openFile(name);
+  };
+  const addFolder = () => {
+    const name = window.prompt("New folder name", "new-folder");
+    if (!name?.trim()) return;
+    const clean = name.trim().replace(/^\\/+|\\/+$/g, "");
+    if (!clean || folders.includes(clean)) return;
+    setFolders((p) => [...p, clean]);
+  };
+  const importFiles = async (list: FileList | null) => {
+    if (!list?.length) return;
+    const incoming = await Promise.all(Array.from(list).map(async (f) => ({
+      name: ((f as File & { webkitRelativePath?: string }).webkitRelativePath || f.name).replace(/^\\/+/, ""),
+      language: languageFor(f.name),
+      content: await f.text(),
+    })));
+    setFiles((prev) => {
+      const names = new Set(prev.map((f) => f.name));
+      const unique = incoming.filter((f) => !names.has(f.name));
+      setSaved((savedState) => ({ ...savedState, ...Object.fromEntries(unique.map((f) => [f.name, f.content])) }));
+      if (unique[0]) { setActive(unique[0].name); setOpen((tabs) => [...tabs, ...unique.filter((f) => !tabs.includes(f.name)).map((f) => f.name)]); }
+      return [...prev, ...unique];
+    });
+    const importedFolders = incoming.flatMap((f) => {
+      const parts = f.name.split("/");
+      return parts.slice(0, -1).map((_, i) => parts.slice(0, i + 1).join("/"));
+    });
+    setFolders((prev) => [...new Set([...prev, ...importedFolders])]);
   };
 
   const runCommand = (raw: string) => {
@@ -307,8 +345,17 @@ export default function CodeWorkspace() {
 
         <aside className="cc-side">
           {panel === "files" && <>
-            <div className="cc-side-h"><span>Explorer</span><button onClick={addFile} title="New file" aria-label="New file"><Plus size={16} /></button></div>
+            <div className="cc-side-h"><span>Explorer</span><button onClick={() => setExplorerMenu((v) => !v)} title="Explorer actions" aria-label="Explorer actions"><MoreHorizontal size={19} /></button></div>
+            {explorerMenu && <div className="cc-explorer-menu" role="menu">
+              <button role="menuitem" onClick={() => { setExplorerMenu(false); addFile(); }}>New file</button>
+              <button role="menuitem" onClick={() => { setExplorerMenu(false); addFolder(); }}>New folder</button>
+              <button role="menuitem" onClick={() => { setExplorerMenu(false); filePickerRef.current?.click(); }}>Open file</button>
+              <button role="menuitem" onClick={() => { setExplorerMenu(false); folderPickerRef.current?.click(); }}>Open folder</button>
+            </div>}
+            <input ref={filePickerRef} type="file" multiple hidden onChange={(e) => { void importFiles(e.target.files); e.target.value = ""; }} />
+            <input ref={folderPickerRef} type="file" multiple hidden {...({ webkitdirectory: "", directory: "" } as React.InputHTMLAttributes<HTMLInputElement>)} onChange={(e) => { void importFiles(e.target.files); e.target.value = ""; }} />
             <div className="cc-folder">my-website</div>
+            {folders.map((folder) => <div className="cc-folder cc-folder-item" key={folder}><span>▸</span>{folder}</div>)}
             {files.map((f) => (
               <button key={f.name} className={`cc-file${active === f.name ? " act" : ""}`} onClick={() => openFile(f.name)}>
                 <i className={`ic ${f.language}`}>{f.language === "html" ? "</>" : f.language === "css" ? "#" : "JS"}</i>{f.name}{dirty(f.name) && <em>M</em>}
@@ -456,7 +503,7 @@ export default function CodeWorkspace() {
         .cc-act b{position:absolute;right:3px;top:3px;min-width:15px;height:15px;padding:0 4px;border-radius:8px;background:var(--red);font-size:10px;line-height:15px;text-align:center}
         .cc-act-end{margin-top:auto;display:flex;flex-direction:column;gap:4px}
         .cc-side{width:236px;flex:none;overflow:auto;background:var(--p1);border-right:1px solid var(--ln)}
-        .cc-side-h{height:40px;display:flex;align-items:center;justify-content:space-between;padding:0 14px;font:600 14px var(--serif)}.cc-side-h button{width:26px;height:26px;display:grid;place-items:center;border-radius:6px;color:var(--mu)}.cc-side-h button:hover{background:#ffffff0d;color:var(--tx)}
+        .cc-side-h{height:40px;display:flex;align-items:center;justify-content:space-between;padding:0 14px;font:600 14px var(--serif)}.cc-side-h button{width:26px;height:26px;display:grid;place-items:center;border-radius:6px;color:var(--mu)}.cc-side-h button:hover{background:#ffffff0d;color:var(--tx)}.cc-explorer-menu{position:absolute;z-index:20;left:260px;top:76px;width:176px;padding:5px;background:#292929;border:1px solid #ffffff20;border-radius:8px;box-shadow:0 12px 32px #0008}.cc-explorer-menu button{display:block;width:100%;padding:8px 10px;border-radius:5px;text-align:left;color:#ddd;font-size:12px}.cc-explorer-menu button:hover{background:#ffffff12;color:#fff}.cc-folder-item{display:flex;gap:7px;align-items:center;padding-left:22px;color:#c4c4c4}
         .cc-folder{padding:6px 14px;color:var(--mu);font-size:12px}
         .cc-file{width:100%;display:flex;align-items:center;gap:9px;height:30px;padding:0 14px 0 22px;text-align:left;color:#c4c4c4}.cc-file:hover{background:#ffffff08}.cc-file.act{background:#55555526;color:#fff}.cc-file em{margin-left:auto;color:var(--co);font:600 11px var(--mono)}
         .ic{display:inline-grid;place-items:center;flex:none;width:18px;height:18px;border:0;border-radius:0;background:transparent;font:700 10px var(--mono);font-style:normal;font-variant-ligatures:none;-webkit-font-smoothing:antialiased}.ic.html{color:#e34f26;font-size:11px;letter-spacing:-1px}.ic.css{color:#1572b6;font-size:15px}.ic.javascript{color:#f7df1e;font-size:10px}
