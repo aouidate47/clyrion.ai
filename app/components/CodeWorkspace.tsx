@@ -167,6 +167,7 @@ export default function CodeWorkspace() {
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [editorFontSize, setEditorFontSize] = useState("12px");
   const [sessionId, setSessionId] = useState("");
+  const [agentStatus, setAgentStatus] = useState("checking");
   const [projectLoaded, setProjectLoaded] = useState(false);
   const explorerRef = useRef<HTMLElement>(null);
   const filePickerRef = useRef<HTMLInputElement>(null);
@@ -210,7 +211,10 @@ export default function CodeWorkspace() {
   const hits = useMemo(() => {
     const q = query.trim().toLowerCase();
     if (!q) return [];
-    return files.flatMap((f) => f.content.split("\n").flatMap((text, i) => (text.toLowerCase().includes(q) ? [{ file: f.name, line: i + 1, text: text.trim() }] : []))).slice(0, 40);
+    return files.flatMap((f) => [
+      ...(f.name.toLowerCase().includes(q) ? [{ file: f.name, line: 1, text: `File name: ${f.name}` }] : []),
+      ...f.content.split("\\n").flatMap((text, i) => (text.toLowerCase().includes(q) ? [{ file: f.name, line: i + 1, text: text.trim() }] : [])),
+    ]).slice(0, 40);
   }, [files, query]);
 
   const update = (value: string) => setFiles((p) => p.map((f) => (f.name === active ? { ...f, content: value } : f)));
@@ -342,6 +346,9 @@ export default function CodeWorkspace() {
     setState(msg.id, "applied");
   };
 
+  useEffect(() => {
+    fetch("/api/chat").then((response) => response.json()).then((data) => setAgentStatus(data.configured ? "connected" : "not configured")).catch(() => setAgentStatus("offline"));
+  }, []);
   useEffect(() => {
     setSessionId(`cly-code-${crypto.randomUUID()}`);
     try {
@@ -559,7 +566,7 @@ export default function CodeWorkspace() {
         <span className="br"><GitBranch size={12} />main{changed.length > 0 && "*"}</span>
         <span className={errors ? "err" : ""}><CircleAlert size={12} />{diags.length} problem{diags.length === 1 ? "" : "s"}</span>
         <span className="gap" />
-        <span>Ln {cursor.ln}, Col {cursor.col}</span><span>Spaces: 2</span><span>UTF-8</span><span>{file.language}</span><span>Agent: connected</span>
+        <span>Ln {cursor.ln}, Col {cursor.col}</span><span>Spaces: 2</span><span>UTF-8</span><span>{file.language}</span><span>Agent: {agentStatus}</span>
       </footer>
 
       {palette && (
