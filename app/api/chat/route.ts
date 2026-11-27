@@ -10,6 +10,10 @@ type ChatRequest = {
   editedMessageId?: unknown;
 };
 
+export async function GET() {
+  return NextResponse.json({ configured: Boolean(process.env.N8N_WEBHOOK_URL && process.env.N8N_WEBHOOK_SECRET) });
+}
+
 export async function POST(request: NextRequest) {
   const webhookUrl = process.env.N8N_WEBHOOK_URL;
   const webhookSecret = process.env.N8N_WEBHOOK_SECRET;
