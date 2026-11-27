@@ -524,12 +524,18 @@ export default function ClyrionApp({ section }: { section: Section }) {
     window.localStorage.setItem("clyrion-messages", JSON.stringify(messages));
   }, [messages, isHydrated]);
 
+  // Keep the newest message fully visible after messages are added or edited.
+  // Use an immediate scroll after the DOM commit so a long response cannot leave
+  // the viewport halfway through because successive smooth scrolls were interrupted.
   useEffect(() => {
     const conversation = conversationRef.current;
-    if (!conversation) return;
-    conversation.scrollTo({ top: conversation.scrollHeight, behavior: "smooth" });
-    setShowScrollToBottom(false);
-  }, [messages]);
+    if (!conversation || !isHydrated) return;
+    const frame = window.requestAnimationFrame(() => {
+      conversation.scrollTop = conversation.scrollHeight;
+      setShowScrollToBottom(false);
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, [messages, isHydrated]);
 
   const handleConversationScroll = () => {
     const conversation = conversationRef.current;
@@ -1251,8 +1257,10 @@ Clyrion AI | Think clearly. Build what matters.`;
         .cl-main.is-chat-view{position:relative;gap:0}
         .cl-main.is-chat-view>.cl-topbar{position:absolute;top:0;left:0;right:0;z-index:90;height:54px;padding:0 4px;background:transparent;pointer-events:none}
         .cl-main.is-chat-view>.cl-topbar>*{pointer-events:auto}
-        .cl-main.is-chat-view>.cl-workspace{position:absolute;inset:0;padding:0 24px;background:transparent}
-        .cl-main.is-chat-view .cl-conversation{height:100%;padding:68px 4px 154px}
+        .cl-main.is-chat-view>.cl-workspace{position:absolute;inset:0;padding:0 24px;background:transparent;min-height:0;overflow:hidden}
+        .cl-main.is-chat-view .cl-conversation{position:absolute;inset:0;width:100%;height:auto;min-height:0;max-height:100%;padding:68px 4px 154px;overflow-y:auto;overflow-x:hidden;overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;pointer-events:auto}
+        /* Keep the header controls on phones; hide them only in laptop/desktop chat. */
+        @media(min-width:681px){.cl-main.is-chat-view .cl-top-right .cl-chat-menu-wrap{display:none}}
         .cl-main.is-chat-view .cl-composer-wrap{position:absolute;left:50%;bottom:0;z-index:8;transform:translateX(-50%);width:min(100%,680px);padding:8px 0 18px;pointer-events:none}
         .cl-main.is-chat-view .cl-composer,.cl-main.is-chat-view .cl-disclaimer{pointer-events:auto}
         .cl-main.is-chat-view .cl-composer{background:rgba(48,48,48,.94);-webkit-backdrop-filter:blur(28px) saturate(150%);backdrop-filter:blur(28px) saturate(150%)}
