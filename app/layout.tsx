@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
+import FirebaseAnalytics from "./components/FirebaseAnalytics";
 
 export const viewport: Viewport = {
   themeColor: [
@@ -18,5 +19,10 @@ export const metadata: Metadata = {
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  return <html lang="en"><body>{children}</body></html>;
+  return <html lang="en">
+    <body>
+      <FirebaseAnalytics />
+      {children}
+    </body>
+  </html>;
 }
