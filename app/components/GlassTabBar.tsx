@@ -17,6 +17,7 @@ export default function GlassTabBar() {
   const pathname = usePathname();
   const shouldReduceMotion = useReducedMotion();
   const [keyboardOpen, setKeyboardOpen] = useState(false);
+  const [inputFocused, setInputFocused] = useState(false);
 
   useEffect(() => {
     const viewport = window.visualViewport;
@@ -32,18 +33,37 @@ export default function GlassTabBar() {
       setKeyboardOpen(isEditing && viewportShrunk);
     };
 
+    const onFocusIn = (event: FocusEvent) => {
+      const target = event.target;
+      setInputFocused(target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement || (target instanceof HTMLElement && target.isContentEditable));
+    };
+    const onFocusOut = () => window.setTimeout(() => {
+      const target = document.activeElement;
+      setInputFocused(target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement || (target instanceof HTMLElement && target.isContentEditable));
+    }, 0);
+    document.addEventListener("focusin", onFocusIn);
+    document.addEventListener("focusout", onFocusOut);
     viewport.addEventListener("resize", updateKeyboardState);
     updateKeyboardState();
 
-    return () => viewport.removeEventListener("resize", updateKeyboardState);
+    return () => {
+      document.removeEventListener("focusin", onFocusIn);
+      document.removeEventListener("focusout", onFocusOut);
+      viewport.removeEventListener("resize", updateKeyboardState);
+    };
   }, []);
 
-  if (keyboardOpen) return null;
+  const hidden = keyboardOpen || inputFocused;
 
   return (
-    <nav
+    <motion.nav
       aria-label="Main navigation"
+      aria-hidden={hidden}
       className="pointer-events-none fixed inset-x-0 bottom-0 z-50 px-6 pb-[calc(env(safe-area-inset-bottom)+8px)] md:hidden"
+      initial={false}
+      animate={hidden ? { y: "120%", opacity: 0 } : { y: 0, opacity: 1 }}
+      transition={shouldReduceMotion ? { duration: 0 } : { duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+      style={{ pointerEvents: hidden ? "none" : "auto" }}
     >
       <div className="pointer-events-auto flex h-[58px] w-full items-center rounded-[29px] border border-[rgba(74,52,31,0.14)] bg-[#EEE5D7] p-1 shadow-[0_10px_32px_rgba(74,52,31,0.12)] backdrop-blur-xl backdrop-saturate-150 dark:border-white/10 dark:bg-[rgba(20,20,20,0.72)] dark:shadow-[0_12px_40px_rgba(0,0,0,0.5)]">
         {tabs.map(({ href, label, Icon }) => {
@@ -74,6 +94,6 @@ export default function GlassTabBar() {
           );
         })}
       </div>
-    </nav>
+    </motion.nav>
   );
 }
