@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
 
-export const viewport: Viewport = { themeColor: "#1e1e1e" };
+export const viewport: Viewport = { themeColor: "#000000" };
 
 export const metadata: Metadata = {
   title: "Clyrion AI — Your AI Workspace",
