@@ -2055,6 +2055,27 @@ Clyrion AI | Think clearly. Build what matters.`;
           }
         }
 
+        @media(max-width:767px){
+          .cl-app .cl-main.is-chat-view>.cl-topbar,
+          .cl-app .cl-main.is-sidebar-page>.cl-topbar{
+            box-sizing:border-box!important;
+            padding-top:calc(env(safe-area-inset-top) + 10px)!important;
+            height:calc(54px + env(safe-area-inset-top) + 10px)!important;
+            min-height:calc(54px + env(safe-area-inset-top) + 10px)!important;
+          }
+          .cl-app .cl-empty-logo{width:108px!important;height:108px!important;animation:cl-star-float 7s ease-in-out infinite}
+          .cl-app .cl-empty-suggestions{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;width:100%;max-width:560px;margin-top:20px}
+          .cl-app .cl-empty-suggestions a{
+            display:inline-flex;align-items:center;justify-content:center;min-height:38px;padding:0 14px;
+            border:1px solid rgba(74,52,31,.18);border-radius:999px;background:rgba(255,255,255,.48);
+            color:#514234;text-decoration:none;font-size:12px;font-weight:500;white-space:nowrap;
+            box-shadow:inset 0 1px 0 rgba(255,255,255,.75);
+          }
+          .cl-app .cl-empty-suggestions a:active{background:#EDE3D4}
+          .cl-app .cl-recent-empty{padding:4px 10px 10px;color:rgba(48,39,31,.48);font-size:12px}
+        }
+        @keyframes cl-star-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+        @media(prefers-reduced-motion:reduce){.cl-app .cl-empty-logo{animation:none!important}}
         /* Final mobile bottom-stack positioning. Keep this after all legacy composer rules. */
         @media(max-width:767px){
           html body .cl-app .cl-main.is-chat-view > footer.cl-composer-wrap{
@@ -2259,6 +2280,7 @@ Clyrion AI | Think clearly. Build what matters.`;
           <svg viewBox="0 0 16 16" aria-hidden="true" className={recentConversationsOpen ? "is-open" : ""}><path d="m5.5 3.5 4.5 4.5-4.5 4.5" /></svg>
         </button>
         {recentConversationsOpen && <div className="cl-recent" id="cl-recent-list">
+          {!sessionId && messages.length === 0 && <div className="cl-recent-empty">No chats yet</div>}
           <button type="button" onClick={() => openDemoConversation(DEMO_CONVERSATIONS.gettingStarted)}>Getting started with Clyrion</button>
           <button type="button" onClick={() => openDemoConversation(DEMO_CONVERSATIONS.projectIdeas)}>New project ideas</button>
           <button type="button" onClick={() => openDemoConversation(DEMO_CONVERSATIONS.research)}>Research and analysis</button>
@@ -2356,6 +2378,11 @@ Clyrion AI | Think clearly. Build what matters.`;
                 <div className="cl-empty">
                   <img className="cl-empty-logo" src="/clyrion-mark-red.svg" alt="Clyrion" />
                   <h1 className="cl-empty-title">{greeting}</h1>
+                  <nav className="cl-empty-suggestions" aria-label="Get started">
+                    <Link href="/code">Write code</Link>
+                    <Link href="/design">Design a post</Link>
+                    <Link href="/agents">Build an agent</Link>
+                  </nav>
                 </div>
               ) : messages.map((message, index) => message.role === "assistant" ? <div key={message.id || index} data-message-index={index} className="cl-message assistant"><AssistantMessage text={message.text} /><AssistantActions text={message.text} /></div> : <div key={message.id || index} data-message-index={index} className={`cl-user-message-wrap${pressedUserMessageIndex === index ? " is-pressed" : ""}${openUserMessageMenu === index ? " is-menu-open" : ""}${editingMessageIndex === index ? " is-editing" : ""}`}>
                 {editingMessageIndex === index ? <textarea className="cl-message user cl-inline-edit-textarea" aria-label="Edit your message" autoFocus rows={Math.max(1, editingDraft.split("\\n").length)} value={editingDraft} onChange={(event) => { setEditingDraft(event.target.value); const target = event.currentTarget; target.style.height = "auto"; target.style.height = `${target.scrollHeight}px`; }} onKeyDown={(event) => { if (event.key === "Enter" && !event.shiftKey) { event.preventDefault(); void saveEditedUserPrompt(); } if (event.key === "Escape") cancelEditUserPrompt(); }} /> : <div className="cl-message user" onPointerDown={(event) => { if (editingMessageIndex !== index && (event.pointerType !== "mouse" || event.button === 0)) startUserMessagePress(index); }} onPointerUp={endUserMessagePress} onPointerCancel={endUserMessagePress} onContextMenu={(event) => { event.preventDefault(); endUserMessagePress(); setPressedUserMessageIndex(index); setOpenUserMessageMenu(index); }}>{message.text}</div>}
