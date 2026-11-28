@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import MobileBottomNav from "./MobileBottomNav";
 import { useEffect, useRef, useState, type ComponentType, type ReactNode, type SVGProps } from "react";
 
 type Section = "workspace" | "chat" | "automation" | "models" | "agents" | "code" | "design" | "team";
@@ -2302,7 +2301,6 @@ Clyrion AI | Think clearly. Build what matters.`;
           </section>
         )}
       </main>
-      <MobileBottomNav />
       {isVoiceCall && <div className={`cl-call-screen is-${callStatus}`} role="dialog" aria-modal="true" aria-label="Clyrion live voice conversation">
         <div className="cl-call-aura" aria-hidden="true" />
         <div className="cl-call-top">
