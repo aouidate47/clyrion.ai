@@ -1677,6 +1677,65 @@ Clyrion AI | Think clearly. Build what matters.`;
         @media(max-width:767px){.cl-call-screen{padding-left:20px;padding-right:20px}.cl-call-stage{gap:24px}.cl-call-orb{width:min(42vw,150px)}.cl-call-transcripts{max-height:32vh}.cl-call-controls{gap:18px;padding-bottom:4px}}
         @media(prefers-reduced-motion:reduce){.cl-call-aura,.cl-call-orb,.cl-call-orb:before,.cl-call-orb:after{animation:none!important}}
       `}
+
+        /* Device-driven warm cream light theme */
+        @media (prefers-color-scheme: light) {
+          .cl-app{
+            color-scheme:light;
+            --bg:#F5EFE4;--side:#EDE4D5;--panel:#FBF7EF;--line:rgba(74,52,31,.13);
+            --text:#30271F;--red:#B41F1F;--red2:#A92A25;--blush:#8C3A32;
+            background:#F5EFE4!important;color:#30271F!important;
+          }
+          .cl-sidebar{background:#EDE4D5!important;border-color:rgba(74,52,31,.13)!important}
+          .cl-main,.cl-workspace,.cl-page,.cl-conversation{color:#30271F}
+          .cl-brand strong,.cl-page h1,.cl-card h2{color:#30271F!important}
+          .cl-collapse,.cl-brand-toggle,.cl-nav a,.cl-side-action,.cl-recent button,
+          .cl-profile,.cl-profile b,.cl-account-chevron,.cl-page-intro,.cl-card p,
+          .cl-card-tag,.cl-page-action,.cl-empty-title,.cl-empty p,.cl-message.assistant,
+          .cl-message-actions button,.cl-thinking-status,.cl-thinking-status span,
+          .cl-composer textarea,.cl-tool,.cl-voice-button,.cl-chat-action,
+          .cl-topbar,.cl-topbar button,.cl-disclaimer,.cl-chat-menu button,
+          .cl-user-prompt-menu button,.cl-account-menu button,.cl-attachment-menu button{
+            color:#30271F!important;
+          }
+          .cl-profile small,.cl-side-label,.cl-page-intro,.cl-card p,.cl-card-tag,
+          .cl-empty p,.cl-message-actions button,.cl-thinking-status,
+          .cl-disclaimer,.cl-composer textarea::placeholder{color:rgba(48,39,31,.58)!important}
+          .cl-new,.cl-nav a.active,.cl-nav a:hover,.cl-side-action:hover,.cl-recent button:hover,
+          .cl-profile:hover,.cl-profile[aria-expanded="true"],.cl-account-menu button:hover,
+          .cl-user-prompt-menu button:hover,.cl-chat-menu button:hover{
+            background:rgba(74,52,31,.07)!important;color:#30271F!important;
+          }
+          .cl-new{background:#E4D8C6!important}
+          .cl-account-menu,.cl-user-prompt-menu,.cl-chat-menu,.cl-attachment-menu{
+            background:rgba(250,246,237,.98)!important;border-color:rgba(74,52,31,.15)!important;
+            box-shadow:0 14px 38px rgba(67,47,27,.14)!important;
+          }
+          .cl-composer,.cl-main.is-chat-view .cl-composer,
+          .cl-main.is-chat-view .cl-composer:focus-within{
+            background:rgba(250,246,237,.96)!important;border-color:rgba(74,52,31,.18)!important;
+            color:#30271F!important;box-shadow:0 8px 26px rgba(67,47,27,.10)!important;
+          }
+          .cl-composer textarea{color:#30271F!important}
+          .cl-plus-button,.cl-voice-button,.cl-chat-action,.cl-mobile-toggle,
+          .cl-main.is-chat-view .cl-chat-menu-wrap .cl-chat-action,
+          .cl-main.is-chat-view .cl-mobile-toggle{
+            background:rgba(237,228,213,.72)!important;border-color:rgba(74,52,31,.16)!important;
+            color:#30271F!important;box-shadow:0 3px 12px rgba(67,47,27,.07)!important;
+          }
+          .cl-suggestions button,.cl-card,.cl-page-action{
+            background:#FBF7EF!important;border-color:rgba(74,52,31,.13)!important;color:#30271F!important;
+          }
+          .cl-suggestions button:hover,.cl-card:hover{background:#F0E7D8!important;color:#30271F!important}
+          .cl-message.user{color:#fff!important}
+          .cl-inline-edit-textarea{color:#30271F!important;background:#FBF7EF!important}
+          .cl-notice{color:#8C3A32!important}
+          .cl-call-screen{color:#fff!important}
+          .cl-code-block{color:#d6deeb!important}
+          .cl-main.is-chat-view .cl-composer:focus-within{box-shadow:0 8px 26px rgba(67,47,27,.10),0 0 0 3px rgba(180,31,31,.08)!important}
+          .cl-app ::-webkit-scrollbar-thumb{background:rgba(74,52,31,.22)}
+          .cl-app *{scrollbar-color:rgba(74,52,31,.22) transparent}
+        }
 </style>
 
       <aside className="cl-sidebar">
