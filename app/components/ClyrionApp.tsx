@@ -1412,7 +1412,7 @@ Clyrion AI | Think clearly. Build what matters.`;
         .cl-main.is-chat-view .cl-tool,.cl-main.is-chat-view .cl-voice-button{min-width:36px;min-height:36px;display:grid;place-items:center}
         @media(min-width:640px){.cl-main.is-chat-view>.cl-composer-wrap{padding-bottom:max(32px,env(safe-area-inset-bottom))!important}}
         @media(max-width:767px){.cl-main.is-chat-view>.cl-composer-wrap{padding-bottom:max(24px,env(safe-area-inset-bottom))!important}.cl-main.is-chat-view .cl-composer-inner{padding:0 16px!important}}
-      `; only the composer receives horizontal inset. */
+        /* only the composer receives horizontal inset. */
 .cl-ambient-glow{position:fixed!important;inset-inline:0!important;left:0!important;right:0!important;bottom:0!important;width:100vw!important;height:65vh!important;margin:0!important;padding:0!important;max-width:none!important;z-index:0!important;pointer-events:none!important;user-select:none!important;background-repeat:no-repeat!important}
 .cl-main.is-chat-view>.cl-composer-wrap{position:relative!important;z-index:10!important;width:100%!important;max-width:none!important;margin:0!important;padding:0 0 max(24px,env(safe-area-inset-bottom))!important;background:transparent!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 .cl-main.is-chat-view .cl-composer-inner{position:relative!important;z-index:10!important;width:100%!important;max-width:672px!important;margin:0 auto!important;padding:0 16px!important;background:transparent!important}
