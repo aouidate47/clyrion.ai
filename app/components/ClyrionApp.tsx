@@ -1392,7 +1392,7 @@ Clyrion AI | Think clearly. Build what matters.`;
         }
 
         /* Chat uses a viewport-height flex layout; the footer owns the safe area and cannot cover messages. */
-        .cl-app{position:relative;overflow:hidden;background:#000000}
+        .cl-app{overflow:hidden;background:#000000}
         .cl-main.is-chat-view{height:100%;min-height:0;background:transparent}
         .cl-main.is-chat-view>.cl-topbar{position:relative!important;inset:auto!important;top:auto;left:auto;right:auto;flex:0 0 54px;height:54px;min-height:54px}
         .cl-main.is-chat-view>.cl-workspace{position:relative!important;inset:auto!important;flex:1 1 0;min-height:0;height:auto;overflow-x:hidden;overflow-y:auto}
