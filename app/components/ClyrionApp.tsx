@@ -1329,7 +1329,6 @@ Clyrion AI | Think clearly. Build what matters.`;
 
         /* Main column */
         .cl-main{position:relative;min-width:0;flex:1;display:flex;flex-direction:column;gap:12px;height:100%;min-height:0;overflow:hidden;background:transparent}
-        .cl-ambient-glow{position:fixed!important;inset-inline:0!important;left:0!important;right:0!important;bottom:0!important;width:100%!important;height:65vh!important;margin:0!important;padding:0!important;max-width:none!important;z-index:0!important;pointer-events:none!important;user-select:none!important;will-change:opacity;background-repeat:no-repeat!important;}
         .cl-topbar{position:relative;z-index:10;height:44px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 4px}
         .cl-top-left{display:flex;align-items:center;gap:12px}
         .cl-mobile-toggle{display:none}
@@ -1650,28 +1649,15 @@ Clyrion AI | Think clearly. Build what matters.`;
         @media(min-width:640px){.cl-main.is-chat-view>.cl-composer-wrap{padding-bottom:max(32px,env(safe-area-inset-bottom))!important}}
         @media(max-width:767px){.cl-main.is-chat-view>.cl-composer-wrap{padding-bottom:max(24px,env(safe-area-inset-bottom))!important}.cl-main.is-chat-view .cl-composer-inner{padding:0 16px!important}}
         /* only the composer receives horizontal inset. */
-.cl-ambient-glow{position:fixed!important;inset-inline:0!important;left:0!important;right:0!important;bottom:0!important;width:100vw!important;height:65vh!important;margin:0!important;padding:0!important;max-width:none!important;z-index:0!important;pointer-events:none!important;user-select:none!important;background-repeat:no-repeat!important}
 .cl-main.is-chat-view>.cl-composer-wrap{position:relative!important;z-index:10!important;width:100%!important;max-width:none!important;margin:0!important;padding:0 0 max(24px,env(safe-area-inset-bottom))!important;background:transparent!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 .cl-main.is-chat-view .cl-composer-inner{position:relative!important;z-index:10!important;width:100%!important;max-width:672px!important;margin:0 auto!important;padding:0 16px!important;background:transparent!important}
 @media(min-width:640px){.cl-main.is-chat-view>.cl-composer-wrap{padding-bottom:max(32px,env(safe-area-inset-bottom))!important}}
 
-/* Final chat glow + composer spacing: viewport-wide container with a softly animated inner light layer. */
-.cl-ambient-glow{position:fixed!important;inset:auto -12% -12% -12%!important;top:auto!important;width:124%!important;height:77vh!important;margin:0!important;padding:0!important;max-width:none!important;min-width:0!important;z-index:0!important;pointer-events:none!important;user-select:none!important;overflow:visible!important;background:none!important;filter:none!important}
-.cl-ambient-glow::before{content:"";position:absolute;inset:0;background-image:radial-gradient(ellipse 82% 72% at 78% 88%,rgba(248,113,113,.48) 0%,rgba(220,38,38,.24) 55%,transparent 82%),radial-gradient(ellipse 145% 86% at 50% 100%,rgba(239,68,68,.58) 0%,rgba(185,28,28,.32) 50%,transparent 85%);background-repeat:no-repeat;background-size:115% 115%;background-position:50% 50%;will-change:transform,background-position,opacity;transform:translate3d(-2.5%,1.5%,0) scale(1.02);animation:redGlowDrift 8s ease-in-out infinite alternate;pointer-events:none}
-.cl-ambient-glow.is-sending::before{animation-duration:4s}
-@keyframes redGlowDrift{0%{transform:translate3d(-3.5%,2%,0) scale(1.02);background-position:42% 56%;opacity:.78}50%{transform:translate3d(2.5%,-1.5%,0) scale(1.08);background-position:58% 44%;opacity:1}100%{transform:translate3d(-1.5%,-2.5%,0) scale(1.04);background-position:48% 40%;opacity:.86}}
 .cl-main.is-chat-view>.cl-composer-wrap{position:relative!important;z-index:10!important;inset:auto!important;width:100%!important;max-width:none!important;margin:0!important;padding:0 0 max(1.5rem,env(safe-area-inset-bottom))!important;background:transparent!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 .cl-main.is-chat-view .cl-composer-inner{position:relative!important;z-index:10!important;width:100%!important;max-width:672px!important;margin:0 auto!important;padding:0 16px!important;background:transparent!important;box-sizing:border-box!important}
 .cl-main.is-chat-view .cl-composer{background:rgba(23,23,23,.75)!important;-webkit-backdrop-filter:blur(12px) saturate(150%)!important;backdrop-filter:blur(12px) saturate(150%)!important}
 @media(min-width:640px){.cl-main.is-chat-view>.cl-composer-wrap{padding-bottom:2rem!important}}
 
-        /* Extend only the chat pane through the app shell's 12px padding and flex gap; keep the sidebar untouched. */
-        .cl-main.is-chat-view{height:calc(100% + 24px)!important;margin:-12px!important;min-height:0!important;background:transparent!important}
-        /* Keep the ambient glow pane-sized and clipped; it must not extend under the sidebar. */
-        .cl-main.is-chat-view>.cl-ambient-glow{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;margin:0!important;padding:0!important;max-width:none!important;min-width:0!important;overflow:hidden!important;z-index:0!important;pointer-events:none!important;background:transparent!important;border:0!important;box-shadow:none!important;filter:none!important}
-        .cl-main.is-chat-view>.cl-ambient-glow::before{content:"";position:absolute;inset:-18% -12% -8%;background:radial-gradient(ellipse 88% 68% at 50% 100%,rgba(185,28,28,.58) 0%,rgba(185,28,28,.30) 38%,transparent 76%),radial-gradient(ellipse 48% 46% at 82% 82%,rgba(248,75,75,.36) 0%,transparent 72%),radial-gradient(ellipse 48% 46% at 18% 86%,rgba(220,38,38,.28) 0%,transparent 74%);background-repeat:no-repeat;will-change:transform,opacity;animation:cl-chat-glow-dance 7.5s ease-in-out infinite alternate;pointer-events:none}
-        @keyframes cl-chat-glow-dance{0%{transform:translate3d(-2.5%,1.5%,0) scale(1.02);opacity:.72}50%{transform:translate3d(2.5%,-1%,0) scale(1.09);opacity:1}100%{transform:translate3d(-1%,-2%,0) scale(1.04);opacity:.82}}
-        .cl-main.is-chat-view>.cl-ambient-glow.opacity-0::before{animation-play-state:paused}
         .cl-main.is-chat-view>.cl-composer-wrap{padding-bottom:max(28px,env(safe-area-inset-bottom))!important}
         @media(max-width:767px){.cl-main.is-chat-view>.cl-composer-wrap{padding-bottom:max(30px,env(safe-area-inset-bottom))!important}.cl-main.is-chat-view .cl-composer-inner{padding:0 16px!important}}
         /* Full-screen Gemini Live call and reactive red edge aura. */
@@ -1689,7 +1675,7 @@ Clyrion AI | Think clearly. Build what matters.`;
         .cl-call-transcripts{width:100%;max-height:min(34vh,260px);overflow-y:auto;display:flex;flex-direction:column;gap:12px;padding:0 4px;mask-image:linear-gradient(to bottom,transparent 0%,#000 10%,#000 100%)}.cl-call-transcript{width:100%;text-align:center}.cl-call-transcript>span{display:block;margin-bottom:5px;color:rgba(255,255,255,.46);font-size:10px;font-weight:600;letter-spacing:.16em;text-transform:uppercase}.cl-call-transcript p{margin:0;color:rgba(255,255,255,.82);font-size:14px;line-height:1.55;overflow-wrap:anywhere}.cl-call-transcript.assistant p{color:#fff}
         .cl-call-controls{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;gap:16px;width:100%;padding-top:8px}.cl-call-control{width:54px;height:54px;flex:none;display:grid;place-items:center;border-radius:50%;border:1px solid rgba(255,255,255,.14);background:rgba(34,34,34,.82);color:#fff;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);transition:transform .18s,background .18s}.cl-call-control:active{transform:scale(.94)}.cl-call-control svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.cl-call-control.is-muted{background:rgba(85,85,85,.88)}.cl-call-control.is-end{width:60px;height:60px;background:#dc2626;border-color:#dc2626;color:#fff;box-shadow:0 6px 26px rgba(220,38,38,.32)}
         @media(max-width:767px){.cl-call-screen{padding-left:20px;padding-right:20px}.cl-call-stage{gap:24px}.cl-call-orb{width:min(42vw,150px)}.cl-call-transcripts{max-height:32vh}.cl-call-controls{gap:18px;padding-bottom:4px}}
-        @media(prefers-reduced-motion:reduce){.cl-call-aura,.cl-call-orb,.cl-call-orb:before,.cl-call-orb:after,.cl-main.is-chat-view>.cl-ambient-glow:before{animation:none!important}}
+        @media(prefers-reduced-motion:reduce){.cl-call-aura,.cl-call-orb,.cl-call-orb:before,.cl-call-orb:after{animation:none!important}}
       `}
 </style>
 
@@ -1748,7 +1734,6 @@ Clyrion AI | Think clearly. Build what matters.`;
         </div>
       </aside>
       <main className={`cl-main${isChatView ? " is-chat-view" : ""}${section === "models" || section === "agents" || section === "automation" || section === "team" ? " is-sidebar-page" : ""}`} onClick={(event) => { if (mobileOpen) setMobileOpen(false); if (!(event.target as HTMLElement).closest(".cl-attachment-wrap")) setAttachmentMenuOpen(false); }}>
-        {isChatView && <div aria-hidden="true" className={`cl-ambient-glow transition-opacity duration-700${isHydrated && (messages.length === 0 || isSending) ? " opacity-100" : " opacity-0"}`} /> }
         <header className="cl-topbar">
           <div className="cl-top-left">
             {!mobileOpen && <button type="button" className="cl-mobile-toggle" onClick={(event) => { event.stopPropagation(); setMobileOpen(true); setCollapsed(false); }} aria-label="Open sidebar" title="Open sidebar"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3.5" y="4" width="17" height="16" rx="2"/><path d="M9 4v16M13 8h4M13 12h4M13 16h4"/></svg></button>}
