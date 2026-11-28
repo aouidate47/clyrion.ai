@@ -1678,7 +1678,10 @@ Clyrion AI | Think clearly. Build what matters.`;
         @media(prefers-reduced-motion:reduce){.cl-call-aura,.cl-call-orb,.cl-call-orb:before,.cl-call-orb:after{animation:none!important}}
       `}
 
-        /* Device-driven warm cream light theme */
+        </style>
+
+      <style jsx global>{`
+/* Device-driven warm cream light theme */
         @media (prefers-color-scheme: light) {
           .cl-app{
             color-scheme:light;
@@ -1736,7 +1739,7 @@ Clyrion AI | Think clearly. Build what matters.`;
           .cl-app ::-webkit-scrollbar-thumb{background:rgba(74,52,31,.22)}
           .cl-app *{scrollbar-color:rgba(74,52,31,.22) transparent}
         }
-</style>
+      `}</style>
 
       <aside className="cl-sidebar">
         <div className="cl-brand">
