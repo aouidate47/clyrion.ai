@@ -2087,21 +2087,74 @@ Clyrion AI | Think clearly. Build what matters.`;
           .cl-app .cl-main.is-chat-view .cl-composer-inner{padding-bottom:calc(94px + env(safe-area-inset-bottom))!important}
           .cl-app .cl-main:not(.is-chat-view){padding-bottom:calc(82px + env(safe-area-inset-bottom))!important}
         }
-        /* Push fixed mobile controls with the main screen when the sidebar opens. */
+        /* Mobile drawer: keep the app viewport-sized and translate the whole main canvas. */
         @media(max-width:767px){
-          .cl-app .cl-main.is-chat-view > footer.cl-composer-wrap{
-            transition:left .3s ease-in-out,right .3s ease-in-out,width .3s ease-in-out!important;
+          html body .cl-app{
+            overflow:hidden!important;
+            overscroll-behavior:none!important;
           }
-          body:has(.cl-app.mobile-open) .cl-app .cl-main.is-chat-view > footer.cl-composer-wrap{
-            left:min(68vw,280px)!important;
+          html body .cl-app .cl-sidebar{
+            position:absolute!important;
+            top:-8px!important;
+            left:-8px!important;
+            bottom:auto!important;
+            height:100dvh!important;
+            z-index:80!important;
+            transition:width .3s ease,flex-basis .3s ease!important;
+          }
+          html body .cl-app.mobile-open .cl-sidebar{
+            width:min(68vw,280px)!important;
+            flex-basis:min(68vw,280px)!important;
+          }
+          html body .cl-app .cl-main{
+            position:absolute!important;
+            top:-8px!important;
+            left:-8px!important;
+            width:100vw!important;
+            max-width:100vw!important;
+            height:100dvh!important;
+            min-width:100vw!important;
+            flex:0 0 100vw!important;
+            transform:translateX(0)!important;
+            transition:transform .3s ease-in-out!important;
+            overflow:hidden!important;
+          }
+          html body .cl-app.mobile-open .cl-main{
+            transform:translateX(min(68vw,280px))!important;
+          }
+          html body .cl-app.mobile-open > .cl-mobile-dismiss{
+            display:block!important;
+          }
+          html body .cl-app > .cl-mobile-dismiss{
+            display:none;
+            position:fixed!important;
+            top:0!important;
             right:0!important;
-            width:auto!important;
+            bottom:0!important;
+            left:min(68vw,280px)!important;
+            width:calc(100vw - min(68vw,280px))!important;
+            height:100dvh!important;
+            margin:0!important;
+            padding:0!important;
+            border:0!important;
+            border-radius:0!important;
+            background:transparent!important;
+            z-index:70!important;
+            cursor:pointer!important;
+            touch-action:manipulation!important;
+          }
+          body:has(.cl-app.mobile-open){
+            overflow-x:hidden!important;
           }
           body:has(.cl-app.mobile-open) nav[aria-label="Main navigation"]{
-            left:min(68vw,280px)!important;
-            right:0!important;
-            width:auto!important;
-            transition:left .3s ease-in-out,right .3s ease-in-out,width .3s ease-in-out!important;
+            left:0!important;
+            right:auto!important;
+            width:100%!important;
+            transform:translateX(min(68vw,280px))!important;
+            transition:transform .3s ease-in-out!important;
+          }
+          html body .cl-app .cl-main.is-chat-view > footer.cl-composer-wrap{
+            transition:transform .3s ease-in-out!important;
           }
         }
       `}</style>
@@ -2166,6 +2219,14 @@ Clyrion AI | Think clearly. Build what matters.`;
           </div>
         </div>
       </aside>
+      {mobileOpen && (
+        <button
+          type="button"
+          className="cl-mobile-dismiss"
+          aria-label="Close sidebar"
+          onClick={() => setMobileOpen(false)}
+        />
+      )}
       <main className={`cl-main${isChatView ? " is-chat-view" : ""}${section === "models" || section === "agents" || section === "automation" || section === "design" || section === "team" ? " is-sidebar-page" : ""}`} onClick={(event) => { if (mobileOpen) setMobileOpen(false); if (!(event.target as HTMLElement).closest(".cl-attachment-wrap")) setAttachmentMenuOpen(false); }}>
         <header className="cl-topbar">
           <div className="cl-top-left">
