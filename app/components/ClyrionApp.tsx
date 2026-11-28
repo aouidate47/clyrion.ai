@@ -1093,7 +1093,7 @@ Clyrion AI | Think clearly. Build what matters.`;
 
         /* Main column */
         .cl-main{position:relative;min-width:0;flex:1;display:flex;flex-direction:column;gap:12px;height:100%;min-height:0;overflow:hidden;background:transparent}
-        .cl-ambient-glow{position:absolute;inset-inline:0;bottom:0;height:62vh;z-index:0;pointer-events:none;user-select:none;will-change:opacity;}
+        .cl-ambient-glow{position:fixed!important;inset-inline:0!important;left:0!important;right:0!important;bottom:0!important;width:100%!important;height:65vh!important;margin:0!important;padding:0!important;max-width:none!important;z-index:0!important;pointer-events:none!important;user-select:none!important;will-change:opacity;background-repeat:no-repeat!important;}
         .cl-topbar{position:relative;z-index:10;height:44px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 4px}
         .cl-top-left{display:flex;align-items:center;gap:12px}
         .cl-mobile-toggle{display:none}
@@ -1412,7 +1412,13 @@ Clyrion AI | Think clearly. Build what matters.`;
         .cl-main.is-chat-view .cl-tool,.cl-main.is-chat-view .cl-voice-button{min-width:36px;min-height:36px;display:grid;place-items:center}
         @media(min-width:640px){.cl-main.is-chat-view>.cl-composer-wrap{padding-bottom:max(32px,env(safe-area-inset-bottom))!important}}
         @media(max-width:767px){.cl-main.is-chat-view>.cl-composer-wrap{padding-bottom:max(24px,env(safe-area-inset-bottom))!important}.cl-main.is-chat-view .cl-composer-inner{padding:0 16px!important}}
-      `}</style>
+      `}
+/* Edge-to-edge ambient glow; only the composer receives horizontal inset. */
+.cl-ambient-glow{position:fixed!important;inset-inline:0!important;left:0!important;right:0!important;bottom:0!important;width:100vw!important;height:65vh!important;margin:0!important;padding:0!important;max-width:none!important;z-index:0!important;pointer-events:none!important;user-select:none!important;background-repeat:no-repeat!important}
+.cl-main.is-chat-view>.cl-composer-wrap{position:relative!important;z-index:10!important;width:100%!important;max-width:none!important;margin:0!important;padding:0 0 max(24px,env(safe-area-inset-bottom))!important;background:transparent!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+.cl-main.is-chat-view .cl-composer-inner{position:relative!important;z-index:10!important;width:100%!important;max-width:672px!important;margin:0 auto!important;padding:0 16px!important;background:transparent!important}
+@media(min-width:640px){.cl-main.is-chat-view>.cl-composer-wrap{padding-bottom:max(32px,env(safe-area-inset-bottom))!important}}
+</style>
 
       <aside className="cl-sidebar">
         <div className="cl-brand">
@@ -1469,7 +1475,7 @@ Clyrion AI | Think clearly. Build what matters.`;
         </div>
       </aside>
       <main className={`cl-main${isChatView ? " is-chat-view" : ""}`} onClick={(event) => { if (mobileOpen) setMobileOpen(false); if (!(event.target as HTMLElement).closest(".cl-attachment-wrap")) setAttachmentMenuOpen(false); }}>
-        {isChatView && <div aria-hidden="true" className={`cl-ambient-glow transition-opacity duration-500${messages.length === 0 || isSending ? " opacity-100" : " opacity-0"}`} style={{ background: "radial-gradient(ellipse 85% 65% at 82% 95%, rgba(248, 113, 113, 0.44) 0%, rgba(220, 38, 38, 0.20) 50%, transparent 75%), radial-gradient(ellipse 140% 75% at 55% 100%, rgba(239, 68, 68, 0.54) 0%, rgba(185, 28, 28, 0.28) 45%, transparent 78%)" }} /> }
+        {isChatView && <div aria-hidden="true" className={`cl-ambient-glow transition-opacity duration-500${messages.length === 0 || isSending ? " opacity-100" : " opacity-0"}`} style={{ background: "radial-gradient(ellipse 100% 75% at 85% 95%, rgba(248, 113, 113, 0.45) 0%, rgba(220, 38, 38, 0.22) 55%, transparent 82%), radial-gradient(ellipse 160% 85% at 50% 100%, rgba(239, 68, 68, 0.55) 0%, rgba(185, 28, 28, 0.30) 50%, transparent 85%)" }} /> }
         <header className="cl-topbar">
           <div className="cl-top-left">
             {!mobileOpen && <button type="button" className="cl-mobile-toggle" onClick={(event) => { event.stopPropagation(); setMobileOpen(true); setCollapsed(false); }} aria-label="Open sidebar" title="Open sidebar"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3.5" y="4" width="17" height="16" rx="2"/><path d="M9 4v16M13 8h4M13 12h4M13 16h4"/></svg></button>}
