@@ -1093,7 +1093,7 @@ Clyrion AI | Think clearly. Build what matters.`;
 
         /* Main column */
         .cl-main{position:relative;min-width:0;flex:1;display:flex;flex-direction:column;gap:12px;height:100%;min-height:0;overflow:hidden;background:transparent}
-        .cl-ambient-glow{position:absolute;inset-inline:0;bottom:0;height:45vh;z-index:0;pointer-events:none;user-select:none;filter:blur(55px);will-change:opacity;}
+        .cl-ambient-glow{position:absolute;inset-inline:0;bottom:0;height:62vh;z-index:0;pointer-events:none;user-select:none;will-change:opacity;}
         .cl-topbar{position:relative;z-index:10;height:44px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 4px}
         .cl-top-left{display:flex;align-items:center;gap:12px}
         .cl-mobile-toggle{display:none}
@@ -1215,7 +1215,7 @@ Clyrion AI | Think clearly. Build what matters.`;
 
         .cl-notice{width:min(100%,820px);margin:0 0 12px;padding:10px 14px;border-radius:10px;background:rgba(180,31,31,.1);border:1px solid rgba(228,91,85,.25);color:var(--blush);font-size:12px;line-height:1.5}
         .cl-composer-wrap{position:relative;z-index:10;width:min(100%,680px);flex:none;padding:8px 0 18px}
-        .cl-composer{position:relative;z-index:6;isolation:isolate;overflow:visible;display:flex;touch-action:manipulation;align-items:center;gap:7px;min-height:58px;padding:6px 9px;border:1px solid rgba(255,255,255,.14);border-radius:25px;background:rgba(23,23,23,.75);-webkit-backdrop-filter:blur(12px) saturate(150%);backdrop-filter:blur(12px) saturate(150%);box-shadow:0 8px 28px rgba(0,0,0,.2);cursor:text;transition:border-color .25s,background .25s,box-shadow .25s}
+        .cl-composer{position:relative;z-index:6;isolation:isolate;overflow:visible;display:flex;touch-action:manipulation;align-items:center;gap:7px;min-height:58px;padding:6px 9px;border:1px solid rgba(255,255,255,.14);border-radius:25px;background:rgba(23,23,23,.70);-webkit-backdrop-filter:blur(12px) saturate(150%);backdrop-filter:blur(12px) saturate(150%);box-shadow:0 8px 28px rgba(0,0,0,.2);cursor:text;transition:border-color .25s,background .25s,box-shadow .25s}
         .cl-composer:before{content:none}
         .cl-composer:after{content:none}
         .cl-composer>*{position:relative;z-index:1}
@@ -1460,7 +1460,7 @@ Clyrion AI | Think clearly. Build what matters.`;
         </div>
       </aside>
       <main className={`cl-main${isChatView ? " is-chat-view" : ""}`} onClick={(event) => { if (mobileOpen) setMobileOpen(false); if (!(event.target as HTMLElement).closest(".cl-attachment-wrap")) setAttachmentMenuOpen(false); }}>
-        {isChatView && <div aria-hidden="true" className={`cl-ambient-glow transition-opacity duration-500${messages.length === 0 || isSending ? " opacity-100" : " opacity-0"}`} style={{ background: "radial-gradient(ellipse 80% 65% at 65% 100%, rgba(239, 68, 68, 0.58) 0%, rgba(220, 38, 38, 0.34) 45%, transparent 75%), radial-gradient(ellipse 100% 55% at 35% 100%, rgba(220, 38, 38, 0.34) 0%, transparent 70%)" }} /> }
+        {isChatView && <div aria-hidden="true" className={`cl-ambient-glow transition-opacity duration-500${messages.length === 0 || isSending ? " opacity-100" : " opacity-0"}`} style={{ background: "radial-gradient(ellipse 85% 65% at 82% 95%, rgba(248, 113, 113, 0.44) 0%, rgba(220, 38, 38, 0.20) 50%, transparent 75%), radial-gradient(ellipse 140% 75% at 55% 100%, rgba(239, 68, 68, 0.54) 0%, rgba(185, 28, 28, 0.28) 45%, transparent 78%)" }} /> }
         <header className="cl-topbar">
           <div className="cl-top-left">
             {!mobileOpen && <button type="button" className="cl-mobile-toggle" onClick={(event) => { event.stopPropagation(); setMobileOpen(true); setCollapsed(false); }} aria-label="Open sidebar" title="Open sidebar"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3.5" y="4" width="17" height="16" rx="2"/><path d="M9 4v16M13 8h4M13 12h4M13 16h4"/></svg></button>}
