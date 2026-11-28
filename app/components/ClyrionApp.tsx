@@ -1460,7 +1460,7 @@ Clyrion AI | Think clearly. Build what matters.`;
         </div>
       </aside>
       <main className={`cl-main${isChatView ? " is-chat-view" : ""}`} onClick={(event) => { if (mobileOpen) setMobileOpen(false); if (!(event.target as HTMLElement).closest(".cl-attachment-wrap")) setAttachmentMenuOpen(false); }}>
-        {isChatView && <div aria-hidden="true" className={`cl-ambient-glow transition-opacity duration-500${messages.length === 0 || isSending ? " opacity-100" : " opacity-0"}`} style={{ background: "radial-gradient(ellipse 80% 65% at 65% 100%, rgba(220, 38, 38, 0.45) 0%, rgba(153, 27, 27, 0.22) 45%, transparent 75%), radial-gradient(ellipse 100% 55% at 35% 100%, rgba(185, 28, 28, 0.28) 0%, transparent 70%)" }} /> }
+        {isChatView && <div aria-hidden="true" className={`cl-ambient-glow transition-opacity duration-500${messages.length === 0 || isSending ? " opacity-100" : " opacity-0"}`} style={{ background: "radial-gradient(ellipse 80% 65% at 65% 100%, rgba(239, 68, 68, 0.58) 0%, rgba(220, 38, 38, 0.34) 45%, transparent 75%), radial-gradient(ellipse 100% 55% at 35% 100%, rgba(220, 38, 38, 0.34) 0%, transparent 70%)" }} /> }
         <header className="cl-topbar">
           <div className="cl-top-left">
             {!mobileOpen && <button type="button" className="cl-mobile-toggle" onClick={(event) => { event.stopPropagation(); setMobileOpen(true); setCollapsed(false); }} aria-label="Open sidebar" title="Open sidebar"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3.5" y="4" width="17" height="16" rx="2"/><path d="M9 4v16M13 8h4M13 12h4M13 16h4"/></svg></button>}
