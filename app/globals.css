@@ -136,7 +136,11 @@
 }
 
 
-/* Reserve the tab bar footprint so the composer remains 12px above it. */
-.cl-app .cl-composer-wrap {
-  margin-bottom: calc(92px + env(safe-area-inset-bottom)) !important;
+/* Pair the mobile composer with the 58px glass tab bar.
+   Composer bottom edge sits 12px above the bar; respect the safe area. */
+@media (max-width: 767px) {
+  .cl-app .cl-main.is-chat-view > .cl-composer-wrap {
+    margin-bottom: 0 !important;
+    padding-bottom: calc(env(safe-area-inset-bottom) + 80px) !important;
+  }
 }
