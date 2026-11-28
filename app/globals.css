@@ -133,3 +133,9 @@
 @media (prefers-color-scheme: dark) {
   :root { color-scheme: dark; }
 }
+
+
+/* Reserve the tab bar footprint so the composer remains 12px above it. */
+.cl-app .cl-composer-wrap {
+  margin-bottom: calc(92px + env(safe-area-inset-bottom)) !important;
+}
