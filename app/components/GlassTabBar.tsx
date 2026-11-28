@@ -23,7 +23,13 @@ export default function GlassTabBar() {
     if (!viewport) return;
 
     const updateKeyboardState = () => {
-      setKeyboardOpen(window.innerHeight - viewport.height > 150);
+      const activeElement = document.activeElement;
+      const isEditing =
+        activeElement instanceof HTMLInputElement ||
+        activeElement instanceof HTMLTextAreaElement ||
+        (activeElement instanceof HTMLElement && activeElement.isContentEditable);
+      const viewportShrunk = window.innerHeight - viewport.height > 150;
+      setKeyboardOpen(isEditing && viewportShrunk);
     };
 
     viewport.addEventListener("resize", updateKeyboardState);
