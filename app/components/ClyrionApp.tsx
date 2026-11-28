@@ -1403,6 +1403,15 @@ Clyrion AI | Think clearly. Build what matters.`;
           .cl-main.is-chat-view .cl-conversation{padding:14px 20px 28px}
           .cl-main.is-chat-view .cl-composer-inner{padding:8px 14px 10px}
         }
+        /* Floating composer layout and glass surface */
+        .cl-main.is-chat-view>.cl-composer-wrap{width:100%!important;max-width:none!important;margin:0!important;padding:0 0 max(24px,env(safe-area-inset-bottom))!important;background:transparent!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+        .cl-main.is-chat-view .cl-composer-inner{width:100%!important;max-width:672px!important;margin:0 auto!important;padding:0 16px!important;background:transparent!important}
+        .cl-main.is-chat-view .cl-composer{width:100%!important;min-height:58px!important;padding:10px 16px!important;gap:10px!important;border:1px solid rgba(255,255,255,.10)!important;border-radius:28px!important;background:rgba(23,23,23,.75)!important;-webkit-backdrop-filter:blur(12px) saturate(150%)!important;backdrop-filter:blur(12px) saturate(150%)!important;box-shadow:0 8px 28px rgba(0,0,0,.24)!important}
+        .cl-main.is-chat-view .cl-composer:focus-within{background:rgba(23,23,23,.82)!important;border-color:rgba(255,255,255,.18)!important;-webkit-backdrop-filter:blur(12px) saturate(150%)!important;backdrop-filter:blur(12px) saturate(150%)!important;box-shadow:0 10px 30px rgba(0,0,0,.28),0 0 0 3px rgba(180,31,31,.09)!important}
+        .cl-main.is-chat-view .cl-composer-tools,.cl-main.is-chat-view .cl-tools-left,.cl-main.is-chat-view .cl-tools-right{align-items:center!important;gap:10px!important}
+        .cl-main.is-chat-view .cl-tool,.cl-main.is-chat-view .cl-voice-button{min-width:36px;min-height:36px;display:grid;place-items:center}
+        @media(min-width:640px){.cl-main.is-chat-view>.cl-composer-wrap{padding-bottom:max(32px,env(safe-area-inset-bottom))!important}}
+        @media(max-width:767px){.cl-main.is-chat-view>.cl-composer-wrap{padding-bottom:max(24px,env(safe-area-inset-bottom))!important}.cl-main.is-chat-view .cl-composer-inner{padding:0 16px!important}}
       `}</style>
 
       <aside className="cl-sidebar">
