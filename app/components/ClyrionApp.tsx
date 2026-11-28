@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import MobileBottomNav from "./MobileBottomNav";
 import { useEffect, useRef, useState, type ComponentType, type ReactNode, type SVGProps } from "react";
 
 type Section = "workspace" | "chat" | "automation" | "models" | "agents" | "code" | "team";
@@ -1963,6 +1964,15 @@ Clyrion AI | Think clearly. Build what matters.`;
             background:transparent!important;border:0!important;box-shadow:none!important;color:#30271F!important;
           }
         }
+
+        /* Mobile-only product navigation: desktop sidebar remains unchanged. */
+        @media(max-width:767px){
+          .cl-app .cl-side-label.cl-recent-toggle[aria-controls="cl-workspace-nav"],
+          .cl-app #cl-workspace-nav{display:none!important}
+          .cl-app .cl-main.is-chat-view .cl-conversation{padding-bottom:170px!important}
+          .cl-app .cl-main.is-chat-view .cl-composer-inner{padding-bottom:calc(94px + env(safe-area-inset-bottom))!important}
+          .cl-app .cl-main:not(.is-chat-view){padding-bottom:calc(82px + env(safe-area-inset-bottom))!important}
+        }
       `}</style>
 
       <aside className="cl-sidebar">
@@ -2201,6 +2211,7 @@ Clyrion AI | Think clearly. Build what matters.`;
           </section>
         )}
       </main>
+      <MobileBottomNav />
       {isVoiceCall && <div className={`cl-call-screen is-${callStatus}`} role="dialog" aria-modal="true" aria-label="Clyrion live voice conversation">
         <div className="cl-call-aura" aria-hidden="true" />
         <div className="cl-call-top">
