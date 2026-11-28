@@ -1004,7 +1004,7 @@ Clyrion AI | Think clearly. Build what matters.`;
       const socket = callSocketRef.current;
       void Promise.all(message.toolCall.functionCalls.map(async (call: any) => {
         try {
-          const response = await fetch("/api/voice/action", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ workflow: call.name, payload: call.args || {} }) });
+          const response = await fetch("/api/voice/action", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ workflow: call.args?.workflow || call.name, payload: call.args?.payload || call.args || {} }) });
           const result = await response.json();
           return { id: call.id, name: call.name, response: response.ok ? { result } : { error: result.error || "Workflow unavailable." } };
         } catch { return { id: call.id, name: call.name, response: { error: "Could not reach the workflow service." } }; }
