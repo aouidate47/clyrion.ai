@@ -1919,6 +1919,24 @@ Clyrion AI | Think clearly. Build what matters.`;
             color:#30271F!important;
             box-shadow:0 3px 12px rgba(67,47,27,.08)!important;
           }
+          /* Match the composer plus button to the circular chat header controls exactly. */
+          .cl-app .cl-composer .cl-plus-button,
+          .cl-app .cl-chat-menu-wrap .cl-chat-action,
+          .cl-app .cl-chat-action{
+            background:rgba(237,228,213,.88)!important;
+            background-color:rgba(237,228,213,.88)!important;
+            background-image:none!important;
+            border:1px solid rgba(74,52,31,.18)!important;
+            color:#30271F!important;
+            box-shadow:0 3px 12px rgba(67,47,27,.08)!important;
+            -webkit-backdrop-filter:none!important;
+            backdrop-filter:none!important;
+          }
+          .cl-app .cl-composer .cl-plus-button:hover{
+            background:#E4D8C6!important;
+            background-color:#E4D8C6!important;
+            color:#30271F!important;
+          }
           .cl-app .cl-composer .cl-voice-button,
           .cl-app .cl-composer .cl-voice-button:hover{
             background:transparent!important;border:0!important;box-shadow:none!important;color:#30271F!important;
