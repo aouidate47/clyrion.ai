@@ -2055,6 +2055,30 @@ Clyrion AI | Think clearly. Build what matters.`;
           }
         }
 
+        /* Final mobile bottom-stack positioning. Keep this after all legacy composer rules. */
+        @media(max-width:767px){
+          html body .cl-app .cl-main.is-chat-view > footer.cl-composer-wrap{
+            position:fixed!important;
+            inset:auto 0 calc(78px + env(safe-area-inset-bottom)) 0!important;
+            z-index:60!important;
+            width:100vw!important;
+            max-width:none!important;
+            margin:0!important;
+            padding:0!important;
+            transform:none!important;
+            flex:none!important;
+            background:transparent!important;
+          }
+          html body .cl-app .cl-main.is-chat-view .cl-composer-inner{
+            position:relative!important;
+            width:100%!important;
+            max-width:672px!important;
+            margin:0 auto!important;
+            padding:0 24px!important;
+            box-sizing:border-box!important;
+          }
+        }
+
         /* Mobile-only product navigation: desktop sidebar remains unchanged. */
         @media(max-width:767px){
           .cl-app .cl-side-label.cl-recent-toggle[aria-controls="cl-workspace-nav"],
