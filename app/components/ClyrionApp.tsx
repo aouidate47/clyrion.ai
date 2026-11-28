@@ -1093,6 +1093,7 @@ Clyrion AI | Think clearly. Build what matters.`;
 
         /* Main column */
         .cl-main{min-width:0;flex:1;display:flex;flex-direction:column;gap:12px;height:100%;min-height:0;overflow:hidden}
+        .cl-ambient-glow{position:absolute;left:50%;bottom:-130px;transform:translateX(-50%);width:min(100%,900px);height:440px;z-index:0;pointer-events:none;user-select:none;background:radial-gradient(ellipse at 50% 70%,rgba(180,31,31,.22) 0%,rgba(180,31,31,.13) 28%,rgba(120,18,25,.08) 48%,transparent 72%),radial-gradient(ellipse at 28% 82%,rgba(150,22,32,.12) 0%,transparent 58%),radial-gradient(ellipse at 74% 78%,rgba(190,35,42,.1) 0%,transparent 56%);filter:blur(115px);will-change:opacity;}
         .cl-topbar{height:44px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 4px}
         .cl-top-left{display:flex;align-items:center;gap:12px}
         .cl-mobile-toggle{display:none}
@@ -1459,6 +1460,7 @@ Clyrion AI | Think clearly. Build what matters.`;
         </div>
       </aside>
       <main className={`cl-main${isChatView ? " is-chat-view" : ""}`} onClick={(event) => { if (mobileOpen) setMobileOpen(false); if (!(event.target as HTMLElement).closest(".cl-attachment-wrap")) setAttachmentMenuOpen(false); }}>
+        {isChatView && <div aria-hidden="true" className={`cl-ambient-glow pointer-events-none select-none transition-opacity duration-500${messages.length === 0 || isSending ? " opacity-100" : " opacity-0"}`} /> }
         <header className="cl-topbar">
           <div className="cl-top-left">
             {!mobileOpen && <button type="button" className="cl-mobile-toggle" onClick={(event) => { event.stopPropagation(); setMobileOpen(true); setCollapsed(false); }} aria-label="Open sidebar" title="Open sidebar"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3.5" y="4" width="17" height="16" rx="2"/><path d="M9 4v16M13 8h4M13 12h4M13 16h4"/></svg></button>}
