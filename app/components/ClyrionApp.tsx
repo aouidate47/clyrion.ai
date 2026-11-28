@@ -1920,24 +1920,44 @@ Clyrion AI | Think clearly. Build what matters.`;
             color:#30271F!important;
             box-shadow:0 3px 12px rgba(67,47,27,.08)!important;
           }
-          /* Match the composer plus button to the circular chat header controls exactly. */
-          .cl-app .cl-composer .cl-plus-button,
-          .cl-app .cl-chat-menu-wrap .cl-chat-action,
-          .cl-app .cl-chat-action{
+          /* Use one identical cream circle treatment for the plus and all chat-header icon buttons. */
+          .cl-app .cl-main.is-chat-view .cl-composer .cl-plus-button,
+          .cl-app .cl-main.is-chat-view .cl-chat-menu-wrap .cl-chat-action,
+          .cl-app .cl-main.is-chat-view .cl-chat-action,
+          .cl-app .cl-main.is-chat-view .cl-mobile-toggle{
+            box-sizing:border-box!important;
+            width:42px!important;height:42px!important;
+            min-width:42px!important;min-height:42px!important;
+            max-width:42px!important;max-height:42px!important;
+            border:1px solid rgba(74,52,31,.18)!important;
+            border-radius:50%!important;
             background:rgba(237,228,213,.88)!important;
             background-color:rgba(237,228,213,.88)!important;
             background-image:none!important;
-            border:1px solid rgba(74,52,31,.18)!important;
             color:#30271F!important;
             box-shadow:0 3px 12px rgba(67,47,27,.08)!important;
             -webkit-backdrop-filter:none!important;
             backdrop-filter:none!important;
           }
-          .cl-app .cl-composer .cl-plus-button:hover{
+          .cl-app .cl-main.is-chat-view .cl-composer .cl-plus-button:hover,
+          .cl-app .cl-main.is-chat-view .cl-chat-menu-wrap .cl-chat-action:hover,
+          .cl-app .cl-main.is-chat-view .cl-chat-action:hover,
+          .cl-app .cl-main.is-chat-view .cl-mobile-toggle:hover{
             background:#E4D8C6!important;
             background-color:#E4D8C6!important;
             color:#30271F!important;
           }
+          /* Keep the MY WORKSPACE disclosure chevron identical to the ALL chevron. */
+          .cl-app .cl-sidebar .cl-recent-toggle{
+            display:flex!important;align-items:center!important;justify-content:space-between!important;
+          }
+          .cl-app .cl-sidebar .cl-recent-toggle svg{
+            width:14px!important;height:14px!important;flex:none!important;
+            fill:none!important;stroke:currentColor!important;stroke-width:1.7!important;
+            stroke-linecap:round!important;stroke-linejoin:round!important;
+            transition:transform .16s ease!important;
+          }
+          .cl-app .cl-sidebar .cl-recent-toggle svg.is-open{transform:rotate(90deg)!important}
           .cl-app .cl-composer .cl-voice-button,
           .cl-app .cl-composer .cl-voice-button:hover{
             background:transparent!important;border:0!important;box-shadow:none!important;color:#30271F!important;
