@@ -21,15 +21,13 @@ export default function GlassTabBar() {
 
   useEffect(() => {
     const viewport = window.visualViewport;
-    if (!viewport) return;
-
     const updateKeyboardState = () => {
       const activeElement = document.activeElement;
       const isEditing =
         activeElement instanceof HTMLInputElement ||
         activeElement instanceof HTMLTextAreaElement ||
         (activeElement instanceof HTMLElement && activeElement.isContentEditable);
-      const viewportShrunk = window.innerHeight - viewport.height > 150;
+      const viewportShrunk = !!viewport && window.innerHeight - viewport.height > 150;
       setKeyboardOpen(isEditing && viewportShrunk);
     };
 
@@ -40,16 +38,17 @@ export default function GlassTabBar() {
     const onFocusOut = () => window.setTimeout(() => {
       const target = document.activeElement;
       setInputFocused(target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement || (target instanceof HTMLElement && target.isContentEditable));
+      updateKeyboardState();
     }, 0);
     document.addEventListener("focusin", onFocusIn);
     document.addEventListener("focusout", onFocusOut);
-    viewport.addEventListener("resize", updateKeyboardState);
+    viewport?.addEventListener("resize", updateKeyboardState);
     updateKeyboardState();
 
     return () => {
       document.removeEventListener("focusin", onFocusIn);
       document.removeEventListener("focusout", onFocusOut);
-      viewport.removeEventListener("resize", updateKeyboardState);
+      viewport?.removeEventListener("resize", updateKeyboardState);
     };
   }, []);
 
@@ -74,13 +73,13 @@ export default function GlassTabBar() {
               key={href}
               href={href}
               aria-current={active ? "page" : undefined}
-              className={`relative flex min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-[24px] px-1 py-1 font-['Inter',sans-serif] text-[11px] font-semibold leading-none transition-colors duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-[#30271F] dark:focus-visible:outline-white ${active ? "text-[#30271F] dark:text-white" : "text-[rgba(48,39,31,0.58)] dark:text-white/55"}`}
+              className={`relative flex min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-[24px] px-1 py-1 font-['Inter',sans-serif] text-[11px] font-semibold leading-none transition-colors duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-[#30271F] dark:focus-visible:outline-white ${active ? "text-[#30271F] dark:text-white" : "text-[#5A4938] dark:text-white/65"}`}
             >
               {active && (
                 <motion.span
                   layoutId="tab-capsule"
                   aria-hidden="true"
-                  className="absolute inset-0 rounded-[24px] border border-[rgba(115,115,115,0.28)] bg-[linear-gradient(145deg,rgba(255,255,255,0.62),rgba(155,155,155,0.22))] shadow-[inset_0_1px_1px_rgba(255,255,255,0.72),0_2px_8px_rgba(70,70,70,0.10)] backdrop-blur-md dark:border-white/15 dark:bg-[linear-gradient(145deg,rgba(150,150,150,0.24),rgba(70,70,70,0.36))] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.12),0_2px_10px_rgba(0,0,0,0.2)]"
+                  className="absolute inset-0 rounded-[24px] border border-[rgba(116,86,57,0.18)] bg-[linear-gradient(145deg,rgba(255,255,255,0.78),rgba(238,229,215,0.68))] shadow-[inset_0_1px_1px_rgba(255,255,255,0.88),0_2px_8px_rgba(92,66,42,0.08)] backdrop-blur-md dark:border-white/15 dark:bg-[linear-gradient(145deg,rgba(150,150,150,0.24),rgba(70,70,70,0.36))] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.12),0_2px_10px_rgba(0,0,0,0.2)]"
                   transition={
                     shouldReduceMotion
                       ? { duration: 0 }
