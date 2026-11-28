@@ -24,12 +24,28 @@ type SpeechRecognitionWindow = Window & {
   webkitSpeechRecognition?: new () => SpeechRecognitionLike;
 };
 
-function getFounderGreeting() {
+type UserProfile = "Founder" | "Developer" | "Student" | "Business Owner" | "Designer" | "Marketer" | "Creator" | "Researcher" | "Freelancer" | "Professional" | "Other";
+
+const USER_PROFILES: { name: UserProfile; description: string; initials: string }[] = [
+  { name: "Founder", description: "Building a company or turning an idea into reality.", initials: "F" },
+  { name: "Developer", description: "Writing code, building products and solving technical problems.", initials: "D" },
+  { name: "Student", description: "Learning, studying and developing new skills.", initials: "S" },
+  { name: "Business Owner", description: "Running a business, team or day-to-day operations.", initials: "B" },
+  { name: "Designer", description: "Creating visual experiences, products and interfaces.", initials: "De" },
+  { name: "Marketer", description: "Growing brands, reaching audiences and shaping campaigns.", initials: "M" },
+  { name: "Creator", description: "Making content, stories, media or original work.", initials: "C" },
+  { name: "Researcher", description: "Exploring ideas, analyzing information and finding answers.", initials: "R" },
+  { name: "Freelancer", description: "Working independently across projects and clients.", initials: "Fr" },
+  { name: "Professional", description: "Using AI to support your work and everyday productivity.", initials: "P" },
+  { name: "Other", description: "A different role or a mix of several.", initials: "+" },
+];
+
+function getGreeting(profile: UserProfile) {
   const hour = new Date().getHours();
-  if (hour >= 5 && hour < 12) return "good morning founder";
-  if (hour >= 12 && hour < 18) return "good afternoon founder";
-  if (hour >= 18 && hour < 22) return "good evening founder";
-  return "hello, night owl";
+  if (hour >= 5 && hour < 12) return `good morning, ${profile.toLowerCase()}`;
+  if (hour >= 12 && hour < 18) return `good afternoon, ${profile.toLowerCase()}`;
+  if (hour >= 18 && hour < 22) return `good evening, ${profile.toLowerCase()}`;
+  return `good night, ${profile.toLowerCase()}`;
 }
 
 /* -------------------------------------------------------------------------- */
@@ -401,7 +417,10 @@ export default function ClyrionApp({ section }: { section: Section }) {
   const [isSlowThinking, setIsSlowThinking] = useState(false);
   const isSendingRef = useRef(false);
   const [showScrollToBottom, setShowScrollToBottom] = useState(false);
-  const [greeting, setGreeting] = useState("good morning founder");
+  const [greeting, setGreeting] = useState("good morning, founder");
+  const [userProfile, setUserProfile] = useState<UserProfile>("Founder");
+  const [profileLoaded, setProfileLoaded] = useState(false);
+  const [selectedProfile, setSelectedProfile] = useState<UserProfile>("Founder");
   const [isListening, setIsListening] = useState(false);
   const [isVoicePaused, setIsVoicePaused] = useState(false);
   const [isVoiceCall, setIsVoiceCall] = useState(false);
@@ -586,11 +605,34 @@ export default function ClyrionApp({ section }: { section: Section }) {
   }, []);
 
   useEffect(() => {
-    const updateGreeting = () => setGreeting(getFounderGreeting());
+    try {
+      const savedProfile = window.localStorage.getItem("clyrion-user-profile") as UserProfile | null;
+      if (savedProfile && USER_PROFILES.some((profile) => profile.name === savedProfile)) {
+        setUserProfile(savedProfile);
+        setSelectedProfile(savedProfile);
+      }
+    } catch {
+      // If storage is unavailable, keep the profile chooser available for this session.
+    } finally {
+      setProfileLoaded(true);
+    }
+  }, []);
+
+  useEffect(() => {
+    const updateGreeting = () => setGreeting(getGreeting(userProfile));
     updateGreeting();
     const interval = window.setInterval(updateGreeting, 60_000);
     return () => window.clearInterval(interval);
-  }, []);
+  }, [userProfile]);
+
+  const saveUserProfile = () => {
+    setUserProfile(selectedProfile);
+    try {
+      window.localStorage.setItem("clyrion-user-profile", selectedProfile);
+    } catch {
+      // The selected profile still applies for this session if storage is blocked.
+    }
+  };
 
   useEffect(() => {
     try {
@@ -1267,6 +1309,41 @@ Clyrion AI | Think clearly. Build what matters.`;
       setIsSending(false);
     }
   };
+
+  if (!profileLoaded) {
+    return <div className="cl-onboarding-loading" aria-label="Loading your workspace"><img src="/clyrion-mark-red.svg" alt="Clyrion" /></div>;
+  }
+
+  if (!window.localStorage.getItem("clyrion-user-profile")) {
+    return (
+      <main className="cl-onboarding-screen">
+        <div className="cl-onboarding-brand"><img src="/clyrion-mark-red.svg" alt="Clyrion" /><span>Clyrion</span></div>
+        <section className="cl-onboarding-content" aria-labelledby="cl-onboarding-title">
+          <div className="cl-onboarding-eyebrow">LET’S PERSONALIZE YOUR WORKSPACE</div>
+          <h1 id="cl-onboarding-title">Which card describes you?</h1>
+          <p className="cl-onboarding-subtitle">Choose the role that best fits you. We’ll use it to make your Clyrion experience feel more personal.</p>
+          <div className="cl-profile-grid" role="radiogroup" aria-label="Choose your role">
+            {USER_PROFILES.map((profile) => (
+              <button
+                key={profile.name}
+                type="button"
+                role="radio"
+                aria-checked={selectedProfile === profile.name}
+                className={`cl-profile-card ${selectedProfile === profile.name ? "is-selected" : ""}`}
+                onClick={() => setSelectedProfile(profile.name)}
+              >
+                <span className="cl-profile-mark" aria-hidden="true">{profile.initials}</span>
+                <span className="cl-profile-copy"><strong>{profile.name}</strong><small>{profile.description}</small></span>
+                <span className="cl-profile-check" aria-hidden="true">{selectedProfile === profile.name ? "✓" : ""}</span>
+              </button>
+            ))}
+          </div>
+          <button type="button" className="cl-onboarding-continue" onClick={saveUserProfile}>Continue <span aria-hidden="true">→</span></button>
+          <p className="cl-onboarding-footnote">You can change this later in your profile.</p>
+        </section>
+      </main>
+    );
+  }
 
   return (
     <div className={`cl-app ${collapsed ? "is-collapsed" : ""} ${mobileOpen ? "mobile-open" : ""}`}>
