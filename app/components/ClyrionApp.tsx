@@ -362,6 +362,7 @@ export default function ClyrionApp({ section }: { section: Section }) {
   const [accountPage, setAccountPage] = useState<"settings" | "help" | "admin" | null>(null);
   const [conversationMenuOpen, setConversationMenuOpen] = useState(false);
   const [recentConversationsOpen, setRecentConversationsOpen] = useState(false);
+  const [workspaceNavOpen, setWorkspaceNavOpen] = useState(true);
   const conversationMenuRef = useRef<HTMLDivElement>(null);
   const [conversationSearchOpen, setConversationSearchOpen] = useState(false);
   const [conversationSearch, setConversationSearch] = useState("");
@@ -1961,14 +1962,17 @@ Clyrion AI | Think clearly. Build what matters.`;
           )}
         </div>
         <button type="button" className="cl-new" onClick={startNewChat} aria-label="New chat" title="New chat"><span className="cl-plus">＋</span><span>New chat</span></button>
-        <div className="cl-side-label">MY WORKSPACE</div>
-        <nav className="cl-nav" aria-label="Workspace navigation">
+        <button type="button" className="cl-side-label cl-recent-toggle" onClick={() => setWorkspaceNavOpen((open) => !open)} aria-expanded={workspaceNavOpen} aria-controls="cl-workspace-nav">
+          <span>MY WORKSPACE</span>
+          <svg viewBox="0 0 16 16" aria-hidden="true" className={workspaceNavOpen ? "is-open" : ""}><path d="m5.5 3.5 4.5 4.5-4.5 4.5" /></svg>
+        </button>
+        {workspaceNavOpen && <nav className="cl-nav" id="cl-workspace-nav" aria-label="Workspace navigation">
           {navigation.map((item) => (
             <Link key={item.id} href={item.href} className={section === item.id ? "active" : ""} aria-current={section === item.id ? "page" : undefined} aria-label={item.label} title={item.label} onClick={() => setMobileOpen(false)}>
               <NavIcon name={item.icon} /><span>{item.label}</span>
             </Link>
           ))}
-        </nav>
+        </nav>}
         <button type="button" className="cl-side-label cl-recent-toggle" onClick={() => setRecentConversationsOpen((open) => !open)} aria-expanded={recentConversationsOpen} aria-controls="cl-recent-list">
           <span>ALL</span>
           <svg viewBox="0 0 16 16" aria-hidden="true" className={recentConversationsOpen ? "is-open" : ""}><path d="m5.5 3.5 4.5 4.5-4.5 4.5" /></svg>
