@@ -361,6 +361,7 @@ export default function ClyrionApp({ section }: { section: Section }) {
   const [accountMenuOpen, setAccountMenuOpen] = useState(false);
   const [accountPage, setAccountPage] = useState<"settings" | "help" | "admin" | null>(null);
   const [conversationMenuOpen, setConversationMenuOpen] = useState(false);
+  const [recentConversationsOpen, setRecentConversationsOpen] = useState(false);
   const conversationMenuRef = useRef<HTMLDivElement>(null);
   const [conversationSearchOpen, setConversationSearchOpen] = useState(false);
   const [conversationSearch, setConversationSearch] = useState("");
@@ -1277,6 +1278,10 @@ Clyrion AI | Think clearly. Build what matters.`;
         .cl-new:hover{background:rgba(255,255,255,.06)}
         .cl-new .cl-plus{font-size:20px;line-height:1;color:rgba(255,255,255,.92)}
         .cl-side-label{margin:18px 10px 6px;color:rgba(255,255,255,.58);font-size:12px;font-weight:500;letter-spacing:0}
+        .cl-recent-toggle{display:flex;align-items:center;justify-content:space-between;width:calc(100% - 20px);margin:18px 10px 6px;padding:0;border:0;background:transparent;color:rgba(255,255,255,.58);font:inherit;font-size:12px;font-weight:500;letter-spacing:0;text-align:left;cursor:pointer}
+        .cl-recent-toggle svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;transition:transform .16s ease}
+        .cl-recent-toggle svg.is-open{transform:rotate(90deg)}
+        .cl-recent-toggle:hover{color:rgba(255,255,255,.9)}
         .cl-nav{display:flex;flex-direction:column;gap:2px}
         .cl-nav a,.cl-side-action{height:40px;min-height:40px;width:100%;display:flex;align-items:center;gap:12px;padding:0 12px;border:0;border-radius:9px;background:transparent;color:rgba(255,255,255,.78);text-decoration:none;font-size:14px;font-weight:400;text-align:left;transition:background .15s,color .15s}
         .cl-nav a:hover,.cl-side-action:hover{background:#171717;color:#fff}
@@ -1834,12 +1839,15 @@ Clyrion AI | Think clearly. Build what matters.`;
             </Link>
           ))}
         </nav>
-        <div className="cl-side-label">RECENT</div>
-        <div className="cl-recent">
+        <button type="button" className="cl-side-label cl-recent-toggle" onClick={() => setRecentConversationsOpen((open) => !open)} aria-expanded={recentConversationsOpen} aria-controls="cl-recent-list">
+          <span>ALL</span>
+          <svg viewBox="0 0 16 16" aria-hidden="true" className={recentConversationsOpen ? "is-open" : ""}><path d="m5.5 3.5 4.5 4.5-4.5 4.5" /></svg>
+        </button>
+        {recentConversationsOpen && <div className="cl-recent" id="cl-recent-list">
           <button type="button" onClick={() => openDemoConversation(DEMO_CONVERSATIONS.gettingStarted)}>Getting started with Clyrion</button>
           <button type="button" onClick={() => openDemoConversation(DEMO_CONVERSATIONS.projectIdeas)}>New project ideas</button>
           <button type="button" onClick={() => openDemoConversation(DEMO_CONVERSATIONS.research)}>Research and analysis</button>
-        </div>
+        </div>}
         <div className="cl-side-bottom">
           <div className="cl-account-wrap">
             {accountMenuOpen && (
