@@ -94,8 +94,8 @@ const PRODUCT_ICONS: Record<string, ComponentType<IconProps>> = {
 };
 
 function NavIcon({ name }: { name: string }) {
-  const customIcons: Record<string, string> = { code: "/icons/cly-code.svg", team: "/icons/teams.svg" };
-  if (customIcons[name]) return <span className="cl-icon" aria-hidden="true"><img src={customIcons[name]} alt="" /></span>;
+  if (name === "code") return <span className="cl-icon" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"><rect x="6" y="8" width="36" height="32" rx="7"/><path d="M6 16h36"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/><circle cx="17" cy="12" r="1.2" fill="currentColor"/><path d="M19 22l-6 6 6 6M29 22l6 6-6 6M26.5 21l-5 14" strokeWidth="3.2"/></svg></span>;
+  if (name === "team") return <span className="cl-icon" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"><circle cx="24" cy="17" r="6" fill="currentColor" fillOpacity=".25"/><path d="M13 39c0-6.5 4.5-11 11-11s11 4.5 11 11z" fill="currentColor" fillOpacity=".25"/><circle cx="9.5" cy="22" r="3.6"/><circle cx="38.5" cy="22" r="3.6"/><path d="M4 37c0-4.5 2.5-7.5 5.5-7.5M44 37c0-4.5-2.5-7.5-5.5-7.5"/></svg></span>;
 
   const ProductIcon = PRODUCT_ICONS[name];
   if (ProductIcon) {
@@ -1710,6 +1710,7 @@ Clyrion AI | Think clearly. Build what matters.`;
             background:rgba(74,52,31,.07)!important;color:#30271F!important;
           }
           .cl-new{background:#E4D8C6!important}
+          .cl-app .cl-new .cl-plus{color:#000!important}
           .cl-account-menu,.cl-user-prompt-menu,.cl-chat-menu,.cl-attachment-menu{
             background:rgba(250,246,237,.98)!important;border-color:rgba(74,52,31,.15)!important;
             box-shadow:0 14px 38px rgba(67,47,27,.14)!important;
