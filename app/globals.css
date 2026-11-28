@@ -1,9 +1,9 @@
 @import "tailwindcss";
 
 :root {
-  --cly-bg-app: #161616;
-  --cly-bg-editor: #1e1e1e;
-  --cly-bg-surface: #181818;
+  --cly-bg-app: #000000;
+  --cly-bg-editor: #000000;
+  --cly-bg-surface: #080808;
   --cly-bg-elevated: #222222;
   --cly-border-subtle: rgba(255, 255, 255, 0.06);
   --cly-accent: #b91c1c;
@@ -18,7 +18,7 @@
   html,
   body {
     margin: 0;
-    background-color: var(--cly-bg-editor);
+    background-color: #000000;
     color: #f4f4f5;
     height: 100dvh;
     min-height: 100%;
