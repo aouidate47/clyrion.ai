@@ -1,4 +1,4 @@
-import GlassTabBar from "../../components/GlassTabBar";
+import GlassTabBar from "../components/GlassTabBar";
 
 export default function AppGroupLayout({
   children,
