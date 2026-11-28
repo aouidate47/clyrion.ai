@@ -1811,6 +1811,61 @@ Clyrion AI | Think clearly. Build what matters.`;
           }
           .cl-app ::-webkit-scrollbar-thumb{background:rgba(74,52,31,.22)}
           .cl-app *{scrollbar-color:rgba(74,52,31,.22) transparent}
+          /* Final light-mode pass for the remaining chat controls and cards. */
+          .cl-app .cl-card,
+          .cl-app .cl-suggestions button,
+          .cl-app .cl-page-action{
+            background:#FBF7EF!important;
+            background-color:#FBF7EF!important;
+            background-image:none!important;
+            border-color:rgba(74,52,31,.16)!important;
+            color:#30271F!important;
+            box-shadow:0 3px 12px rgba(67,47,27,.06)!important;
+          }
+          .cl-app .cl-card h2,
+          .cl-app .cl-card p,
+          .cl-app .cl-card-tag{color:#30271F!important}
+          .cl-app .cl-card p{color:rgba(48,39,31,.68)!important}
+          .cl-app .cl-chat-menu-wrap .cl-chat-action,
+          .cl-app .cl-chat-action{
+            background:rgba(237,228,213,.88)!important;
+            background-color:rgba(237,228,213,.88)!important;
+            background-image:none!important;
+            border:1px solid rgba(74,52,31,.18)!important;
+            color:#30271F!important;
+            box-shadow:0 3px 12px rgba(67,47,27,.08)!important;
+            -webkit-backdrop-filter:none!important;
+            backdrop-filter:none!important;
+          }
+          .cl-app .cl-chat-menu-wrap .cl-chat-action svg,
+          .cl-app .cl-chat-action svg{color:#30271F!important;stroke:currentColor!important}
+          .cl-app .cl-chat-menu-wrap .cl-chat-action:hover,
+          .cl-app .cl-chat-action:hover{background:#E4D8C6!important;color:#30271F!important}
+          .cl-app .cl-composer,
+          .cl-app .cl-main.is-chat-view .cl-composer,
+          .cl-app .cl-main.is-chat-view .cl-composer:focus-within{
+            background:rgba(237,228,213,.88)!important;
+            background-color:rgba(237,228,213,.88)!important;
+            background-image:none!important;
+            border:1px solid rgba(74,52,31,.18)!important;
+            color:#30271F!important;
+            box-shadow:0 8px 26px rgba(67,47,27,.10)!important;
+            -webkit-backdrop-filter:none!important;
+            backdrop-filter:none!important;
+          }
+          .cl-app .cl-main.is-chat-view .cl-composer textarea,
+          .cl-app .cl-main.is-chat-view .cl-composer textarea::placeholder{color:#30271F!important}
+          .cl-app .cl-composer .cl-plus-button{
+            background:rgba(237,228,213,.88)!important;
+            background-color:rgba(237,228,213,.88)!important;
+            border:1px solid rgba(74,52,31,.18)!important;
+            color:#30271F!important;
+            box-shadow:0 3px 12px rgba(67,47,27,.08)!important;
+          }
+          .cl-app .cl-composer .cl-voice-button,
+          .cl-app .cl-composer .cl-voice-button:hover{
+            background:transparent!important;border:0!important;box-shadow:none!important;color:#30271F!important;
+          }
         }
       `}</style>
 
