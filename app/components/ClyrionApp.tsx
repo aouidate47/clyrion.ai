@@ -1811,6 +1811,63 @@ Clyrion AI | Think clearly. Build what matters.`;
           }
           .cl-app ::-webkit-scrollbar-thumb{background:rgba(74,52,31,.22)}
           .cl-app *{scrollbar-color:rgba(74,52,31,.22) transparent}
+          /* Light-mode popup surfaces: override the dark defaults and mobile-specific rules. */
+          .cl-app .cl-main.is-chat-view .cl-chat-menu,
+          .cl-app .cl-chat-menu{
+            background:#FBF7EF!important;
+            background-color:#FBF7EF!important;
+            background-image:none!important;
+            border:1px solid rgba(74,52,31,.16)!important;
+            box-shadow:0 14px 38px rgba(67,47,27,.16)!important;
+            -webkit-backdrop-filter:none!important;
+            backdrop-filter:none!important;
+            color:#30271F!important;
+          }
+          .cl-app .cl-main.is-chat-view .cl-chat-menu:before,
+          .cl-app .cl-chat-menu:before{content:none!important;display:none!important}
+          .cl-app .cl-main.is-chat-view .cl-chat-menu button,
+          .cl-app .cl-chat-menu button,
+          .cl-app .cl-chat-menu button span{
+            background:transparent!important;
+            background-color:transparent!important;
+            color:#30271F!important;
+            box-shadow:none!important;
+          }
+          .cl-app .cl-main.is-chat-view .cl-chat-menu button:hover,
+          .cl-app .cl-chat-menu button:hover{
+            background:#E4D8C6!important;
+            background-color:#E4D8C6!important;
+            color:#30271F!important;
+          }
+          .cl-app .cl-chat-menu button svg{color:#30271F!important;stroke:currentColor!important}
+          .cl-app .cl-chat-menu button.danger{color:#A92A25!important}
+          .cl-app .cl-chat-menu .cl-menu-check{color:#547A3A!important}
+          .cl-app .cl-main.is-chat-view .cl-attachment-menu,
+          .cl-app .cl-attachment-menu{
+            background:#FBF7EF!important;
+            background-color:#FBF7EF!important;
+            background-image:none!important;
+            border:1px solid rgba(74,52,31,.16)!important;
+            box-shadow:0 14px 38px rgba(67,47,27,.16)!important;
+            -webkit-backdrop-filter:none!important;
+            backdrop-filter:none!important;
+            color:#30271F!important;
+          }
+          .cl-app .cl-main.is-chat-view .cl-attachment-menu button,
+          .cl-app .cl-attachment-menu button,
+          .cl-app .cl-attachment-menu button span{
+            background:transparent!important;
+            background-color:transparent!important;
+            color:#30271F!important;
+            box-shadow:none!important;
+          }
+          .cl-app .cl-main.is-chat-view .cl-attachment-menu button:hover,
+          .cl-app .cl-attachment-menu button:hover{
+            background:#E4D8C6!important;
+            background-color:#E4D8C6!important;
+            color:#30271F!important;
+          }
+          .cl-app .cl-attachment-menu button svg{color:#30271F!important;stroke:currentColor!important}
           /* Final light-mode pass for the remaining chat controls and cards. */
           .cl-app .cl-card,
           .cl-app .cl-suggestions button,
