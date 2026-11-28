@@ -1783,15 +1783,25 @@ Clyrion AI | Think clearly. Build what matters.`;
           .cl-main.is-chat-view .cl-suggestions button{
             background:#FBF7EF!important;border-color:rgba(74,52,31,.13)!important;color:#30271F!important;
           }
-          /* Force the light-mode chat composer to use the same beige as the sidebar's New chat button. */
+          /* Match the composer to the same translucent warm tint used by the three top icon buttons. */
           .cl-app .cl-main.is-chat-view .cl-composer,
           .cl-app .cl-main.is-chat-view .cl-composer:focus-within{
-            background:#E4D8C6!important;
+            background:rgba(237,228,213,.72)!important;
             background-image:none!important;
             -webkit-backdrop-filter:none!important;
             backdrop-filter:none!important;
             border-color:rgba(74,52,31,.18)!important;
             box-shadow:0 8px 26px rgba(67,47,27,.10)!important;
+          }
+          /* Keep the microphone icon bare: no square tint, border, or shadow behind it. */
+          .cl-app .cl-main.is-chat-view .cl-composer .cl-voice-button,
+          .cl-app .cl-main.is-chat-view .cl-composer .cl-voice-button:hover,
+          .cl-app .cl-main.is-chat-view .cl-composer .cl-voice-button:focus-visible{
+            background:transparent!important;
+            background-color:transparent!important;
+            border:0!important;
+            box-shadow:none!important;
+            outline-offset:2px;
           }
           .cl-app ::-webkit-scrollbar-thumb{background:rgba(74,52,31,.22)}
           .cl-app *{scrollbar-color:rgba(74,52,31,.22) transparent}
