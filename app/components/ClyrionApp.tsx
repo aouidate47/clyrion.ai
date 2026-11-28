@@ -133,6 +133,54 @@ const navigation: { id: Section; label: string; icon: string; href: string }[] =
   { id: "team", label: "Team", icon: "team", href: "/team" },
 ];
 
+
+type DemoConversation = {
+  sessionId: string;
+  messages: Array<Pick<Message, "role" | "text">>;
+};
+
+const DEMO_CONVERSATIONS: Record<"gettingStarted" | "projectIdeas" | "research", DemoConversation> = {
+  gettingStarted: {
+    sessionId: "demo-getting-started",
+    messages: [
+      { role: "user", text: "I’m new to Clyrion. What exactly can I do here?" },
+      { role: "assistant", text: "Welcome to Clyrion. It brings your AI conversations, models, connected tools and workflows into one workspace. You can use Clyrion chat for everyday questions, choose different models for different tasks, connect services such as Gmail or Google Drive when available, and build agents or automations around repeatable work.\n\nA useful way to start is to pick one task you do often and build your workflow around it." },
+      { role: "user", text: "Can I use different AI models in the same workspace?" },
+      { role: "assistant", text: "Yes. The Models area is designed to let you manage model providers and choose the model that fits the job. For example, you might use one model for quick drafting, another for careful analysis, and another for coding. Your workspace is the place you organize that work; the model is the engine you select for a particular task." },
+      { role: "user", text: "What about connecting my apps? I use Gmail, Calendar and GitHub." },
+      { role: "assistant", text: "Those are good starting points. Connected apps are intended to let Clyrion work with information and actions across your tools—for example, summarize an email thread, prepare for a calendar meeting, or help review a GitHub issue. You’ll need to authorize each connection before Clyrion can access it. Only connect the accounts and permissions you’re comfortable granting." },
+      { role: "user", text: "What would you recommend I do first?" },
+      { role: "assistant", text: "Start with a small, useful workflow: ask Clyrion to turn a rough project brief into a task list, then refine the result in chat. After that, explore Models and connect one app you use every day. Once you understand the basics, you can turn a repeated task into an agent or automation. You do not need to configure everything at once." }
+    ]
+  },
+  projectIdeas: {
+    sessionId: "demo-new-project-ideas",
+    messages: [
+      { role: "user", text: "I want to start a new business, but I don’t want to build something just because it sounds exciting. Help me find a real opportunity." },
+      { role: "assistant", text: "Then let’s start with problems, not product ideas. A promising business usually has a clearly defined customer, a recurring problem, an existing willingness to pay, and a practical way to reach buyers. We should compare ideas against those criteria before choosing one." },
+      { role: "user", text: "I’m interested in services for small hotels, riads and restaurants. Many of them still manage things manually." },
+      { role: "assistant", text: "That gives us a useful customer segment. Three directions worth investigating are:\n\n1. **Guest communication service:** organize enquiries, FAQs and follow-ups across channels.\n2. **Operations dashboard:** bring reservations, tasks and staff handovers into one simple view.\n3. **Digital growth service:** help properties improve their website, direct bookings and local visibility.\n\nThe first two could become software products, while the third can generate service revenue sooner." },
+      { role: "user", text: "Which one would be easiest to validate without spending much money?" },
+      { role: "assistant", text: "The digital growth service is likely the cheapest to test because you can deliver it manually with existing tools. Interview five property owners, identify one measurable issue—such as missed enquiries or weak direct-booking conversion—and offer a small paid pilot. For the software ideas, create a clickable prototype or a manual concierge version before building the full product." },
+      { role: "user", text: "How do I know if the problem is strong enough?" },
+      { role: "assistant", text: "Look for evidence of urgency. Ask owners how often the problem happens, what it costs them, how they handle it today, and whether they have already paid for a solution. A compliment is weak evidence; a scheduled pilot, a deposit or a clear commitment to pay is much stronger.\n\nMy recommendation: run ten short discovery interviews, then try to secure two paid pilots for one narrowly defined service. Use what customers actually buy to decide whether a software product is justified." }
+    ]
+  },
+  research: {
+    sessionId: "demo-research-and-analysis",
+    messages: [
+      { role: "user", text: "Help me structure a market research project before I invest time in a new product." },
+      { role: "assistant", text: "A useful research project should answer a decision, not just collect information. I suggest five workstreams: market definition, customer needs, competitor landscape, pricing and business model, and risks. We should finish with a recommendation and a list of assumptions that still need validation." },
+      { role: "user", text: "Let’s say the product is a digital operations platform for independent hotels and riads in Morocco. What should we investigate?" },
+      { role: "assistant", text: "First, define the segment precisely: independent properties, approximate room count, location, seasonality and current software usage. Then investigate:\n\n- **Customer workflow:** reservations, guest messaging, housekeeping, payments and reporting.\n- **Pain points:** duplicated data, slow replies, manual handovers and disconnected tools.\n- **Alternatives:** spreadsheets, messaging apps, property-management systems and channel managers.\n- **Buying criteria:** ease of use, language support, onboarding, reliability and monthly price.\n- **Adoption barriers:** staff training, connectivity, data migration and trust.\n\nAvoid treating all accommodation businesses as one customer group; a small riad may have very different needs from a 100-room hotel." },
+      { role: "user", text: "How should I compare competitors fairly?" },
+      { role: "assistant", text: "Use the same criteria for every competitor: target customer, core workflows, integrations, onboarding effort, language support, pricing structure, support model and notable limitations. Separate verified facts from your interpretation. If pricing is not public, mark it as unavailable rather than estimating it. Also include indirect competitors, because a spreadsheet plus WhatsApp may be the real alternative customers use today." },
+      { role: "user", text: "What would a good final research report look like?" },
+      { role: "assistant", text: "Keep the report decision-oriented:\n\n1. **Executive summary:** the opportunity and the decision requested.\n2. **Market scope:** customer segment, geography and assumptions.\n3. **Customer evidence:** interview findings, recurring problems and willingness to pay.\n4. **Competitive analysis:** direct and indirect alternatives compared consistently.\n5. **Business model:** pricing hypotheses, acquisition channels and delivery costs.\n6. **Risks:** adoption, competition, operations, regulation and technical dependencies.\n7. **Recommendation:** proceed, run a limited pilot, change the segment or stop.\n\nEnd with the next three experiments, each with an owner, deadline and measurable success criterion. That turns research into an actionable decision." }
+    ]
+  }
+};
+
 const sectionData = {
   automation: {
     eyebrow: "CONNECTED WORKFLOWS",
@@ -776,6 +824,24 @@ Clyrion AI | Think clearly. Build what matters.`;
     setIsPinned(false);
     setNotice("Conversation deleted.");
     setConversationMenuOpen(false);
+  };
+
+  const openDemoConversation = (conversation: DemoConversation) => {
+    const now = Date.now();
+    const loadedMessages: Message[] = conversation.messages.map((message, index) => ({
+      ...message,
+      id: `${conversation.sessionId}-${index}`,
+      createdAt: now - (conversation.messages.length - index) * 60_000,
+    }));
+    setSessionId(conversation.sessionId);
+    window.localStorage.setItem("clyrion-session-id", conversation.sessionId);
+    setMessages(loadedMessages);
+    setDraft("");
+    setNotice("");
+    setIsSending(false);
+    setConversationMenuOpen(false);
+    setConversationSearchOpen(false);
+    setMobileOpen(false);
   };
 
   const startNewChat = () => {
@@ -1650,9 +1716,9 @@ Clyrion AI | Think clearly. Build what matters.`;
         </nav>
         <div className="cl-side-label">RECENT</div>
         <div className="cl-recent">
-          <button type="button" onClick={() => setNotice("Conversation history is not available yet.")}>Getting started with Clyrion</button>
-          <button type="button" onClick={() => setNotice("Conversation history is not available yet.")}>New project ideas</button>
-          <button type="button" onClick={() => setNotice("Conversation history is not available yet.")}>Research and analysis</button>
+          <button type="button" onClick={() => openDemoConversation(DEMO_CONVERSATIONS.gettingStarted)}>Getting started with Clyrion</button>
+          <button type="button" onClick={() => openDemoConversation(DEMO_CONVERSATIONS.projectIdeas)}>New project ideas</button>
+          <button type="button" onClick={() => openDemoConversation(DEMO_CONVERSATIONS.research)}>Research and analysis</button>
         </div>
         <div className="cl-side-bottom">
           <div className="cl-account-wrap">
