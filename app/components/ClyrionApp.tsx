@@ -420,6 +420,7 @@ export default function ClyrionApp({ section }: { section: Section }) {
   const [greeting, setGreeting] = useState("good morning, founder");
   const [userProfile, setUserProfile] = useState<UserProfile>("Founder");
   const [profileLoaded, setProfileLoaded] = useState(false);
+  const [hasProfile, setHasProfile] = useState(false);
   const [selectedProfile, setSelectedProfile] = useState<UserProfile>("Founder");
   const [isListening, setIsListening] = useState(false);
   const [isVoicePaused, setIsVoicePaused] = useState(false);
@@ -610,6 +611,7 @@ export default function ClyrionApp({ section }: { section: Section }) {
       if (savedProfile && USER_PROFILES.some((profile) => profile.name === savedProfile)) {
         setUserProfile(savedProfile);
         setSelectedProfile(savedProfile);
+        setHasProfile(true);
       }
     } catch {
       // If storage is unavailable, keep the profile chooser available for this session.
@@ -627,6 +629,7 @@ export default function ClyrionApp({ section }: { section: Section }) {
 
   const saveUserProfile = () => {
     setUserProfile(selectedProfile);
+    setHasProfile(true);
     try {
       window.localStorage.setItem("clyrion-user-profile", selectedProfile);
     } catch {
@@ -1314,7 +1317,7 @@ Clyrion AI | Think clearly. Build what matters.`;
     return <div className="cl-onboarding-loading" aria-label="Loading your workspace"><img src="/clyrion-mark-red.svg" alt="Clyrion" /></div>;
   }
 
-  if (!window.localStorage.getItem("clyrion-user-profile")) {
+  if (!hasProfile) {
     return (
       <main className="cl-onboarding-screen">
         <div className="cl-onboarding-brand"><img src="/clyrion-mark-red.svg" alt="Clyrion" /><span>Clyrion</span></div>
