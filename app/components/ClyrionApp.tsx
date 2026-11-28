@@ -4,7 +4,7 @@ import Link from "next/link";
 import MobileBottomNav from "./MobileBottomNav";
 import { useEffect, useRef, useState, type ComponentType, type ReactNode, type SVGProps } from "react";
 
-type Section = "workspace" | "chat" | "automation" | "models" | "agents" | "code" | "team";
+type Section = "workspace" | "chat" | "automation" | "models" | "agents" | "code" | "design" | "team";
 type Message = { id?: string; role: "user" | "assistant"; text: string; createdAt?: number };
 
 type SpeechRecognitionResultLike = { isFinal: boolean; [index: number]: { transcript: string } };
@@ -217,6 +217,17 @@ const sectionData = {
       ["Team members", "Invite and manage the people you work with.", "MEMBERS"],
       ["Shared workspace", "Keep projects and conversations organized across your team.", "WORKSPACE"],
       ["Roles and access", "Control who can view and manage shared resources.", "PERMISSIONS"],
+    ],
+  },
+  design: {
+    eyebrow: "CLY DESIGN",
+    title: "CLY Design",
+    description: "Create and refine editable designs with AI. CLY Design is planned to render real HTML and CSS artboards rather than flat images.",
+    cards: [
+      ["Social content", "Create posts, covers and campaign visuals.", "DESIGN"],
+      ["Web and app UI", "Explore landing pages, website layouts and app screens.", "UI"],
+      ["Posters and flyers", "Design invitations, posters and print-ready concepts.", "CREATIVE"],
+      ["Editable artboards", "Work with structured, editable design files.", "CANVAS"],
     ],
   },
   agents: {
@@ -2035,7 +2046,7 @@ Clyrion AI | Think clearly. Build what matters.`;
           </div>
         </div>
       </aside>
-      <main className={`cl-main${isChatView ? " is-chat-view" : ""}${section === "models" || section === "agents" || section === "automation" || section === "team" ? " is-sidebar-page" : ""}`} onClick={(event) => { if (mobileOpen) setMobileOpen(false); if (!(event.target as HTMLElement).closest(".cl-attachment-wrap")) setAttachmentMenuOpen(false); }}>
+      <main className={`cl-main${isChatView ? " is-chat-view" : ""}${section === "models" || section === "agents" || section === "automation" || section === "design" || section === "team" ? " is-sidebar-page" : ""}`} onClick={(event) => { if (mobileOpen) setMobileOpen(false); if (!(event.target as HTMLElement).closest(".cl-attachment-wrap")) setAttachmentMenuOpen(false); }}>
         <header className="cl-topbar">
           <div className="cl-top-left">
             {!mobileOpen && <button type="button" className="cl-mobile-toggle" onClick={(event) => { event.stopPropagation(); setMobileOpen(true); setCollapsed(false); }} aria-label="Open sidebar" title="Open sidebar"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3.5" y="4" width="17" height="16" rx="2"/><path d="M9 4v16M13 8h4M13 12h4M13 16h4"/></svg></button>}
