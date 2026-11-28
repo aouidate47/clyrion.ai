@@ -89,3 +89,13 @@
     tab-size: 2;
   }
 }
+
+@media (prefers-color-scheme: light) {
+  :root { color-scheme: light; }
+  html, body { background-color: #F5EFE4 !important; color: #30271F !important; }
+  ::-webkit-scrollbar-thumb { background: rgba(74,52,31,.22); }
+  * { scrollbar-color: rgba(74,52,31,.22) transparent; }
+}
+@media (prefers-color-scheme: dark) {
+  :root { color-scheme: dark; }
+}
