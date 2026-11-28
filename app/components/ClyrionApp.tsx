@@ -343,12 +343,25 @@ export default function ClyrionApp({ section }: { section: Section }) {
   const [isVoicePaused, setIsVoicePaused] = useState(false);
   const [isVoiceCall, setIsVoiceCall] = useState(false);
   const [callTranscript, setCallTranscript] = useState("");
+  const [assistantCallTranscript, setAssistantCallTranscript] = useState("");
+  const [callStatus, setCallStatus] = useState<"connecting" | "listening" | "speaking" | "muted" | "error">("connecting");
   const [isCallMuted, setIsCallMuted] = useState(false);
+  const [isSpeakerEnabled, setIsSpeakerEnabled] = useState(true);
+  const [callAudioLevel, setCallAudioLevel] = useState(0);
   const [isAssistantSpeaking, setIsAssistantSpeaking] = useState(false);
   const callModeRef = useRef(false);
   const callBufferRef = useRef("");
   const callTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const callWaitingRef = useRef(false);
+  const callSocketRef = useRef<WebSocket | null>(null);
+  const callStreamRef = useRef<MediaStream | null>(null);
+  const callAudioContextRef = useRef<AudioContext | null>(null);
+  const callProcessorRef = useRef<ScriptProcessorNode | null>(null);
+  const callPlaybackSourcesRef = useRef<Set<AudioBufferSourceNode>>(new Set());
+  const callPlaybackTimeRef = useRef(0);
+  const callMutedRef = useRef(false);
+  const callSpeakerEnabledRef = useRef(true);
+  const callSetupReadyRef = useRef(false);
   const [voiceLevels, setVoiceLevels] = useState<number[]>(() => Array(48).fill(2));
   const speechRecognitionRef = useRef<SpeechRecognitionLike | null>(null);
   const voicePauseRequestedRef = useRef(false);
@@ -894,80 +907,207 @@ Clyrion AI | Think clearly. Build what matters.`;
     setIsVoicePaused(false);
   };
 
-  const beginVoiceCall = () => {
-    if (isSendingRef.current) return;
+  const startCallMicrophone = async () => {
+    const socket = callSocketRef.current;
+    const audioContext = callAudioContextRef.current;
+    if (!socket || socket.readyState !== WebSocket.OPEN || !audioContext || !callSetupReadyRef.current) return;
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
+    if (!callModeRef.current) { stream.getTracks().forEach((track) => track.stop()); return; }
+    callStreamRef.current = stream;
+    const source = audioContext.createMediaStreamSource(stream);
+    const processor = audioContext.createScriptProcessor(4096, 1, 1);
+    const silentGain = audioContext.createGain();
+    silentGain.gain.value = 0;
+    processor.onaudioprocess = (event) => {
+      const input = event.inputBuffer.getChannelData(0);
+      let energy = 0;
+      for (let index = 0; index < input.length; index += 1) energy += input[index] * input[index];
+      setCallAudioLevel(Math.min(1, Math.sqrt(energy / input.length) * 5.5));
+      if (callMutedRef.current || !callSetupReadyRef.current || socket.readyState !== WebSocket.OPEN) return;
+      const ratio = audioContext.sampleRate / 16000;
+      const pcm = new Int16Array(Math.floor(input.length / ratio));
+      for (let index = 0; index < pcm.length; index += 1) {
+        const first = Math.floor(index * ratio);
+        const last = Math.min(Math.floor((index + 1) * ratio), input.length);
+        let sum = 0;
+        for (let sample = first; sample < last; sample += 1) sum += input[sample];
+        const clipped = Math.max(-1, Math.min(1, sum / Math.max(1, last - first)));
+        pcm[index] = clipped < 0 ? clipped * 0x8000 : clipped * 0x7fff;
+      }
+      const bytes = new Uint8Array(pcm.buffer);
+      let binary = "";
+      for (let index = 0; index < bytes.length; index += 1) binary += String.fromCharCode(bytes[index]);
+      socket.send(JSON.stringify({ realtimeInput: { audio: { data: btoa(binary), mimeType: "audio/pcm;rate=16000" } } }));
+    };
+    source.connect(processor);
+    processor.connect(silentGain);
+    silentGain.connect(audioContext.destination);
+    callProcessorRef.current = processor;
+    setCallStatus(callMutedRef.current ? "muted" : "listening");
+  };
+
+  const playCallAudio = (base64Audio: string) => {
+    const audioContext = callAudioContextRef.current;
+    if (!audioContext || !callSpeakerEnabledRef.current) return;
+    const binary = atob(base64Audio);
+    const bytes = new Uint8Array(binary.length);
+    for (let index = 0; index < binary.length; index += 1) bytes[index] = binary.charCodeAt(index);
+    const sampleCount = Math.floor(bytes.byteLength / 2);
+    if (!sampleCount) return;
+    const pcm = new Int16Array(bytes.buffer, bytes.byteOffset, sampleCount);
+    const buffer = audioContext.createBuffer(1, sampleCount, 24000);
+    const channel = buffer.getChannelData(0);
+    for (let index = 0; index < sampleCount; index += 1) channel[index] = pcm[index] / 32768;
+    const source = audioContext.createBufferSource();
+    source.buffer = buffer;
+    source.connect(audioContext.destination);
+    const startAt = Math.max(audioContext.currentTime + 0.025, callPlaybackTimeRef.current);
+    callPlaybackTimeRef.current = startAt + buffer.duration;
+    callPlaybackSourcesRef.current.add(source);
+    source.onended = () => {
+      callPlaybackSourcesRef.current.delete(source);
+      if (callPlaybackSourcesRef.current.size === 0 && callModeRef.current) {
+        setIsAssistantSpeaking(false);
+        setCallStatus(callMutedRef.current ? "muted" : "listening");
+      }
+    };
+    source.start(startAt);
+    setIsAssistantSpeaking(true);
+    setCallStatus("speaking");
+  };
+
+  const stopCallPlayback = () => {
+    for (const source of callPlaybackSourcesRef.current) { try { source.stop(); } catch { /* already stopped */ } }
+    callPlaybackSourcesRef.current.clear();
+    callPlaybackTimeRef.current = 0;
+    setIsAssistantSpeaking(false);
+  };
+
+  const handleLiveCallMessage = (message: any) => {
+    if (message?.setupComplete) {
+      callSetupReadyRef.current = true;
+      void startCallMicrophone().catch((error) => {
+        setNotice(error instanceof Error && error.name === "NotAllowedError" ? "Microphone access was denied. Allow microphone access and start the call again." : "Could not start the microphone. Check your browser permissions and try again.");
+        endVoiceCall();
+      });
+      return;
+    }
+    if (message?.serverContent) {
+      const content = message.serverContent;
+      if (typeof content.inputTranscription?.text === "string" && content.inputTranscription.text.trim()) setCallTranscript((current) => (current + " " + content.inputTranscription.text.trim()).trim());
+      if (typeof content.outputTranscription?.text === "string" && content.outputTranscription.text.trim()) setAssistantCallTranscript((current) => (current + " " + content.outputTranscription.text.trim()).trim());
+      for (const part of content.modelTurn?.parts || []) if (typeof part.inlineData?.data === "string") playCallAudio(part.inlineData.data);
+      if (content.interrupted) stopCallPlayback();
+      if (content.turnComplete && callPlaybackSourcesRef.current.size === 0) { setIsAssistantSpeaking(false); setCallStatus(callMutedRef.current ? "muted" : "listening"); }
+    }
+    if (message?.toolCall?.functionCalls?.length) {
+      const socket = callSocketRef.current;
+      void Promise.all(message.toolCall.functionCalls.map(async (call: any) => {
+        try {
+          const response = await fetch("/api/voice/action", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ workflow: call.name, payload: call.args || {} }) });
+          const result = await response.json();
+          return { id: call.id, name: call.name, response: response.ok ? { result } : { error: result.error || "Workflow unavailable." } };
+        } catch { return { id: call.id, name: call.name, response: { error: "Could not reach the workflow service." } }; }
+      })).then((functionResponses) => {
+        if (socket?.readyState === WebSocket.OPEN) socket.send(JSON.stringify({ toolResponse: { functionResponses } }));
+      });
+    }
+  };
+
+  const beginVoiceCall = async () => {
+    if (isSendingRef.current || callModeRef.current) return;
     callModeRef.current = true;
-    callWaitingRef.current = false;
-    callBufferRef.current = "";
+    callSetupReadyRef.current = false;
+    callMutedRef.current = false;
+    callSpeakerEnabledRef.current = true;
     setCallTranscript("");
+    setAssistantCallTranscript("");
+    setCallAudioLevel(0);
     setIsCallMuted(false);
-    setIsVoiceCall(true);
+    setIsSpeakerEnabled(true);
+    setIsAssistantSpeaking(false);
+    setCallStatus("connecting");
     setIsVoicePaused(false);
-    startVoiceRecognition("");
+    setIsVoiceCall(true);
+    setNotice("");
+    try {
+      if (!navigator.mediaDevices?.getUserMedia) throw new Error("Microphone access is not available in this browser.");
+      const audioContext = new AudioContext();
+      callAudioContextRef.current = audioContext;
+      await audioContext.resume();
+      const tokenResponse = await fetch("/api/voice/token", { method: "POST" });
+      const tokenData = await tokenResponse.json();
+      if (!tokenResponse.ok || typeof tokenData.token !== "string") throw new Error(tokenData.error || "Gemini Live is not configured. Add GEMINI_API_KEY in Vercel.");
+      const socketUrl = "wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContentConstrained?access_token=" + encodeURIComponent(tokenData.token);
+      const socket = new WebSocket(socketUrl);
+      callSocketRef.current = socket;
+      socket.onopen = () => {
+        socket.send(JSON.stringify({ setup: {
+          model: "models/gemini-3.8-live",
+          generationConfig: { responseModalities: ["AUDIO"] },
+          inputAudioTranscription: {},
+          outputAudioTranscription: {},
+          systemInstruction: { parts: [{ text: "You are Clyrion, a clear and capable AI voice assistant inside the Clyrion workspace. Speak naturally and concisely. Respond in the language the user speaks. You may call trigger_clyrion_workflow only when the user explicitly requests a connected workflow. Never claim an action succeeded unless the tool response confirms it." }] },
+          tools: [{ functionDeclarations: [{ name: "trigger_clyrion_workflow", description: "Run an explicitly requested Clyrion backend action through the connected n8n workflow.", parameters: { type: "OBJECT", properties: { workflow: { type: "STRING", description: "Workflow or action identifier." }, payload: { type: "OBJECT", description: "Structured workflow input." } }, required: ["workflow"] } }] }],
+        } }));
+      };
+      socket.onmessage = (event) => { try { handleLiveCallMessage(JSON.parse(event.data)); } catch { /* Ignore malformed Live API frames. */ } };
+      socket.onerror = () => { if (callModeRef.current) { setCallStatus("error"); setNotice("Gemini Live connection failed. Check your API key and try again."); } };
+      socket.onclose = () => { if (callModeRef.current) { setCallStatus("error"); setNotice("The Gemini Live connection closed. Start a new call to reconnect."); } };
+    } catch (error) {
+      setNotice(error instanceof Error ? error.message : "Could not start a Gemini Live call.");
+      endVoiceCall();
+    }
   };
 
   const endVoiceCall = () => {
     callModeRef.current = false;
-    callWaitingRef.current = false;
-    voicePauseRequestedRef.current = true;
+    callSetupReadyRef.current = false;
     if (callTimeoutRef.current) clearTimeout(callTimeoutRef.current);
     callTimeoutRef.current = null;
     speechRecognitionRef.current?.stop();
     speechRecognitionRef.current = null;
-    if (typeof window !== "undefined" && window.speechSynthesis) window.speechSynthesis.cancel();
+    callSocketRef.current?.close();
+    callSocketRef.current = null;
+    callProcessorRef.current?.disconnect();
+    callProcessorRef.current = null;
+    callStreamRef.current?.getTracks().forEach((track) => track.stop());
+    callStreamRef.current = null;
+    stopCallPlayback();
+    const audioContext = callAudioContextRef.current;
+    callAudioContextRef.current = null;
+    if (audioContext && audioContext.state !== "closed") void audioContext.close();
     setIsVoiceCall(false);
     setIsListening(false);
     setIsVoicePaused(false);
-    setCallTranscript("");
-    callBufferRef.current = "";
+    setIsCallMuted(false);
+    setIsAssistantSpeaking(false);
+    setCallAudioLevel(0);
+    setCallStatus("connecting");
   };
 
   const toggleCallMute = () => {
-    if (isCallMuted) {
-      setIsCallMuted(false);
-      callWaitingRef.current = false;
-      startVoiceRecognition("");
-      return;
-    }
-    setIsCallMuted(true);
-    voicePauseRequestedRef.current = true;
-    speechRecognitionRef.current?.stop();
-    speechRecognitionRef.current = null;
-    setIsListening(false);
+    const nextMuted = !callMutedRef.current;
+    callMutedRef.current = nextMuted;
+    setIsCallMuted(nextMuted);
+    setCallStatus(nextMuted ? "muted" : (isAssistantSpeaking ? "speaking" : "listening"));
   };
 
-  const holdVoiceCall = () => {
-    if (callTimeoutRef.current) clearTimeout(callTimeoutRef.current);
-    callTimeoutRef.current = null;
-    callWaitingRef.current = false;
-    voicePauseRequestedRef.current = true;
-    speechRecognitionRef.current?.stop();
-    speechRecognitionRef.current = null;
-    if (typeof window !== "undefined" && window.speechSynthesis) window.speechSynthesis.pause();
-    setIsListening(false);
-    setIsVoicePaused(true);
-  };
-
-  const interruptAssistant = () => {
-    if (typeof window !== "undefined" && window.speechSynthesis) window.speechSynthesis.cancel();
-    setIsAssistantSpeaking(false);
-    callWaitingRef.current = false;
-    setIsVoicePaused(false);
-    startVoiceRecognition("");
-  };
-
-  const resumeVoiceCall = () => {
-    if (typeof window !== "undefined" && window.speechSynthesis) window.speechSynthesis.resume();
-    setIsVoicePaused(false);
-    callWaitingRef.current = false;
-    startVoiceRecognition("");
+  const toggleCallSpeaker = () => {
+    const nextEnabled = !callSpeakerEnabledRef.current;
+    callSpeakerEnabledRef.current = nextEnabled;
+    setIsSpeakerEnabled(nextEnabled);
+    if (!nextEnabled) stopCallPlayback();
   };
 
   useEffect(() => () => {
-    if (callTimeoutRef.current) clearTimeout(callTimeoutRef.current);
-    speechRecognitionRef.current?.stop();
-    if (typeof window !== "undefined" && window.speechSynthesis) window.speechSynthesis.cancel();
-    speechRecognitionRef.current = null;
+    callModeRef.current = false;
+    callSocketRef.current?.close();
+    callProcessorRef.current?.disconnect();
+    callStreamRef.current?.getTracks().forEach((track) => track.stop());
+    for (const source of callPlaybackSourcesRef.current) { try { source.stop(); } catch { /* already stopped */ } }
+    const audioContext = callAudioContextRef.current;
+    if (audioContext && audioContext.state !== "closed") void audioContext.close();
   }, []);
 
   const sendMessage = async (messageOverride?: string) => {
@@ -1428,6 +1568,29 @@ Clyrion AI | Think clearly. Build what matters.`;
 .cl-main.is-chat-view .cl-composer{background:rgba(23,23,23,.75)!important;-webkit-backdrop-filter:blur(12px) saturate(150%)!important;backdrop-filter:blur(12px) saturate(150%)!important}
 @media(min-width:640px){.cl-main.is-chat-view>.cl-composer-wrap{padding-bottom:2rem!important}}
 
+        /* Full-width ambient glow: transparent, borderless and anchored to the viewport. */
+        .cl-main.is-chat-view>.cl-ambient-glow{position:fixed!important;inset:0!important;width:100vw!important;height:100dvh!important;margin:0!important;padding:0!important;max-width:none!important;min-width:0!important;overflow:hidden!important;z-index:0!important;pointer-events:none!important;background:transparent!important;border:0!important;box-shadow:none!important;filter:none!important}
+        .cl-main.is-chat-view>.cl-ambient-glow::before{content:"";position:absolute;inset:-18% -12% -8%;background:radial-gradient(ellipse 88% 68% at 50% 100%,rgba(185,28,28,.58) 0%,rgba(185,28,28,.30) 38%,transparent 76%),radial-gradient(ellipse 48% 46% at 82% 82%,rgba(248,75,75,.36) 0%,transparent 72%),radial-gradient(ellipse 48% 46% at 18% 86%,rgba(220,38,38,.28) 0%,transparent 74%);background-repeat:no-repeat;will-change:transform,opacity;animation:cl-chat-glow-dance 7.5s ease-in-out infinite alternate;pointer-events:none}
+        @keyframes cl-chat-glow-dance{0%{transform:translate3d(-2.5%,1.5%,0) scale(1.02);opacity:.72}50%{transform:translate3d(2.5%,-1%,0) scale(1.09);opacity:1}100%{transform:translate3d(-1%,-2%,0) scale(1.04);opacity:.82}}
+        .cl-main.is-chat-view>.cl-ambient-glow.opacity-0::before{animation-play-state:paused}
+        .cl-main.is-chat-view>.cl-composer-wrap{padding-bottom:max(28px,env(safe-area-inset-bottom))!important}
+        @media(max-width:767px){.cl-main.is-chat-view>.cl-composer-wrap{padding-bottom:max(30px,env(safe-area-inset-bottom))!important}.cl-main.is-chat-view .cl-composer-inner{padding:0 16px!important}}
+        /* Full-screen Gemini Live call and reactive red edge aura. */
+        .cl-call-screen{position:fixed!important;inset:0!important;z-index:120!important;isolation:isolate;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:calc(env(safe-area-inset-top) + 22px) 22px calc(env(safe-area-inset-bottom) + 24px);background:#000!important;color:#fff}
+        .cl-call-aura{position:absolute;inset:-22%;z-index:-1;pointer-events:none;filter:blur(28px);opacity:.78;background:radial-gradient(ellipse 22% 58% at 0% 46%,rgba(185,28,28,.55) 0%,rgba(185,28,28,.18) 48%,transparent 82%),radial-gradient(ellipse 22% 58% at 100% 46%,rgba(220,38,38,.52) 0%,rgba(185,28,28,.16) 48%,transparent 82%),radial-gradient(ellipse 78% 26% at 50% 100%,rgba(220,38,38,.62) 0%,rgba(185,28,28,.28) 52%,transparent 88%);animation:cl-call-aura-dance 6s ease-in-out infinite alternate;will-change:transform,opacity}
+        .cl-call-screen.is-listening .cl-call-aura{animation-duration:4.8s;opacity:.9}.cl-call-screen.is-speaking .cl-call-aura{animation-duration:2.2s;opacity:1;filter:blur(34px)}.cl-call-screen.is-muted .cl-call-aura{opacity:.5}
+        @keyframes cl-call-aura-dance{0%{transform:translate3d(-1.5%,1%,0) scale(.98);opacity:.62}50%{transform:translate3d(1.5%,-1.4%,0) scale(1.06);opacity:1}100%{transform:translate3d(-.5%,-1%,0) scale(1.02);opacity:.78}}
+        .cl-call-top{position:relative;z-index:1;width:min(100%,760px);display:flex;align-items:center;justify-content:center;min-height:54px}.cl-call-live-indicator{position:absolute;left:0;width:9px;height:9px;border-radius:50%;background:#dc2626;box-shadow:0 0 18px rgba(239,68,68,.9)}
+        .cl-call-heading{display:flex;flex-direction:column;align-items:center;gap:5px}.cl-call-heading strong{font:600 17px/1.1 "DM Sans",sans-serif;letter-spacing:.01em}.cl-call-heading span{font-size:12px;color:rgba(255,255,255,.62)}.cl-call-model-label{position:absolute;right:0;font-size:9px;letter-spacing:.16em;color:rgba(255,255,255,.42)}
+        .cl-call-stage{position:relative;z-index:1;display:flex;flex:1;flex-direction:column;align-items:center;justify-content:center;gap:clamp(22px,5vh,44px);width:min(100%,760px);min-height:0;padding:20px 0}
+        .cl-call-orb{position:relative;width:min(36vw,170px);min-width:116px;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 35% 28%,#fff1f1 0%,#fca5a5 17%,#ef4444 42%,#991b1b 72%,#300909 100%);box-shadow:0 0 44px rgba(220,38,38,.25),inset 0 0 34px rgba(255,255,255,.16);transition:transform .16s ease-out;animation:cl-call-orb-breathe 4s ease-in-out infinite}
+        .cl-call-orb:before,.cl-call-orb:after{content:"";position:absolute;inset:-16%;border-radius:50%;border:1px solid rgba(248,113,113,.24);filter:blur(5px);animation:cl-call-orb-ring 7s linear infinite}.cl-call-orb:after{inset:-28%;border-color:rgba(220,38,38,.18);animation-duration:10s;animation-direction:reverse}.cl-call-orb span{position:absolute;inset:10%;border-radius:50%;background:radial-gradient(circle at 36% 32%,rgba(255,255,255,.24),transparent 58%)}
+        .cl-call-orb.is-listening{animation-duration:2.5s;box-shadow:0 0 52px rgba(220,38,38,.38),inset 0 0 34px rgba(255,255,255,.18)}.cl-call-orb.is-speaking{animation-duration:1.1s;box-shadow:0 0 76px rgba(239,68,68,.58),inset 0 0 38px rgba(255,255,255,.2)}
+        @keyframes cl-call-orb-breathe{0%,100%{filter:brightness(.92);transform:scale(.96)}50%{filter:brightness(1.12);transform:scale(1.04)}}@keyframes cl-call-orb-ring{0%{transform:rotate(0deg) scale(.96)}100%{transform:rotate(360deg) scale(1.04)}}
+        .cl-call-transcripts{width:100%;max-height:min(34vh,260px);overflow-y:auto;display:flex;flex-direction:column;gap:12px;padding:0 4px;mask-image:linear-gradient(to bottom,transparent 0%,#000 10%,#000 100%)}.cl-call-transcript{width:100%;text-align:center}.cl-call-transcript>span{display:block;margin-bottom:5px;color:rgba(255,255,255,.46);font-size:10px;font-weight:600;letter-spacing:.16em;text-transform:uppercase}.cl-call-transcript p{margin:0;color:rgba(255,255,255,.82);font-size:14px;line-height:1.55;overflow-wrap:anywhere}.cl-call-transcript.assistant p{color:#fff}
+        .cl-call-controls{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;gap:16px;width:100%;padding-top:8px}.cl-call-control{width:54px;height:54px;flex:none;display:grid;place-items:center;border-radius:50%;border:1px solid rgba(255,255,255,.14);background:rgba(34,34,34,.82);color:#fff;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);transition:transform .18s,background .18s}.cl-call-control:active{transform:scale(.94)}.cl-call-control svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.cl-call-control.is-muted{background:rgba(85,85,85,.88)}.cl-call-control.is-end{width:60px;height:60px;background:#dc2626;border-color:#dc2626;color:#fff;box-shadow:0 6px 26px rgba(220,38,38,.32)}
+        @media(max-width:767px){.cl-call-screen{padding-left:20px;padding-right:20px}.cl-call-stage{gap:24px}.cl-call-orb{width:min(42vw,150px)}.cl-call-transcripts{max-height:32vh}.cl-call-controls{gap:18px;padding-bottom:4px}}
+        @media(prefers-reduced-motion:reduce){.cl-call-aura,.cl-call-orb,.cl-call-orb:before,.cl-call-orb:after,.cl-main.is-chat-view>.cl-ambient-glow:before{animation:none!important}}
       `}
 </style>
 
@@ -1486,7 +1649,7 @@ Clyrion AI | Think clearly. Build what matters.`;
         </div>
       </aside>
       <main className={`cl-main${isChatView ? " is-chat-view" : ""}`} onClick={(event) => { if (mobileOpen) setMobileOpen(false); if (!(event.target as HTMLElement).closest(".cl-attachment-wrap")) setAttachmentMenuOpen(false); }}>
-        {isChatView && <div aria-hidden="true" className={`cl-ambient-glow transition-opacity duration-500${messages.length === 0 ? " opacity-100" : " opacity-0"}`}  /> }
+        {isChatView && <div aria-hidden="true" className={`cl-ambient-glow transition-opacity duration-700${messages.length === 0 || isSending ? " opacity-100" : " opacity-0"}`} /> }
         <header className="cl-topbar">
           <div className="cl-top-left">
             {!mobileOpen && <button type="button" className="cl-mobile-toggle" onClick={(event) => { event.stopPropagation(); setMobileOpen(true); setCollapsed(false); }} aria-label="Open sidebar" title="Open sidebar"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3.5" y="4" width="17" height="16" rx="2"/><path d="M9 4v16M13 8h4M13 12h4M13 16h4"/></svg></button>}
@@ -1611,16 +1774,24 @@ Clyrion AI | Think clearly. Build what matters.`;
           </section>
         )}
       </main>
-      {isVoiceCall && <div className="cl-call-screen" role="dialog" aria-modal="true" aria-label="Clyrion voice conversation">
+      {isVoiceCall && <div className={`cl-call-screen is-${callStatus}`} role="dialog" aria-modal="true" aria-label="Clyrion live voice conversation">
+        <div className="cl-call-aura" aria-hidden="true" />
         <div className="cl-call-top">
-          <span aria-hidden="true" />
-          <strong style={{fontSize:16,fontWeight:600,letterSpacing:".01em"}}>Clyrion</strong>
-          <button className="cl-call-settings" type="button" aria-label="Voice settings" onClick={() => setNotice("Voice settings will be available here soon.")}><NavIcon name="settings" /></button>
+          <span className="cl-call-live-indicator" aria-hidden="true" />
+          <div className="cl-call-heading"><strong>Clyrion</strong><span>{callStatus === "connecting" ? "Connecting to Gemini Live…" : callStatus === "speaking" ? "Clyrion is speaking" : callStatus === "muted" ? "Microphone muted" : callStatus === "error" ? "Connection interrupted" : "Listening"}</span></div>
+          <span className="cl-call-model-label">GEMINI LIVE</span>
         </div>
-        <div className="cl-call-stage"><img className="cl-call-logo-animation" src="/clyrion-thinking-red.gif" alt="Clyrion animated logo" /></div>
+        <div className="cl-call-stage">
+          <div className={`cl-call-orb${callStatus === "speaking" ? " is-speaking" : callStatus === "listening" ? " is-listening" : ""}`} style={{ transform: `scale(${1 + callAudioLevel * 0.12})` }} aria-hidden="true"><span /></div>
+          <div className="cl-call-transcripts" aria-live="polite">
+            <div className="cl-call-transcript"><span>You</span><p>{callTranscript || (callStatus === "listening" ? "Speak naturally. Clyrion is listening…" : "Your words will appear here.")}</p></div>
+            <div className="cl-call-transcript assistant"><span>Clyrion</span><p>{assistantCallTranscript || (callStatus === "speaking" ? "Preparing a response…" : "Clyrion’s response will appear here.")}</p></div>
+          </div>
+        </div>
         <div className="cl-call-controls">
-          <button className={`cl-call-control${isCallMuted?" is-muted":""}`} onClick={toggleCallMute} aria-label={isCallMuted?"Unmute microphone":"Mute microphone"}><svg viewBox="0 0 24 24">{isCallMuted?<><path d="M9 9v3a3 3 0 0 0 5.1 2.1M15 9V6a3 3 0 0 0-5.7-1.3"/><path d="M5 11a7 7 0 0 0 12 4.9M12 18v3m-4 0h8M3 3l18 18"/></>:<><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3m-4 0h8"/></>}</svg></button>
-          <button className="cl-call-control is-end" onClick={endVoiceCall} aria-label="End voice conversation"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+          <button className={`cl-call-control${isCallMuted ? " is-muted" : ""}`} type="button" onClick={toggleCallMute} aria-label={isCallMuted ? "Unmute microphone" : "Mute microphone"} title={isCallMuted ? "Unmute microphone" : "Mute microphone"}><svg viewBox="0 0 24 24">{isCallMuted ? <><path d="M9 9v3a3 3 0 0 0 5.1 2.1M15 9V6a3 3 0 0 0-5.7-1.3"/><path d="M5 11a7 7 0 0 0 12 4.9M12 18v3m-4 0h8M3 3l18 18"/></> : <><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3m-4 0h8"/></>}</svg></button>
+          <button className={`cl-call-control${isSpeakerEnabled ? "" : " is-muted"}`} type="button" onClick={toggleCallSpeaker} aria-label={isSpeakerEnabled ? "Mute speaker" : "Enable speaker"} title={isSpeakerEnabled ? "Mute speaker" : "Enable speaker"}><svg viewBox="0 0 24 24">{isSpeakerEnabled ? <><path d="M4 10v4h4l5 4V6l-5 4H4Z"/><path d="M17 9a5 5 0 0 1 0 6m2-9a9 9 0 0 1 0 12"/></> : <><path d="M4 10v4h4l5 4V6l-5 4H4Z"/><path d="m17 9 5 6m0-6-5 6"/></>}</svg></button>
+          <button className="cl-call-control is-end" type="button" onClick={endVoiceCall} aria-label="End voice conversation" title="End call"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
         </div>
       </div>}
     </div>
