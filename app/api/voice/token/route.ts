@@ -25,20 +25,7 @@ export async function POST(request: NextRequest) {
         uses: 1,
         expireTime: new Date(now + 30 * 60 * 1000).toISOString(),
         newSessionExpireTime: new Date(now + 60 * 1000).toISOString(),
-        liveConnectConstraints: {
-          model: "models/" + LIVE_MODEL,
-          config: {
-            responseModalities: ["AUDIO"],
-            inputAudioTranscription: {},
-            outputAudioTranscription: {},
-            systemInstruction: { parts: [{ text: "You are Clyrion, a clear and capable AI voice assistant inside the Clyrion workspace. Speak naturally and concisely. Respond in the language the user speaks. You may call trigger_clyrion_workflow only when the user explicitly requests a connected workflow. Never claim an action succeeded unless the tool response confirms it." }] },
-            tools: [{ functionDeclarations: [{
-              name: "trigger_clyrion_workflow",
-              description: "Run an explicitly requested Clyrion backend action through the connected n8n workflow.",
-              parameters: { type: "OBJECT", properties: { workflow: { type: "STRING", description: "Workflow or action identifier." }, payload: { type: "OBJECT", description: "Structured workflow input." } }, required: ["workflow"] }
-            }] }],
-          },
-        },
+        liveConnectConstraints: { model: "models/" + LIVE_MODEL },
       }),
       cache: "no-store",
       signal: AbortSignal.timeout(15000),
