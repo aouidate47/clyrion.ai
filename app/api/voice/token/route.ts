@@ -33,15 +33,27 @@ export async function POST(request: NextRequest) {
         uses: 1,
         expireTime: new Date(now + 30 * 60 * 1000).toISOString(),
         newSessionExpireTime: new Date(now + 60 * 1000).toISOString(),
-        liveConnectConstraints: { model: "models/" + LIVE_MODEL },
+        liveConnectConstraints: {
+          model: "models/" + LIVE_MODEL,
+          config: { responseModalities: ["AUDIO"], sessionResumption: {} },
+        },
       }),
       cache: "no-store",
       signal: AbortSignal.timeout(15000),
     });
-    const data = await upstream.json();
+    const responseText = await upstream.text();
+    let data: any = {};
+    try { data = responseText ? JSON.parse(responseText) : {}; } catch { data = {}; }
+
     if (!upstream.ok || typeof data?.name !== "string") {
-      console.error("Gemini ephemeral token request failed:", upstream.status);
-      return NextResponse.json({ error: "Gemini could not provision a Live session. Check the API key and Live API access." }, { status: 502 });
+      const googleError = data?.error;
+      console.error("Gemini ephemeral token request failed:", JSON.stringify({
+        httpStatus: upstream.status,
+        status: googleError?.status || null,
+        code: googleError?.code || null,
+        message: typeof googleError?.message === "string" ? googleError.message.slice(0, 1000) : null,
+      }));
+      return NextResponse.json({ error: "Gemini could not provision a Live session. Check the Vercel runtime logs for the Google API error details." }, { status: 502 });
     }
     return NextResponse.json({ token: data.name, model: LIVE_MODEL, expiresAt: data.expireTime || null }, { headers: { "Cache-Control": "no-store, private" } });
   } catch (error) {
