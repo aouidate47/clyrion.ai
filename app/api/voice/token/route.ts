@@ -4,6 +4,7 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 const LIVE_MODEL = process.env.GEMINI_LIVE_MODEL || "gemini-3.8-live";
+const tokenRequests = new Map<string, { count: number; resetAt: number }>();
 
 export async function POST(request: NextRequest) {
   const origin = request.headers.get("origin");
@@ -12,6 +13,13 @@ export async function POST(request: NextRequest) {
     try { if (new URL(origin).host !== host) return NextResponse.json({ error: "Cross-origin request rejected." }, { status: 403 }); }
     catch { return NextResponse.json({ error: "Invalid request origin." }, { status: 403 }); }
   }
+
+  const clientIp = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
+  const nowForLimit = Date.now();
+  const currentLimit = tokenRequests.get(clientIp);
+  if (currentLimit && currentLimit.resetAt > nowForLimit && currentLimit.count >= 8) return NextResponse.json({ error: "Too many voice sessions. Wait a minute and try again." }, { status: 429 });
+  if (!currentLimit || currentLimit.resetAt <= nowForLimit) tokenRequests.set(clientIp, { count: 1, resetAt: nowForLimit + 60_000 });
+  else tokenRequests.set(clientIp, { count: currentLimit.count + 1, resetAt: currentLimit.resetAt });
 
   const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey) return NextResponse.json({ error: "Gemini Live is not configured. Add GEMINI_API_KEY to the server environment." }, { status: 503 });
