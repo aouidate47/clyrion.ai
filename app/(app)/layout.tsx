@@ -6,7 +6,7 @@ export default function AppGroupLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <div className="relative h-dvh min-h-0 w-full overflow-hidden">
+    <div className="relative h-dvh min-h-0 w-full">
       <main className="h-full min-h-0 w-full overflow-hidden pb-[calc(72px+env(safe-area-inset-bottom)+24px)]">
         {children}
       </main>
