@@ -1750,10 +1750,13 @@ Clyrion AI | Think clearly. Build what matters.`;
             box-shadow:none!important;
           }
           .cl-main.is-chat-view .cl-composer{
-            background:#FBF7EF!important;
+            background:#E4D8C6!important;
             border:1px solid rgba(74,52,31,.18)!important;
             color:#30271F!important;
             box-shadow:0 8px 26px rgba(67,47,27,.10)!important;
+          }
+          .cl-main.is-chat-view .cl-composer:focus-within{
+            background:#E4D8C6!important;
           }
           .cl-main.is-chat-view .cl-composer textarea,
           .cl-main.is-chat-view .cl-composer textarea::placeholder{
