@@ -359,6 +359,7 @@ export default function ClyrionApp({ section }: { section: Section }) {
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [accountMenuOpen, setAccountMenuOpen] = useState(false);
+  const [accountPage, setAccountPage] = useState<"settings" | "help" | "admin" | null>(null);
   const [conversationMenuOpen, setConversationMenuOpen] = useState(false);
   const conversationMenuRef = useRef<HTMLDivElement>(null);
   const [conversationSearchOpen, setConversationSearchOpen] = useState(false);
@@ -1724,13 +1725,13 @@ Clyrion AI | Think clearly. Build what matters.`;
           <div className="cl-account-wrap">
             {accountMenuOpen && (
               <div className="cl-account-menu" role="menu" aria-label="Account menu">
-                <button type="button" role="menuitem" onClick={() => { setAccountMenuOpen(false); setNotice("Settings will be available here soon."); }}>
+                <button type="button" role="menuitem" onClick={() => { setAccountMenuOpen(false); setAccountPage("settings"); setMobileOpen(false); }}>
                   <NavIcon name="settings" /><span>Settings</span>
                 </button>
-                <button type="button" role="menuitem" onClick={() => { setAccountMenuOpen(false); setNotice("Help Center will be available here soon."); }}>
+                <button type="button" role="menuitem" onClick={() => { setAccountMenuOpen(false); setAccountPage("help"); setMobileOpen(false); }}>
                   <NavIcon name="help" /><span>Help Center</span>
                 </button>
-                <button type="button" role="menuitem" onClick={() => { setAccountMenuOpen(false); setNotice("Admin tools will be available here soon."); }}>
+                <button type="button" role="menuitem" onClick={() => { setAccountMenuOpen(false); setAccountPage("admin"); setMobileOpen(false); }}>
                   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 20 7v5c0 4.5-3.1 7.6-8 9-4.9-1.4-8-4.5-8-9V7l8-4Z"/><path d="m9 12 2 2 4-4"/></svg><span>Admin</span>
                 </button>
               </div>
@@ -1855,6 +1856,57 @@ Clyrion AI | Think clearly. Build what matters.`;
             </div>
           </footer>
           </>
+
+        ) : accountPage ? (
+          <section className="cl-page">
+            {accountPage === "settings" ? (
+              <>
+                <span className="cl-page-eyebrow">PERSONAL WORKSPACE</span>
+                <h1>Settings</h1>
+                <p className="cl-page-intro">Manage your Clyrion workspace preferences, model access and connected services.</p>
+                <div className="cl-card-grid">
+                  <article className="cl-card"><span className="cl-card-tag">ACCOUNT</span><h2>Profile</h2><p>Your workspace currently displays the account label “My account” and initials “AA”. Profile name, email and authentication details are not exposed by this app screen.</p></article>
+                  <article className="cl-card"><span className="cl-card-tag">AI CONFIGURATION</span><h2>Models and API access</h2><p>Manage model providers and API credentials from the Models area. Never place private API keys in chat messages or share them with other workspace members.</p></article>
+                  <article className="cl-card"><span className="cl-card-tag">INTEGRATIONS</span><h2>Connected apps</h2><p>Open Connected apps to review available integrations. Each external service must be explicitly authorized before Clyrion can access its data.</p></article>
+                  <article className="cl-card"><span className="cl-card-tag">CONVERSATIONS</span><h2>Chat history</h2><p>This browser currently stores the active conversation in local storage. Clearing site data may remove locally stored chat history.</p></article>
+                  <article className="cl-card"><span className="cl-card-tag">APPEARANCE</span><h2>Workspace appearance</h2><p>The current workspace uses Clyrion’s dark interface. Theme customization is not yet exposed as a saved preference.</p></article>
+                  <article className="cl-card"><span className="cl-card-tag">SECURITY</span><h2>Account security</h2><p>Provider credentials and connection permissions should be managed through their respective provider settings. No password or secret values are displayed here.</p></article>
+                </div>
+                <div className="cl-page-action">Some account settings depend on authentication and backend services that are not yet connected to this screen. No unsupported account values are shown.</div>
+              </>
+            ) : accountPage === "help" ? (
+              <>
+                <span className="cl-page-eyebrow">CLYRION SUPPORT</span>
+                <h1>Help Center</h1>
+                <p className="cl-page-intro">Guides for getting started, working with models and using your Clyrion workspace.</p>
+                <div className="cl-card-grid">
+                  <article className="cl-card"><span className="cl-card-tag">GETTING STARTED</span><h2>Start a conversation</h2><p>Open Cly chat, enter a prompt in the composer and send it. Use New chat to begin a separate conversation.</p></article>
+                  <article className="cl-card"><span className="cl-card-tag">AI MODELS</span><h2>Choose a model</h2><p>Visit Models to review supported providers and configure the model access available to your workspace.</p></article>
+                  <article className="cl-card"><span className="cl-card-tag">CONNECTED APPS</span><h2>Connect your tools</h2><p>Open Connected apps to explore integrations. Review requested permissions before authorizing an external account.</p></article>
+                  <article className="cl-card"><span className="cl-card-tag">AGENTS</span><h2>Work with agents</h2><p>Use Agents to explore purpose-built assistants for repeatable tasks. Define clear instructions, scope and expected outputs.</p></article>
+                  <article className="cl-card"><span className="cl-card-tag">CLY CODE</span><h2>Code workspace</h2><p>Open Cly Code for coding-focused work. Review generated changes before applying them to a project.</p></article>
+                  <article className="cl-card"><span className="cl-card-tag">TROUBLESHOOTING</span><h2>Connection issues</h2><p>If a provider connection fails, check its API access, key permissions and the server runtime logs. Do not paste secret keys into support messages.</p></article>
+                </div>
+                <div className="cl-page-action">For account-specific support, use the official Clyrion contact channel published on clyrion.ai. This page does not invent a support email or claim a ticket has been created.</div>
+              </>
+            ) : (
+              <>
+                <span className="cl-page-eyebrow">WORKSPACE CONTROL</span>
+                <h1>Admin</h1>
+                <p className="cl-page-intro">Workspace administration overview. This page only reports information available in the current application; live member, billing and usage records require connected backend services.</p>
+                <div className="cl-card-grid">
+                  <article className="cl-card"><span className="cl-card-tag">WORKSPACE</span><h2>Workspace overview</h2><p>Current workspace: Personal workspace. The app does not expose a separate organization ID or verified workspace creation date here.</p></article>
+                  <article className="cl-card"><span className="cl-card-tag">ACCESS CONTROL</span><h2>Members and roles</h2><p>Team navigation is available for collaboration. Live member lists, invitations and role changes are not yet wired to an administration backend.</p></article>
+                  <article className="cl-card"><span className="cl-card-tag">INTEGRATIONS</span><h2>Service connections</h2><p>Connected apps and model providers are managed in their respective workspace sections. This screen does not expose provider secrets.</p></article>
+                  <article className="cl-card"><span className="cl-card-tag">SYSTEM</span><h2>Application status</h2><p>The Clyrion workspace interface is loaded. Deployment health, API uptime and background job status are not available from this client screen.</p></article>
+                  <article className="cl-card"><span className="cl-card-tag">BILLING</span><h2>Plans and usage</h2><p>No live subscription, invoice, token-usage or payment data is connected to this admin view.</p></article>
+                  <article className="cl-card"><span className="cl-card-tag">AUDIT</span><h2>Activity and audit log</h2><p>Administrative actions and a server-side audit trail are not currently exposed here.</p></article>
+                </div>
+                <div className="cl-page-action">Admin controls that could affect users, billing or security are intentionally not simulated. They should be enabled only after role-based authorization and server-side data are implemented.</div>
+              </>
+            )}
+            <button type="button" className="cl-page-action" onClick={() => setAccountPage(null)}>Back to workspace</button>
+          </section>
         ) : page && (
           <section className="cl-page">
             <span className="cl-page-eyebrow">{page.eyebrow}</span>
