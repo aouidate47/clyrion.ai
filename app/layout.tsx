@@ -3,10 +3,8 @@ import "./globals.css";
 import FirebaseAnalytics from "./components/FirebaseAnalytics";
 
 export const viewport: Viewport = {
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#F5EFE4" },
-    { media: "(prefers-color-scheme: dark)", color: "#000000" },
-  ],
+  viewportFit: "cover",
+  themeColor: "#000000",
 };
 
 export const metadata: Metadata = {
