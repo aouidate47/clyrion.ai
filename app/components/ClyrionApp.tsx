@@ -1736,6 +1736,50 @@ Clyrion AI | Think clearly. Build what matters.`;
           .cl-call-screen{color:#fff!important}
           .cl-code-block{color:#d6deeb!important}
           .cl-main.is-chat-view .cl-composer:focus-within{box-shadow:0 8px 26px rgba(67,47,27,.10),0 0 0 3px rgba(180,31,31,.08)!important}
+          /* Apply the cream palette to the entire chat surface and composer, not only the app shell. */
+          .cl-main.is-chat-view,
+          .cl-main.is-chat-view .cl-conversation,
+          .cl-main.is-chat-view .cl-chat-scroll,
+          .cl-main.is-chat-view .cl-composer-wrap,
+          .cl-main.is-chat-view .cl-composer-inner{
+            background:#F5EFE4!important;
+            background-image:none!important;
+          }
+          .cl-main.is-chat-view .cl-composer-wrap{
+            border-color:transparent!important;
+            box-shadow:none!important;
+          }
+          .cl-main.is-chat-view .cl-composer{
+            background:#FBF7EF!important;
+            border:1px solid rgba(74,52,31,.18)!important;
+            color:#30271F!important;
+            box-shadow:0 8px 26px rgba(67,47,27,.10)!important;
+          }
+          .cl-main.is-chat-view .cl-composer textarea,
+          .cl-main.is-chat-view .cl-composer textarea::placeholder{
+            background:transparent!important;
+            color:#30271F!important;
+          }
+          .cl-main.is-chat-view .cl-composer textarea::placeholder{
+            color:rgba(48,39,31,.55)!important;
+          }
+          .cl-main.is-chat-view .cl-composer .cl-tool,
+          .cl-main.is-chat-view .cl-composer .cl-voice-button{
+            color:rgba(48,39,31,.68)!important;
+          }
+          .cl-main.is-chat-view .cl-composer .cl-tool:hover,
+          .cl-main.is-chat-view .cl-composer .cl-voice-button:hover{
+            background:rgba(74,52,31,.08)!important;color:#30271F!important;
+          }
+          .cl-main.is-chat-view .cl-composer .cl-send{
+            background:#B41F1F!important;color:#fff!important;
+          }
+          .cl-main.is-chat-view .cl-suggestions{
+            background:transparent!important;
+          }
+          .cl-main.is-chat-view .cl-suggestions button{
+            background:#FBF7EF!important;border-color:rgba(74,52,31,.13)!important;color:#30271F!important;
+          }
           .cl-app ::-webkit-scrollbar-thumb{background:rgba(74,52,31,.22)}
           .cl-app *{scrollbar-color:rgba(74,52,31,.22) transparent}
         }
