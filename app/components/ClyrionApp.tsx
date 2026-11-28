@@ -1093,7 +1093,7 @@ Clyrion AI | Think clearly. Build what matters.`;
 
         /* Main column */
         .cl-main{min-width:0;flex:1;display:flex;flex-direction:column;gap:12px;height:100%;min-height:0;overflow:hidden}
-        .cl-ambient-glow{position:absolute;left:50%;bottom:-130px;transform:translateX(-50%);width:min(100%,900px);height:440px;z-index:0;pointer-events:none;user-select:none;background:radial-gradient(ellipse at 50% 70%,rgba(180,31,31,.22) 0%,rgba(180,31,31,.13) 28%,rgba(120,18,25,.08) 48%,transparent 72%),radial-gradient(ellipse at 28% 82%,rgba(150,22,32,.12) 0%,transparent 58%),radial-gradient(ellipse at 74% 78%,rgba(190,35,42,.1) 0%,transparent 56%);filter:blur(115px);will-change:opacity;}
+        .cl-ambient-glow{position:absolute;left:50%;bottom:-70px;transform:translateX(-50%);width:min(100%,1000px);height:390px;z-index:0;pointer-events:none;user-select:none;background:radial-gradient(ellipse 58% 58% at 68% 100%,rgba(220,38,38,.42) 0%,rgba(153,27,27,.28) 34%,rgba(120,18,25,.12) 58%,transparent 78%),radial-gradient(ellipse 52% 48% at 38% 100%,rgba(220,38,38,.3) 0%,rgba(153,27,27,.18) 38%,transparent 76%);filter:blur(105px);will-change:opacity;}
         .cl-topbar{height:44px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 4px}
         .cl-top-left{display:flex;align-items:center;gap:12px}
         .cl-mobile-toggle{display:none}
@@ -1215,7 +1215,7 @@ Clyrion AI | Think clearly. Build what matters.`;
 
         .cl-notice{width:min(100%,820px);margin:0 0 12px;padding:10px 14px;border-radius:10px;background:rgba(180,31,31,.1);border:1px solid rgba(228,91,85,.25);color:var(--blush);font-size:12px;line-height:1.5}
         .cl-composer-wrap{width:min(100%,680px);flex:none;padding:8px 0 18px}
-        .cl-composer{position:relative;z-index:6;isolation:isolate;overflow:visible;display:flex;touch-action:manipulation;align-items:center;gap:7px;min-height:58px;padding:6px 9px;border:1px solid rgba(255,255,255,.14);border-radius:25px;background:rgba(48,48,48,.94);-webkit-backdrop-filter:blur(28px) saturate(150%);backdrop-filter:blur(28px) saturate(150%);box-shadow:0 8px 28px rgba(0,0,0,.2);cursor:text;transition:border-color .25s,background .25s,box-shadow .25s}
+        .cl-composer{position:relative;z-index:6;isolation:isolate;overflow:visible;display:flex;touch-action:manipulation;align-items:center;gap:7px;min-height:58px;padding:6px 9px;border:1px solid rgba(255,255,255,.14);border-radius:25px;background:rgba(24,24,27,.75);-webkit-backdrop-filter:blur(16px) saturate(150%);backdrop-filter:blur(16px) saturate(150%);box-shadow:0 8px 28px rgba(0,0,0,.2);cursor:text;transition:border-color .25s,background .25s,box-shadow .25s}
         .cl-composer:before{content:none}
         .cl-composer:after{content:none}
         .cl-composer>*{position:relative;z-index:1}
@@ -1392,12 +1392,12 @@ Clyrion AI | Think clearly. Build what matters.`;
         }
 
         /* Chat uses a viewport-height flex layout; the footer owns the safe area and cannot cover messages. */
-        .cl-app{background:#212121}
-        .cl-main.is-chat-view{height:100%;min-height:0;background:#212121}
+        .cl-app{background:#000000}
+        .cl-main.is-chat-view{height:100%;min-height:0;background:#000000}
         .cl-main.is-chat-view>.cl-topbar{position:relative!important;inset:auto!important;top:auto;left:auto;right:auto;flex:0 0 54px;height:54px;min-height:54px}
         .cl-main.is-chat-view>.cl-workspace{position:relative!important;inset:auto!important;flex:1 1 0;min-height:0;height:auto;overflow-x:hidden;overflow-y:auto}
         .cl-main.is-chat-view .cl-conversation{padding-top:14px;padding-bottom:28px}
-        .cl-main.is-chat-view>.cl-composer-wrap{position:relative!important;inset:auto!important;left:auto;right:auto;bottom:auto;z-index:20;flex:0 0 auto;width:100%;margin:0;padding:0 0 env(safe-area-inset-bottom);background:#212121!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+        .cl-main.is-chat-view>.cl-composer-wrap{position:relative!important;inset:auto!important;left:auto;right:auto;bottom:auto;z-index:20;flex:0 0 auto;width:100%;margin:0;padding:0 0 env(safe-area-inset-bottom);background:transparent!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
         .cl-main.is-chat-view .cl-composer-inner{padding:8px 0 12px;background:transparent!important}
         @media(max-width:767px){
           .cl-main.is-chat-view .cl-conversation{padding:14px 20px 28px}
