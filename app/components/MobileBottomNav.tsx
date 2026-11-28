@@ -85,16 +85,17 @@ export default function MobileBottomNav({ showAgentsBadge = false }: MobileBotto
           z-index:999;
           left:16px;
           right:16px;
-          bottom:calc(env(safe-area-inset-bottom, 0px) + 8px);
-          height:72px;
+          bottom:max(30px,env(safe-area-inset-bottom, 0px));
+          height:58px;
           padding:0;
-          border:1px solid rgba(255,255,255,.8);
-          border-radius:36px;
-          background:rgba(255,255,255,.65);
-          -webkit-backdrop-filter:blur(60px) saturate(175%);
-          backdrop-filter:blur(60px) saturate(175%);
-          box-shadow:0 12px 30px rgba(172,32,28,.15), inset 0 1px 0 rgba(255,255,255,.72);
-          color:#6B5755;
+          border:1px solid rgba(255,255,255,.14);
+          border-radius:28px;
+          background:rgba(30,30,30,.72);
+          -webkit-backdrop-filter:blur(32px) saturate(180%);
+          backdrop-filter:blur(32px) saturate(180%);
+          box-shadow:0 8px 28px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.13);
+          color:rgba(245,240,238,.66);
+          overflow:hidden;
         }
         .cly-mobile-tabbar-inner{
           position:relative;
@@ -102,18 +103,19 @@ export default function MobileBottomNav({ showAgentsBadge = false }: MobileBotto
           align-items:stretch;
           width:100%;
           height:100%;
-          padding:6px 8px;
+          padding:4px;
           isolation:isolate;
         }
         .cly-mobile-tabbar-active{
           position:absolute;
           z-index:-1;
-          top:6px;
-          bottom:6px;
-          left:8px;
-          width:calc((100% - 16px) / 4);
-          border-radius:28px;
-          background:rgba(172,32,28,.10);
+          top:4px;
+          bottom:4px;
+          left:4px;
+          width:calc((100% - 8px) / 4);
+          border-radius:24px;
+          background:rgba(180,31,31,.18);
+          box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 2px 10px rgba(0,0,0,.08);
           transform:translateX(calc(var(--cly-tab-index, 0) * 100%));
           transition:transform .48s cubic-bezier(.34,1.56,.64,1);
           will-change:transform;
@@ -123,11 +125,11 @@ export default function MobileBottomNav({ showAgentsBadge = false }: MobileBotto
           display:flex;
           flex:1 1 25%;
           min-width:0;
-          min-height:44px;
+          min-height:0;
           align-items:center;
           justify-content:center;
           flex-direction:column;
-          gap:3px;
+          gap:1px;
           border-radius:28px;
           color:#6B5755;
           text-decoration:none;
@@ -166,7 +168,7 @@ export default function MobileBottomNav({ showAgentsBadge = false }: MobileBotto
           box-shadow:0 0 0 2px rgba(255,255,255,.9);
         }
         @media(max-width:767px){.cly-mobile-tabbar{display:block}}
-        @media(prefers-reduced-motion:reduce){.cly-mobile-tabbar-active{transition:none}}
+        @media(prefers-color-scheme:light){.cly-mobile-tabbar{background:rgba(250,247,242,.76);border-color:rgba(255,255,255,.9);color:#6B5755;box-shadow:0 8px 28px rgba(74,52,31,.12),inset 0 1px 0 rgba(255,255,255,.92)}.cly-mobile-tab{color:#6B5755}.cly-mobile-tab.is-active{color:#AC201C}.cly-mobile-tabbar-active{background:rgba(172,32,28,.09);box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 2px 10px rgba(74,52,31,.06)}}\n        @media(prefers-reduced-motion:reduce){.cly-mobile-tabbar-active{transition:none}}
       `}</style>
     </nav>
   );
