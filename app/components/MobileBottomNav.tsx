@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
 import { Bot, Code2, MessageCircle, PenTool } from "lucide-react";
 
 type MobileBottomNavProps = {
@@ -32,13 +32,15 @@ export default function MobileBottomNav({ showAgentsBadge = false }: MobileBotto
       const viewport = window.visualViewport;
       setKeyboardOpen(Boolean(editable && viewport && window.innerHeight - viewport.height > 120));
     };
+    const onFocusOut = () => window.setTimeout(checkKeyboard, 80);
     document.addEventListener("focusin", checkKeyboard);
-    document.addEventListener("focusout", () => window.setTimeout(checkKeyboard, 80));
+    document.addEventListener("focusout", onFocusOut);
     window.visualViewport?.addEventListener("resize", checkKeyboard);
     window.addEventListener("resize", checkKeyboard);
     checkKeyboard();
     return () => {
       document.removeEventListener("focusin", checkKeyboard);
+      document.removeEventListener("focusout", onFocusOut);
       window.visualViewport?.removeEventListener("resize", checkKeyboard);
       window.removeEventListener("resize", checkKeyboard);
     };
@@ -48,7 +50,7 @@ export default function MobileBottomNav({ showAgentsBadge = false }: MobileBotto
 
   return (
     <nav className="cly-mobile-tabbar" aria-label="Main navigation">
-      <div className="cly-mobile-tabbar-inner" style={{ "--cly-tab-index": activeIndex } as React.CSSProperties}>
+      <div className="cly-mobile-tabbar-inner" style={{ "--cly-tab-index": activeIndex } as CSSProperties}>
         <span className="cly-mobile-tabbar-active" aria-hidden="true" />
         {tabs.map((tab, index) => {
           const Icon = tab.icon;
