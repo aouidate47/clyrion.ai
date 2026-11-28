@@ -43,7 +43,7 @@ export default function GlassTabBar() {
   return (
     <nav
       aria-label="Main navigation"
-      className="pointer-events-none fixed inset-x-0 bottom-0 z-50 px-7 pb-[calc(env(safe-area-inset-bottom)+8px)] md:hidden"
+      className="pointer-events-none fixed inset-x-0 bottom-0 z-50 px-6 pb-[calc(env(safe-area-inset-bottom)+8px)] md:hidden"
     >
       <div className="pointer-events-auto flex h-[58px] w-full items-center rounded-[29px] border border-[rgba(74,52,31,0.14)] bg-[rgba(251,247,239,0.82)] p-1 shadow-[0_10px_32px_rgba(74,52,31,0.12)] backdrop-blur-xl backdrop-saturate-150 dark:border-white/10 dark:bg-[rgba(20,20,20,0.72)] dark:shadow-[0_12px_40px_rgba(0,0,0,0.5)]">
         {tabs.map(({ href, label, Icon }) => {
