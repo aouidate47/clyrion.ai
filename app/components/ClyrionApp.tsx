@@ -2087,6 +2087,23 @@ Clyrion AI | Think clearly. Build what matters.`;
           .cl-app .cl-main.is-chat-view .cl-composer-inner{padding-bottom:calc(94px + env(safe-area-inset-bottom))!important}
           .cl-app .cl-main:not(.is-chat-view){padding-bottom:calc(82px + env(safe-area-inset-bottom))!important}
         }
+        /* Push fixed mobile controls with the main screen when the sidebar opens. */
+        @media(max-width:767px){
+          .cl-app .cl-main.is-chat-view > footer.cl-composer-wrap{
+            transition:left .3s ease-in-out,right .3s ease-in-out,width .3s ease-in-out!important;
+          }
+          body:has(.cl-app.mobile-open) .cl-app .cl-main.is-chat-view > footer.cl-composer-wrap{
+            left:min(68vw,280px)!important;
+            right:0!important;
+            width:auto!important;
+          }
+          body:has(.cl-app.mobile-open) nav[aria-label="Main navigation"]{
+            left:min(68vw,280px)!important;
+            right:0!important;
+            width:auto!important;
+            transition:left .3s ease-in-out,right .3s ease-in-out,width .3s ease-in-out!important;
+          }
+        }
       `}</style>
 
       <aside className="cl-sidebar">
