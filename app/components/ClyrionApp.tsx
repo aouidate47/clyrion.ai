@@ -1665,7 +1665,9 @@ Clyrion AI | Think clearly. Build what matters.`;
 .cl-main.is-chat-view .cl-composer{background:rgba(23,23,23,.75)!important;-webkit-backdrop-filter:blur(12px) saturate(150%)!important;backdrop-filter:blur(12px) saturate(150%)!important}
 @media(min-width:640px){.cl-main.is-chat-view>.cl-composer-wrap{padding-bottom:2rem!important}}
 
-        /* Keep the ambient glow inside the main chat pane; never let it span beneath the sidebar. */
+        /* Extend only the chat pane through the app shell's 12px padding and flex gap; keep the sidebar untouched. */
+        .cl-main.is-chat-view{height:calc(100% + 24px)!important;margin:-12px!important;min-height:0!important;background:transparent!important}
+        /* Keep the ambient glow pane-sized and clipped; it must not extend under the sidebar. */
         .cl-main.is-chat-view>.cl-ambient-glow{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;margin:0!important;padding:0!important;max-width:none!important;min-width:0!important;overflow:hidden!important;z-index:0!important;pointer-events:none!important;background:transparent!important;border:0!important;box-shadow:none!important;filter:none!important}
         .cl-main.is-chat-view>.cl-ambient-glow::before{content:"";position:absolute;inset:-18% -12% -8%;background:radial-gradient(ellipse 88% 68% at 50% 100%,rgba(185,28,28,.58) 0%,rgba(185,28,28,.30) 38%,transparent 76%),radial-gradient(ellipse 48% 46% at 82% 82%,rgba(248,75,75,.36) 0%,transparent 72%),radial-gradient(ellipse 48% 46% at 18% 86%,rgba(220,38,38,.28) 0%,transparent 74%);background-repeat:no-repeat;will-change:transform,opacity;animation:cl-chat-glow-dance 7.5s ease-in-out infinite alternate;pointer-events:none}
         @keyframes cl-chat-glow-dance{0%{transform:translate3d(-2.5%,1.5%,0) scale(1.02);opacity:.72}50%{transform:translate3d(2.5%,-1%,0) scale(1.09);opacity:1}100%{transform:translate3d(-1%,-2%,0) scale(1.04);opacity:.82}}
