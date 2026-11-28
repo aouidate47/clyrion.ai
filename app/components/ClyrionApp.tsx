@@ -2156,6 +2156,73 @@ Clyrion AI | Think clearly. Build what matters.`;
           html body .cl-app .cl-main.is-chat-view > footer.cl-composer-wrap{
             transition:transform .3s ease-in-out!important;
           }
+
+          /* Restore the original sidebar geometry without changing the canvas push. */
+          html body .cl-app .cl-sidebar{
+            box-sizing:border-box!important;
+            min-width:0!important;
+            flex-shrink:0!important;
+            overflow-x:hidden!important;
+            overflow-y:auto!important;
+            padding:12px 12px 14px!important;
+          }
+          html body .cl-app.mobile-open .cl-sidebar{
+            width:min(68vw,280px)!important;
+            min-width:min(68vw,280px)!important;
+            max-width:min(68vw,280px)!important;
+            flex:0 0 min(68vw,280px)!important;
+            padding:12px 12px 14px!important;
+            gap:4px!important;
+            visibility:visible!important;
+          }
+          html body .cl-app.mobile-open .cl-sidebar .cl-brand{
+            display:flex!important;
+            width:100%!important;
+            min-width:0!important;
+            min-height:48px!important;
+            flex:none!important;
+            align-items:center!important;
+            justify-content:flex-start!important;
+            gap:10px!important;
+            padding:2px 8px 18px!important;
+            box-sizing:border-box!important;
+          }
+          html body .cl-app.mobile-open .cl-sidebar .cl-brand strong{
+            display:block!important;
+            white-space:nowrap!important;
+          }
+          html body .cl-app.mobile-open .cl-sidebar .cl-new,
+          html body .cl-app.mobile-open .cl-sidebar .cl-nav a,
+          html body .cl-app.mobile-open .cl-sidebar .cl-side-action{
+            width:100%!important;
+            min-width:0!important;
+            flex:none!important;
+            justify-content:flex-start!important;
+            padding:0 12px!important;
+            white-space:nowrap!important;
+          }
+          html body .cl-app.mobile-open .cl-sidebar .cl-side-bottom{
+            width:100%!important;
+            flex:none!important;
+            margin-top:auto!important;
+          }
+          html body .cl-app.mobile-open .cl-sidebar .cl-profile{
+            width:100%!important;
+            min-width:0!important;
+            justify-content:flex-start!important;
+            gap:10px!important;
+          }
+          html body .cl-app.mobile-open .cl-topbar{
+            padding-left:12px!important;
+            padding-right:12px!important;
+          }
+          html body .cl-app:not(.mobile-open) .cl-topbar{
+            padding-left:4px!important;
+            padding-right:4px!important;
+          }
+          html body .cl-app:not(.mobile-open) .cl-main .cl-mobile-toggle{
+            margin-left:8px!important;
+          }
         }
       `}</style>
 
