@@ -136,11 +136,25 @@
 }
 
 
-/* Pair the mobile composer with the 58px glass tab bar.
-   Composer bottom edge sits 12px above the bar; respect the safe area. */
+/* Anchor the mobile composer to the floating tab bar.
+   Tab bar: 58px tall, 8px safe-area offset. Composer sits 12px above it. */
 @media (max-width: 767px) {
   .cl-app .cl-main.is-chat-view > .cl-composer-wrap {
-    margin-bottom: 0 !important;
-    padding-bottom: calc(env(safe-area-inset-bottom) + 78px) !important;
+    position: fixed !important;
+    left: 0 !important;
+    right: 0 !important;
+    bottom: calc(58px + 20px + env(safe-area-inset-bottom)) !important;
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    z-index: 60 !important;
+    transform: none !important;
+  }
+
+  .cl-app .cl-main.is-chat-view .cl-composer-inner {
+    width: 100% !important;
+    max-width: 672px !important;
+    margin: 0 auto !important;
+    padding: 0 16px !important;
   }
 }
