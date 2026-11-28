@@ -47,7 +47,7 @@ export default function GlassTabBar() {
     >
       <div className="pointer-events-auto flex h-[58px] w-full items-center rounded-[29px] border border-[rgba(74,52,31,0.14)] bg-[#EEE5D7] p-1 shadow-[0_10px_32px_rgba(74,52,31,0.12)] backdrop-blur-xl backdrop-saturate-150 dark:border-white/10 dark:bg-[rgba(20,20,20,0.72)] dark:shadow-[0_12px_40px_rgba(0,0,0,0.5)]">
         {tabs.map(({ href, label, Icon }) => {
-          const active = pathname.startsWith(href);
+          const active = href === "/chat" ? pathname === "/" || pathname.startsWith("/chat") : pathname.startsWith(href);
 
           return (
             <Link
@@ -60,7 +60,7 @@ export default function GlassTabBar() {
                 <motion.span
                   layoutId="tab-capsule"
                   aria-hidden="true"
-                  className="absolute inset-0 rounded-[24px] border border-[#B41F1F]/35 bg-[#B41F1F]/10 dark:border-[#E5524B]/50 dark:bg-[#AC201C]/35"
+                  className="absolute inset-0 rounded-[24px] border border-[rgba(115,115,115,0.28)] bg-[linear-gradient(145deg,rgba(255,255,255,0.62),rgba(155,155,155,0.22))] shadow-[inset_0_1px_1px_rgba(255,255,255,0.72),0_2px_8px_rgba(70,70,70,0.10)] backdrop-blur-md dark:border-white/15 dark:bg-[linear-gradient(145deg,rgba(150,150,150,0.24),rgba(70,70,70,0.36))] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.12),0_2px_10px_rgba(0,0,0,0.2)]"
                   transition={
                     shouldReduceMotion
                       ? { duration: 0 }
@@ -68,7 +68,7 @@ export default function GlassTabBar() {
                   }
                 />
               )}
-              <Icon className="relative z-10 shrink-0" size={24} strokeWidth={1.8} aria-hidden="true" />
+              <Icon className="relative z-10 shrink-0 text-[#B41F1F] dark:text-[#E5524B]" size={24} strokeWidth={1.8} aria-hidden="true" />
               <span className="relative z-10 max-w-full truncate">{label}</span>
             </Link>
           );
