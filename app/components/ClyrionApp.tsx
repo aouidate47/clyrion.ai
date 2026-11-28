@@ -352,6 +352,7 @@ export default function ClyrionApp({ section }: { section: Section }) {
   const callModeRef = useRef(false);
   const callBufferRef = useRef("");
   const callTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const callSetupTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const callWaitingRef = useRef(false);
   const callSocketRef = useRef<WebSocket | null>(null);
   const callStreamRef = useRef<MediaStream | null>(null);
@@ -984,7 +985,17 @@ Clyrion AI | Think clearly. Build what matters.`;
   };
 
   const handleLiveCallMessage = (message: any) => {
+    if (message?.error) {
+      if (callSetupTimeoutRef.current) clearTimeout(callSetupTimeoutRef.current);
+      callSetupTimeoutRef.current = null;
+      const detail = typeof message.error.message === "string" ? message.error.message : "Gemini returned an unspecified Live API error.";
+      setCallStatus("error");
+      setNotice(`Gemini Live rejected the session: ${detail.slice(0, 280)}`);
+      return;
+    }
     if (message?.setupComplete) {
+      if (callSetupTimeoutRef.current) clearTimeout(callSetupTimeoutRef.current);
+      callSetupTimeoutRef.current = null;
       callSetupReadyRef.current = true;
       void startCallMicrophone().catch((error) => {
         setNotice(error instanceof Error && error.name === "NotAllowedError" ? "Microphone access was denied. Allow microphone access and start the call again." : "Could not start the microphone. Check your browser permissions and try again.");
@@ -1051,9 +1062,25 @@ Clyrion AI | Think clearly. Build what matters.`;
           tools: [{ functionDeclarations: [{ name: "trigger_clyrion_workflow", description: "Run an explicitly requested Clyrion backend action through the connected n8n workflow.", parameters: { type: "OBJECT", properties: { workflow: { type: "STRING", description: "Workflow or action identifier." }, payload: { type: "OBJECT", description: "Structured workflow input." } }, required: ["workflow"] } }] }],
         } }));
       };
-      socket.onmessage = (event) => { try { handleLiveCallMessage(JSON.parse(event.data)); } catch { /* Ignore malformed Live API frames. */ } };
-      socket.onerror = () => { if (callModeRef.current) { setCallStatus("error"); setNotice("Gemini Live connection failed. Check your API key and try again."); } };
-      socket.onclose = () => { if (callModeRef.current) { setCallStatus("error"); setNotice("The Gemini Live connection closed. Start a new call to reconnect."); } };
+      callSetupTimeoutRef.current = setTimeout(() => {
+        if (callModeRef.current && !callSetupReadyRef.current) {
+          setCallStatus("error");
+          setNotice("Gemini Live did not confirm the session setup within 15 seconds. Check the connection and try again.");
+        }
+      }, 15000);
+      socket.onmessage = (event) => {
+        try { handleLiveCallMessage(JSON.parse(event.data)); }
+        catch { if (callModeRef.current) { setCallStatus("error"); setNotice("Gemini Live sent an unreadable response during setup."); } }
+      };
+      socket.onerror = () => { if (callModeRef.current) { setCallStatus("error"); setNotice("Gemini Live WebSocket failed before the session was ready. Check the API key, model access, and network connection."); } };
+      socket.onclose = (event) => {
+        if (callSetupTimeoutRef.current) clearTimeout(callSetupTimeoutRef.current);
+        callSetupTimeoutRef.current = null;
+        if (callModeRef.current) {
+          setCallStatus("error");
+          setNotice(`Gemini Live closed the connection (code ${event.code}${event.reason ? `: ${event.reason.slice(0, 180)}` : ""}). Start a new call to reconnect.`);
+        }
+      };
     } catch (error) {
       setNotice(error instanceof Error ? error.message : "Could not start a Gemini Live call.");
       endVoiceCall();
@@ -1065,6 +1092,8 @@ Clyrion AI | Think clearly. Build what matters.`;
     callSetupReadyRef.current = false;
     if (callTimeoutRef.current) clearTimeout(callTimeoutRef.current);
     callTimeoutRef.current = null;
+    if (callSetupTimeoutRef.current) clearTimeout(callSetupTimeoutRef.current);
+    callSetupTimeoutRef.current = null;
     speechRecognitionRef.current?.stop();
     speechRecognitionRef.current = null;
     callSocketRef.current?.close();
