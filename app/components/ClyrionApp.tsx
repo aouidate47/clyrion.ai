@@ -1685,11 +1685,11 @@ Clyrion AI | Think clearly. Build what matters.`;
         @media (prefers-color-scheme: light) {
           .cl-app{
             color-scheme:light;
-            --bg:#F5EFE4;--side:#EDE4D5;--panel:#FBF7EF;--line:rgba(74,52,31,.13);
+            --bg:#F5EFE4;--side:#F5EFE4;--panel:#FBF7EF;--line:rgba(74,52,31,.13);
             --text:#30271F;--red:#B41F1F;--red2:#A92A25;--blush:#8C3A32;
             background:#F5EFE4!important;color:#30271F!important;
           }
-          .cl-sidebar{background:#EDE4D5!important;border-color:rgba(74,52,31,.13)!important}
+          .cl-sidebar{background:#F5EFE4!important;border-color:rgba(74,52,31,.13)!important}
           .cl-main,.cl-workspace,.cl-page,.cl-conversation{color:#30271F}
           .cl-brand strong,.cl-page h1,.cl-card h2{color:#30271F!important}
           .cl-collapse,.cl-brand-toggle,.cl-nav a,.cl-side-action,.cl-recent button,
