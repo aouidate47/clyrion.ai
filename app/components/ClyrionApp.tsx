@@ -1579,6 +1579,7 @@ Clyrion AI | Think clearly. Build what matters.`;
         .cl-desktop-share svg{width:20px!important;height:20px!important;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
         @media(min-width:768px){
           .cl-main.is-chat-view .cl-mobile-toggle{display:none!important}
+          .cl-main.is-sidebar-page .cl-mobile-toggle{display:none!important}
           .cl-main.is-chat-view .cl-mobile-chat-actions{display:none!important}
           .cl-main.is-chat-view .cl-desktop-chat-actions{display:flex!important}
           .cl-main.is-chat-view .cl-chat-menu-wrap{display:flex!important;transform:none;gap:10px;padding:0}
@@ -1744,7 +1745,7 @@ Clyrion AI | Think clearly. Build what matters.`;
           </div>
         </div>
       </aside>
-      <main className={`cl-main${isChatView ? " is-chat-view" : ""}`} onClick={(event) => { if (mobileOpen) setMobileOpen(false); if (!(event.target as HTMLElement).closest(".cl-attachment-wrap")) setAttachmentMenuOpen(false); }}>
+      <main className={`cl-main${isChatView ? " is-chat-view" : ""}${section === "models" || section === "agents" || section === "automation" || section === "team" ? " is-sidebar-page" : ""}`} onClick={(event) => { if (mobileOpen) setMobileOpen(false); if (!(event.target as HTMLElement).closest(".cl-attachment-wrap")) setAttachmentMenuOpen(false); }}>
         {isChatView && <div aria-hidden="true" className={`cl-ambient-glow transition-opacity duration-700${isHydrated && (messages.length === 0 || isSending) ? " opacity-100" : " opacity-0"}`} /> }
         <header className="cl-topbar">
           <div className="cl-top-left">
