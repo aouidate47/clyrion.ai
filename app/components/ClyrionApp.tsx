@@ -1030,7 +1030,7 @@ Clyrion AI | Think clearly. Build what matters.`;
         .cl-app h1,.cl-app h2,.cl-app strong.cl-serif{font-family:"Lora",Georgia,serif}
 
         /* Sidebar */
-        .cl-sidebar{width:clamp(270px,20.75vw,398px);flex:0 0 clamp(270px,20.75vw,398px);position:sticky;top:0;height:var(--cl-viewport-height,100dvh);margin:-12px 0 -12px -12px;display:flex;flex-direction:column;gap:4px;padding:12px 8px 14px;overflow:auto;background:var(--bg);border:0;border-right:1px solid rgba(255,255,255,.12);border-radius:0;transition:width .2s,flex-basis .2s}
+        .cl-sidebar{width:clamp(270px,20.75vw,398px);flex:0 0 clamp(270px,20.75vw,398px);position:sticky;top:0;height:var(--cl-viewport-height,100dvh);margin:-12px 0 -12px -12px;display:flex;flex-direction:column;gap:4px;padding:12px 8px 14px;overflow:auto;background:#000000;border:0;border-right:1px solid rgba(255,255,255,.12);border-radius:0;transition:width .2s,flex-basis .2s}
         .cl-app.is-collapsed .cl-sidebar{width:52px;flex-basis:52px}
         .cl-brand{display:flex;align-items:center;gap:10px;padding:2px 8px 18px;min-width:0;min-height:48px}
         .cl-brand img{width:30px;height:30px;object-fit:contain;flex:none}
