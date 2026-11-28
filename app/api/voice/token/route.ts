@@ -26,7 +26,7 @@ export async function POST(request: NextRequest) {
 
   try {
     const now = Date.now();
-    const upstream = await fetch("https://generativelanguage.googleapis.com/v1beta/auth_tokens", {
+    const upstream = await fetch("https://generativelanguage.googleapis.com/v1alpha/auth_tokens", {
       method: "POST",
       headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
       body: JSON.stringify({
