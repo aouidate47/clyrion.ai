@@ -1,3 +1,4 @@
+@import url('https://fonts.googleapis.com/css2?family=Lora:wght@400;500;600;700&display=swap');
 @import "tailwindcss";
 
 :root {
@@ -10,13 +11,10 @@
   --cly-accent-hover: #dc2626;
 }
 
-* {
-  box-sizing: border-box;
-}
+* { box-sizing: border-box; }
 
 @layer base {
-  html,
-  body {
+  html, body {
     margin: 0;
     background-color: #000000;
     color: #f4f4f5;
@@ -27,67 +25,29 @@
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
-
-  button,
-  input,
-  textarea {
-    font: inherit;
-  }
-
-  button {
-    cursor: pointer;
-  }
-
-  a {
-    color: inherit;
-  }
-
-  /* Custom sleek dark scrollbar matching Claude & ChatGPT */
-  ::-webkit-scrollbar {
-    width: 6px;
-    height: 6px;
-  }
-
-  ::-webkit-scrollbar-track {
-    background: transparent;
-  }
-
-  ::-webkit-scrollbar-thumb {
-    background: rgba(255, 255, 255, 0.16);
-    border-radius: 9999px;
-  }
-
-  ::-webkit-scrollbar-thumb:hover {
-    background: rgba(255, 255, 255, 0.28);
-  }
-
-  ::-webkit-scrollbar-button {
-    display: none;
-  }
-
-  * {
-    scrollbar-width: thin;
-    scrollbar-color: rgba(255, 255, 255, 0.16) transparent;
-  }
+  button, input, textarea { font: inherit; }
+  button { cursor: pointer; }
+  a { color: inherit; }
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: rgba(255,255,255,.16); border-radius: 9999px; }
+  ::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,.28); }
+  ::-webkit-scrollbar-button { display: none; }
+  * { scrollbar-width: thin; scrollbar-color: rgba(255,255,255,.16) transparent; }
 }
 
 @layer utilities {
-  .cly-scroll {
-    overflow-y: auto;
-    scrollbar-gutter: stable;
-  }
+  .cly-scroll { overflow-y: auto; scrollbar-gutter: stable; }
+  .cly-safe-bottom { padding-bottom: max(.75rem, env(safe-area-inset-bottom)); }
+  .cly-code-layer { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace; font-size: 13px; line-height: 1.5rem; tab-size: 2; }
+  .font-serif { font-family: "Lora", Georgia, serif; }
+}
 
-  .cly-safe-bottom {
-    padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
-  }
-
-  /* Keep syntax-highlighted <pre> and transparent <textarea> aligned */
-  .cly-code-layer {
-    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
-    font-size: 13px;
-    line-height: 1.5rem;
-    tab-size: 2;
-  }
+body:has(.login-page) {
+  height: auto;
+  min-height: 100%;
+  overflow-x: hidden;
+  overflow-y: auto;
 }
 
 @media (prefers-color-scheme: light) {
@@ -96,6 +56,4 @@
   ::-webkit-scrollbar-thumb { background: rgba(74,52,31,.22); }
   * { scrollbar-color: rgba(74,52,31,.22) transparent; }
 }
-@media (prefers-color-scheme: dark) {
-  :root { color-scheme: dark; }
-}
+@media (prefers-color-scheme: dark) { :root { color-scheme: dark; } }
