@@ -385,6 +385,8 @@ export default function ClyrionApp({ section }: { section: Section }) {
   const [conversationSearch, setConversationSearch] = useState("");
   const [isPinned, setIsPinned] = useState(false);
   const [draft, setDraft] = useState("");
+  const [callDraft, setCallDraft] = useState("");
+  const callTextareaRef = useRef<HTMLTextAreaElement>(null);
   const [attachmentMenuOpen, setAttachmentMenuOpen] = useState(false);
   const imageInputRef = useRef<HTMLInputElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -1131,6 +1133,18 @@ Clyrion AI | Think clearly. Build what matters.`;
     }
   };
 
+  const sendCallText = () => {
+    const text = callDraft.trim();
+    const socket = callSocketRef.current;
+    if (!text || !socket || socket.readyState !== WebSocket.OPEN || !callSetupReadyRef.current) return;
+    socket.send(JSON.stringify({ clientContent: { turns: [{ role: "user", parts: [{ text }] }], turnComplete: true } }));
+    setCallDraft("");
+    if (callTextareaRef.current) {
+      callTextareaRef.current.style.height = "42px";
+      callTextareaRef.current.style.overflowY = "hidden";
+    }
+  };
+
   const beginVoiceCall = async () => {
     if (isSendingRef.current || callModeRef.current) return;
     callModeRef.current = true;
@@ -1139,6 +1153,7 @@ Clyrion AI | Think clearly. Build what matters.`;
     callSpeakerEnabledRef.current = true;
     setCallTranscript("");
     setAssistantCallTranscript("");
+    setCallDraft("");
     setCallAudioLevel(0);
     setIsCallMuted(false);
     setIsSpeakerEnabled(true);
@@ -2456,10 +2471,24 @@ Clyrion AI | Think clearly. Build what matters.`;
         <div className="cl-call-stage">
           <div className="cl-call-particle-mark" style={{ transform: `scale(${1 + callAudioLevel * 0.12})` }} aria-hidden="true"><ParticleMark count={12000} stars={false} color="#AC201C" /></div>
         </div>
-        <div className="cl-call-controls">
-          <button className={`cl-call-control${isCallMuted ? " is-muted" : ""}`} type="button" onClick={toggleCallMute} aria-label={isCallMuted ? "Unmute microphone" : "Mute microphone"} title={isCallMuted ? "Unmute microphone" : "Mute microphone"}><svg viewBox="0 0 24 24">{isCallMuted ? <><path d="M9 9v3a3 3 0 0 0 5.1 2.1M15 9V6a3 3 0 0 0-5.7-1.3"/><path d="M5 11a7 7 0 0 0 12 4.9M12 18v3m-4 0h8M3 3l18 18"/></> : <><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3m-4 0h8"/></>}</svg></button>
-          <button className={`cl-call-control${isSpeakerEnabled ? "" : " is-muted"}`} type="button" onClick={toggleCallSpeaker} aria-label={isSpeakerEnabled ? "Mute speaker" : "Enable speaker"} title={isSpeakerEnabled ? "Mute speaker" : "Enable speaker"}><svg viewBox="0 0 24 24">{isSpeakerEnabled ? <><path d="M4 10v4h4l5 4V6l-5 4H4Z"/><path d="M17 9a5 5 0 0 1 0 6m2-9a9 9 0 0 1 0 12"/></> : <><path d="M4 10v4h4l5 4V6l-5 4H4Z"/><path d="m17 9 5 6m0-6-5 6"/></>}</svg></button>
-          <button className="cl-call-control is-end" type="button" onClick={endVoiceCall} aria-label="End voice conversation" title="End call"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+        <div className="cl-call-dock">
+          <div className="cl-composer cl-call-composer">
+            <div className="cl-attachment-wrap">
+              <button type="button" className="cl-tool cl-plus-button" onClick={() => setAttachmentMenuOpen((open) => !open)} aria-label="Add attachment" title="Add" aria-expanded={attachmentMenuOpen}>＋</button>
+              {attachmentMenuOpen && <div className="cl-attachment-menu" role="menu" aria-label="Add to call message">
+                <button type="button" role="menuitem" onClick={() => { setAttachmentMenuOpen(false); imageInputRef.current?.click(); }}><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9" r="1.5"/><path d="m21 15-5-5L5 20"/></svg><span>Image</span></button>
+                <button type="button" role="menuitem" onClick={() => { setAttachmentMenuOpen(false); fileInputRef.current?.click(); }}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6M8 13h8M8 17h8"/></svg><span>Files</span></button>
+                <button type="button" role="menuitem" onClick={() => { setAttachmentMenuOpen(false); audioInputRef.current?.click(); }}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg><span>Audio</span></button>
+                <button type="button" role="menuitem" onClick={() => { setAttachmentMenuOpen(false); cameraInputRef.current?.click(); }}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h4l2-3h4l2 3h4a2 2 0 0 1 2 2v10H2V9a2 2 0 0 1 2-2Z"/><circle cx="12" cy="13" r="4"/></svg><span>Open camera</span></button>
+              </div>}
+            </div>
+            <textarea ref={callTextareaRef} rows={1} value={callDraft} onChange={(event) => { const target = event.currentTarget; setCallDraft(target.value); target.style.height = "1px"; target.style.height = `${Math.max(42, Math.min(target.scrollHeight, 150))}px`; target.style.overflowY = target.scrollHeight > 150 ? "auto" : "hidden"; }} onKeyDown={(event) => { if (event.key === "Enter" && !event.shiftKey) { event.preventDefault(); sendCallText(); } }} placeholder="Message Clyrion..." aria-label="Message Clyrion during live call" />
+            <div className="cl-tools-right cl-call-composer-actions">
+              <button type="button" className={`cl-voice-button${isCallMuted ? " is-muted" : ""}`} onClick={toggleCallMute} aria-label={isCallMuted ? "Unmute microphone" : "Mute microphone"} title={isCallMuted ? "Unmute microphone" : "Mute microphone"}><svg viewBox="0 0 24 24" aria-hidden="true">{isCallMuted ? <><path d="M9 9v3a3 3 0 0 0 5.1 2.1M15 9V6a3 3 0 0 0-5.7-1.3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3m-4 0h8M3 3l18 18"/></> : <><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3m-4 0h8"/></>}</svg></button>
+              <button type="button" className="cl-send" onClick={sendCallText} disabled={!callDraft.trim() || callStatus === "connecting" || callStatus === "error"} aria-label="Send message during call" title="Send message"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+            </div>
+          </div>
+          <button className="cl-call-control is-end" type="button" onClick={endVoiceCall} aria-label="End voice conversation" title="End call"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
         </div>
       </div>}
     </div>
