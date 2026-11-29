@@ -1719,6 +1719,13 @@ Clyrion AI | Think clearly. Build what matters.`;
         .cl-call-transcripts{width:100%;max-height:min(34vh,260px);overflow-y:auto;display:flex;flex-direction:column;gap:12px;padding:0 4px;mask-image:linear-gradient(to bottom,transparent 0%,#000 10%,#000 100%)}.cl-call-transcript{width:100%;text-align:center}.cl-call-transcript>span{display:block;margin-bottom:5px;color:rgba(255,255,255,.46);font-size:10px;font-weight:600;letter-spacing:.16em;text-transform:uppercase}.cl-call-transcript p{margin:0;color:rgba(255,255,255,.82);font-size:14px;line-height:1.55;overflow-wrap:anywhere}.cl-call-transcript.assistant p{color:#fff}
         .cl-call-controls{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;gap:16px;width:100%;padding-top:8px}.cl-call-control{width:54px;height:54px;flex:none;display:grid;place-items:center;border-radius:50%;border:1px solid rgba(255,255,255,.14);background:rgba(34,34,34,.82);color:#fff;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);transition:transform .18s,background .18s}.cl-call-control:active{transform:scale(.94)}.cl-call-control svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.cl-call-control.is-muted{background:rgba(85,85,85,.88)}.cl-call-control.is-end{width:60px;height:60px;background:#dc2626;border-color:#dc2626;color:#fff;box-shadow:0 6px 26px rgba(220,38,38,.32)}
         @media(max-width:767px){.cl-call-screen{padding-left:20px;padding-right:20px}.cl-call-stage{gap:24px}.cl-call-particle-mark{width:min(62vw,240px);min-width:160px}.cl-call-transcripts{max-height:32vh}.cl-call-controls{gap:18px;padding-bottom:4px}}
+        .cl-call-screen{overflow:hidden;background:#000}
+        .cl-call-stars-background{position:absolute;inset:0;z-index:0;pointer-events:none}
+        .cl-call-stars-background canvas{display:block;width:100%;height:100%;pointer-events:none}
+        .cl-call-stage{position:relative;z-index:1;flex:1;display:flex;align-items:center;justify-content:center;width:100%;min-height:0;padding:0;gap:0}
+        .cl-call-controls{z-index:2;flex:none}
+        .cl-call-particle-mark{width:min(54vw,300px);min-width:180px;aspect-ratio:1}
+        @media(max-width:767px){.cl-call-particle-mark{width:min(66vw,270px);min-width:170px}}
         @media(prefers-reduced-motion:reduce){.cl-call-aura{animation:none!important}}
       `}
 
@@ -2445,18 +2452,9 @@ Clyrion AI | Think clearly. Build what matters.`;
         )}
       </main>
       {isVoiceCall && <div className={`cl-call-screen is-${callStatus}`} role="dialog" aria-modal="true" aria-label="Clyrion live voice conversation">
-        <div className="cl-call-aura" aria-hidden="true" />
-        <div className="cl-call-top">
-          <span className="cl-call-live-indicator" aria-hidden="true" />
-          <div className="cl-call-heading"><strong>Clyrion</strong><span>{callStatus === "connecting" ? "Connecting to Gemini Live…" : callStatus === "speaking" ? "Clyrion is speaking" : callStatus === "muted" ? "Microphone muted" : callStatus === "error" ? "Connection interrupted" : "Listening"}</span></div>
-          <span className="cl-call-model-label">GEMINI LIVE</span>
-        </div>
+        <div className="cl-call-stars-background" aria-hidden="true"><ParticleMark starsOnly count={1} className="cl-call-stars-canvas" /></div>
         <div className="cl-call-stage">
-          <div className="cl-call-particle-mark" style={{ transform: `scale(${1 + callAudioLevel * 0.12})` }} aria-hidden="true"><ParticleMark count={12000} stars={true} color="#AC201C" /></div>
-          <div className="cl-call-transcripts" aria-live="polite">
-            <div className="cl-call-transcript"><span>You</span><p>{callTranscript || (callStatus === "listening" ? "Speak naturally. Clyrion is listening…" : "Your words will appear here.")}</p></div>
-            <div className="cl-call-transcript assistant"><span>Clyrion</span><p>{assistantCallTranscript || (callStatus === "speaking" ? "Preparing a response…" : "Clyrion’s response will appear here.")}</p></div>
-          </div>
+          <div className="cl-call-particle-mark" style={{ transform: `scale(${1 + callAudioLevel * 0.12})` }} aria-hidden="true"><ParticleMark count={12000} stars={false} color="#AC201C" /></div>
         </div>
         <div className="cl-call-controls">
           <button className={`cl-call-control${isCallMuted ? " is-muted" : ""}`} type="button" onClick={toggleCallMute} aria-label={isCallMuted ? "Unmute microphone" : "Mute microphone"} title={isCallMuted ? "Unmute microphone" : "Mute microphone"}><svg viewBox="0 0 24 24">{isCallMuted ? <><path d="M9 9v3a3 3 0 0 0 5.1 2.1M15 9V6a3 3 0 0 0-5.7-1.3"/><path d="M5 11a7 7 0 0 0 12 4.9M12 18v3m-4 0h8M3 3l18 18"/></> : <><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3m-4 0h8"/></>}</svg></button>
