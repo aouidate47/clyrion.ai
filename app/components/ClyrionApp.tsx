@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type ComponentType, type ReactNode, type SVGProps } from "react";
-import { type UserProfile, isUserProfile } from "../../lib/profiles";
+import { USER_PROFILES, type UserProfile } from "../../lib/profiles";
 
 type Section = "workspace" | "chat" | "automation" | "models" | "agents" | "code" | "design" | "team";
 type Message = { id?: string; role: "user" | "assistant"; text: string; createdAt?: number };
@@ -593,8 +593,9 @@ export default function ClyrionApp({ section }: { section: Section }) {
   useEffect(() => {
     try {
       const savedProfile = window.localStorage.getItem("clyrion-user-profile");
-      if (isUserProfile(savedProfile)) {
-        setUserProfile(savedProfile);
+      const profile = USER_PROFILES.find((item) => item.name === savedProfile);
+      if (profile) {
+        setUserProfile(profile.name);
         setHasProfile(true);
       } else {
         router.replace("/role");
