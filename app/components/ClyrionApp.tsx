@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type ComponentType, type ReactNode, type SVGProps } from "react";
 import { USER_PROFILES, type UserProfile } from "../../lib/profiles";
+import ParticleMark from "./particle-mark/ParticleMark";
 
 type Section = "workspace" | "chat" | "automation" | "models" | "agents" | "code" | "design" | "team";
 type Message = { id?: string; role: "user" | "assistant"; text: string; createdAt?: number };
@@ -1714,14 +1715,11 @@ Clyrion AI | Think clearly. Build what matters.`;
         .cl-call-top{position:relative;z-index:1;width:min(100%,760px);display:flex;align-items:center;justify-content:center;min-height:54px}.cl-call-live-indicator{position:absolute;left:0;width:9px;height:9px;border-radius:50%;background:#dc2626;box-shadow:0 0 18px rgba(239,68,68,.9)}
         .cl-call-heading{display:flex;flex-direction:column;align-items:center;gap:5px}.cl-call-heading strong{font:600 17px/1.1 "DM Sans",sans-serif;letter-spacing:.01em}.cl-call-heading span{font-size:12px;color:rgba(255,255,255,.62)}.cl-call-model-label{position:absolute;right:0;font-size:9px;letter-spacing:.16em;color:rgba(255,255,255,.42)}
         .cl-call-stage{position:relative;z-index:1;display:flex;flex:1;flex-direction:column;align-items:center;justify-content:center;gap:clamp(22px,5vh,44px);width:min(100%,760px);min-height:0;padding:20px 0}
-        .cl-call-orb{position:relative;width:min(36vw,170px);min-width:116px;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 35% 28%,#fff1f1 0%,#fca5a5 17%,#ef4444 42%,#991b1b 72%,#300909 100%);box-shadow:0 0 44px rgba(220,38,38,.25),inset 0 0 34px rgba(255,255,255,.16);transition:transform .16s ease-out;animation:cl-call-orb-breathe 4s ease-in-out infinite}
-        .cl-call-orb:before,.cl-call-orb:after{content:"";position:absolute;inset:-16%;border-radius:50%;border:1px solid rgba(248,113,113,.24);filter:blur(5px);animation:cl-call-orb-ring 7s linear infinite}.cl-call-orb:after{inset:-28%;border-color:rgba(220,38,38,.18);animation-duration:10s;animation-direction:reverse}.cl-call-orb span{position:absolute;inset:10%;border-radius:50%;background:radial-gradient(circle at 36% 32%,rgba(255,255,255,.24),transparent 58%)}
-        .cl-call-orb.is-listening{animation-duration:2.5s;box-shadow:0 0 52px rgba(220,38,38,.38),inset 0 0 34px rgba(255,255,255,.18)}.cl-call-orb.is-speaking{animation-duration:1.1s;box-shadow:0 0 76px rgba(239,68,68,.58),inset 0 0 38px rgba(255,255,255,.2)}
-        @keyframes cl-call-orb-breathe{0%,100%{filter:brightness(.92);transform:scale(.96)}50%{filter:brightness(1.12);transform:scale(1.04)}}@keyframes cl-call-orb-ring{0%{transform:rotate(0deg) scale(.96)}100%{transform:rotate(360deg) scale(1.04)}}
+        .cl-call-particle-mark{position:relative;width:min(48vw,280px);min-width:190px;aspect-ratio:1;filter:drop-shadow(0 0 26px rgba(172,32,28,.28));transition:transform .16s ease-out;will-change:transform}.cl-call-particle-mark canvas{display:block;width:100%;height:100%}
         .cl-call-transcripts{width:100%;max-height:min(34vh,260px);overflow-y:auto;display:flex;flex-direction:column;gap:12px;padding:0 4px;mask-image:linear-gradient(to bottom,transparent 0%,#000 10%,#000 100%)}.cl-call-transcript{width:100%;text-align:center}.cl-call-transcript>span{display:block;margin-bottom:5px;color:rgba(255,255,255,.46);font-size:10px;font-weight:600;letter-spacing:.16em;text-transform:uppercase}.cl-call-transcript p{margin:0;color:rgba(255,255,255,.82);font-size:14px;line-height:1.55;overflow-wrap:anywhere}.cl-call-transcript.assistant p{color:#fff}
         .cl-call-controls{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;gap:16px;width:100%;padding-top:8px}.cl-call-control{width:54px;height:54px;flex:none;display:grid;place-items:center;border-radius:50%;border:1px solid rgba(255,255,255,.14);background:rgba(34,34,34,.82);color:#fff;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);transition:transform .18s,background .18s}.cl-call-control:active{transform:scale(.94)}.cl-call-control svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.cl-call-control.is-muted{background:rgba(85,85,85,.88)}.cl-call-control.is-end{width:60px;height:60px;background:#dc2626;border-color:#dc2626;color:#fff;box-shadow:0 6px 26px rgba(220,38,38,.32)}
-        @media(max-width:767px){.cl-call-screen{padding-left:20px;padding-right:20px}.cl-call-stage{gap:24px}.cl-call-orb{width:min(42vw,150px)}.cl-call-transcripts{max-height:32vh}.cl-call-controls{gap:18px;padding-bottom:4px}}
-        @media(prefers-reduced-motion:reduce){.cl-call-aura,.cl-call-orb,.cl-call-orb:before,.cl-call-orb:after{animation:none!important}}
+        @media(max-width:767px){.cl-call-screen{padding-left:20px;padding-right:20px}.cl-call-stage{gap:24px}.cl-call-particle-mark{width:min(62vw,240px);min-width:160px}.cl-call-transcripts{max-height:32vh}.cl-call-controls{gap:18px;padding-bottom:4px}}
+        @media(prefers-reduced-motion:reduce){.cl-call-aura{animation:none!important}}
       `}
 
         </style>
@@ -2454,7 +2452,7 @@ Clyrion AI | Think clearly. Build what matters.`;
           <span className="cl-call-model-label">GEMINI LIVE</span>
         </div>
         <div className="cl-call-stage">
-          <div className={`cl-call-orb${callStatus === "speaking" ? " is-speaking" : callStatus === "listening" ? " is-listening" : ""}`} style={{ transform: `scale(${1 + callAudioLevel * 0.12})` }} aria-hidden="true"><span /></div>
+          <div className="cl-call-particle-mark" style={{ transform: `scale(${1 + callAudioLevel * 0.12})` }} aria-hidden="true"><ParticleMark count={12000} stars={false} color="#AC201C" /></div>
           <div className="cl-call-transcripts" aria-live="polite">
             <div className="cl-call-transcript"><span>You</span><p>{callTranscript || (callStatus === "listening" ? "Speak naturally. Clyrion is listening…" : "Your words will appear here.")}</p></div>
             <div className="cl-call-transcript assistant"><span>Clyrion</span><p>{assistantCallTranscript || (callStatus === "speaking" ? "Preparing a response…" : "Clyrion’s response will appear here.")}</p></div>
