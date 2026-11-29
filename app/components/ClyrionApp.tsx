@@ -1170,7 +1170,7 @@ Clyrion AI | Think clearly. Build what matters.`;
       const tokenResponse = await fetch("/api/voice/token", { method: "POST" });
       const tokenData = await tokenResponse.json();
       if (!tokenResponse.ok || typeof tokenData.token !== "string") throw new Error(tokenData.error || "Gemini Live is not configured. Add GEMINI_API_KEY in Vercel.");
-      const socketUrl = "wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1alpha.GenerativeService.BidiGenerateContentConstrained?access_token=" + encodeURIComponent(tokenData.token);
+      const socketUrl = "wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent?access_token=" + encodeURIComponent(tokenData.token);
       const socket = new WebSocket(socketUrl);
       callSocketRef.current = socket;
       socket.onopen = () => {
