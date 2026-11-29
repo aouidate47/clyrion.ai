@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
+import "./call-screen.css";
 import FirebaseAnalytics from "./components/FirebaseAnalytics";
 
 export const viewport: Viewport = {
