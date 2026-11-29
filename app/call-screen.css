@@ -2,3 +2,69 @@
 body:has(.cl-call-screen) nav[aria-label="Main navigation"] {
   display: none !important;
 }
+
+/* Live-call controls use the same glass capsule language as the CLY Chat composer. */
+.cl-call-controls {
+  width: auto !important;
+  max-width: calc(100vw - 40px);
+  gap: 12px !important;
+  padding: 10px 12px !important;
+  border: 1px solid rgba(255,255,255,.14);
+  border-radius: 999px;
+  background: rgba(32,32,32,.42);
+  -webkit-backdrop-filter: blur(28px) saturate(165%);
+  backdrop-filter: blur(28px) saturate(165%);
+  box-shadow: 0 8px 28px rgba(0,0,0,.2);
+}
+.cl-call-controls .cl-call-control {
+  width: 44px;
+  height: 44px;
+  border: 1px solid transparent;
+  border-radius: 50%;
+  background: transparent;
+  color: rgba(255,255,255,.94);
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  transition: background .2s, border-color .2s, transform .2s, color .2s;
+}
+.cl-call-controls .cl-call-control:hover {
+  background: rgba(255,255,255,.08);
+  border-color: rgba(255,255,255,.12);
+}
+.cl-call-controls .cl-call-control.is-muted {
+  background: rgba(180,31,31,.18);
+  border-color: rgba(180,31,31,.28);
+  color: #fff;
+}
+.cl-call-controls .cl-call-control.is-end {
+  width: 48px;
+  height: 48px;
+  margin-left: 2px;
+  border-color: #AC201C;
+  background: #AC201C;
+  color: #fff;
+  box-shadow: 0 4px 16px rgba(172,32,28,.24);
+}
+.cl-call-controls .cl-call-control.is-end:hover {
+  background: #B82B25;
+  border-color: #B82B25;
+}
+.cl-call-controls .cl-call-control svg {
+  width: 21px;
+  height: 21px;
+}
+@media (max-width: 767px) {
+  .cl-call-controls {
+    gap: 8px !important;
+    padding: 8px 10px !important;
+  }
+  .cl-call-controls .cl-call-control {
+    width: 42px;
+    height: 42px;
+  }
+  .cl-call-controls .cl-call-control.is-end {
+    width: 46px;
+    height: 46px;
+  }
+}
