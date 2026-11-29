@@ -1,3 +1,4 @@
+import { CLYRION_COMPANY_CONTEXT, CLYRION_VOICE_INSTRUCTIONS } from "../../../lib/clyrion-knowledge";
 import { NextRequest, NextResponse } from "next/server";
 
 export const runtime = "nodejs";
@@ -69,15 +70,8 @@ export async function POST(request: NextRequest) {
         ...(body.isEdit === true && typeof body.editedMessageId === "string"
           ? { editedMessageId: body.editedMessageId.slice(0, 200) }
           : {}),
-        companyContext: {
-          company: "Clyrion AI",
-          team: [
-            { name: "Ayoub Aouidate", role: "Founder & CEO", country: "Morocco" },
-            { name: "Youseff Elhefali", role: "COO", country: "Morocco" },
-            { name: "Hamza", role: "CTO", country: "Morocco" },
-            { name: "Muhamed Zeyad", role: "CTO", country: "Pakistan" },
-          ],
-        },
+        companyContext: CLYRION_COMPANY_CONTEXT,
+        systemInstruction: CLYRION_VOICE_INSTRUCTIONS,
       }),
       cache: "no-store",
       signal: AbortSignal.timeout(45_000),
