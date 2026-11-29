@@ -1189,9 +1189,46 @@ Clyrion AI | Think clearly. Build what matters.`;
           setNotice("Gemini Live did not confirm the session setup within 15 seconds. Check the connection and try again.");
         }
       }, 15000);
-      socket.onmessage = (event) => {
-        try { handleLiveCallMessage(JSON.parse(event.data)); }
-        catch { if (callModeRef.current) { setCallStatus("error"); setNotice("Gemini Live sent an unreadable response during setup."); } }
+      socket.onmessage = async (event) => {
+        let raw: string;
+        try {
+          if (typeof event.data === "string") raw = event.data;
+          else if (event.data instanceof Blob) raw = await event.data.text();
+          else if (event.data instanceof ArrayBuffer) raw = new TextDecoder().decode(event.data);
+          else throw new Error("Unsupported WebSocket frame type");
+        } catch (error) {
+          console.error("Gemini Live frame decoding failed:", error instanceof Error ? error.message : "Unknown decoding error");
+          if (callModeRef.current) {
+            setCallStatus("error");
+            setNotice("Gemini Live returned a frame format this browser could not decode. Check the connection and try a new call.");
+          }
+          return;
+        }
+
+        let message: any;
+        try {
+          message = JSON.parse(raw);
+        } catch (error) {
+          console.error("Gemini Live returned non-JSON data:", JSON.stringify({
+            frameLength: raw.length,
+            parseError: error instanceof Error ? error.message : "Invalid JSON",
+          }));
+          if (callModeRef.current) {
+            setCallStatus("error");
+            setNotice("Gemini Live returned data that was not valid JSON. Check the selected Live model and WebSocket protocol.");
+          }
+          return;
+        }
+
+        try {
+          handleLiveCallMessage(message);
+        } catch (error) {
+          console.error("Gemini Live message handling failed:", error instanceof Error ? error.message : "Unknown message handling error");
+          if (callModeRef.current) {
+            setCallStatus("error");
+            setNotice("Gemini Live connected, but Clyrion could not process its setup response. Check the browser console for details.");
+          }
+        }
       };
       socket.onerror = () => { if (callModeRef.current) { setCallStatus("error"); setNotice("Gemini Live WebSocket failed before the session was ready. Check the API key, model access, and network connection."); } };
       socket.onclose = (event) => {
