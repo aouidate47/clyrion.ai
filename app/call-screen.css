@@ -231,3 +231,144 @@ body:has(.cl-call-screen) nav[aria-label="Main navigation"] {
     flex-basis: 44px;
   }
 }
+
+
+/* Live-call composer: attachment control is an unframed glyph; call actions sit beside it. */
+.cl-call-dock .cl-call-composer .cl-plus-button {
+  width: 34px;
+  height: 42px;
+  min-width: 34px;
+  padding: 0;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  color: rgba(255,255,255,.9);
+  box-shadow: none !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  font-size: 27px;
+  font-weight: 300;
+  line-height: 1;
+}
+.cl-call-dock .cl-call-composer .cl-plus-button:hover,
+.cl-call-dock .cl-call-composer .cl-plus-button:focus-visible {
+  background: transparent !important;
+  color: #fff;
+  outline: none;
+}
+.cl-call-dock .cl-call-actions {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 9px;
+}
+.cl-call-dock .cl-call-actions .cl-call-control {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border: 1px solid rgba(255,255,255,.14);
+  border-radius: 50%;
+  background: rgba(255,255,255,.09);
+  color: rgba(255,255,255,.96);
+  -webkit-backdrop-filter: blur(24px) saturate(175%);
+  backdrop-filter: blur(24px) saturate(175%);
+  box-shadow: 0 8px 24px rgba(0,0,0,.2), inset 0 1px 0 rgba(255,255,255,.16);
+  transition: transform .18s ease, background .18s ease, border-color .18s ease;
+}
+.cl-call-dock .cl-call-actions .cl-call-control:hover {
+  transform: translateY(-1px);
+  background: rgba(255,255,255,.15);
+}
+.cl-call-dock .cl-call-actions .cl-call-control.is-microphone.is-muted {
+  background: rgba(180,31,31,.3);
+  border-color: rgba(180,31,31,.5);
+}
+.cl-call-dock .cl-call-actions .cl-call-control.is-end {
+  width: 50px;
+  height: 50px;
+}
+.cl-call-dock .cl-call-actions .cl-call-control svg {
+  width: 21px;
+  height: 21px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.cl-call-settings-button {
+  position: absolute;
+  z-index: 5;
+  top: max(22px, env(safe-area-inset-top));
+  right: max(22px, env(safe-area-inset-right));
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border: 1px solid rgba(255,255,255,.22);
+  border-radius: 50%;
+  background: linear-gradient(145deg, rgba(255,255,255,.2), rgba(255,255,255,.055));
+  color: rgba(255,255,255,.94);
+  -webkit-backdrop-filter: blur(28px) saturate(190%);
+  backdrop-filter: blur(28px) saturate(190%);
+  box-shadow: inset 0 1px 1px rgba(255,255,255,.28), inset 0 -1px 1px rgba(255,255,255,.06), 0 8px 26px rgba(0,0,0,.18);
+  transition: transform .2s ease, background .2s ease, border-color .2s ease;
+}
+.cl-call-settings-button:hover {
+  transform: rotate(18deg);
+  background: linear-gradient(145deg, rgba(255,255,255,.27), rgba(255,255,255,.09));
+  border-color: rgba(255,255,255,.34);
+}
+.cl-call-settings-button svg {
+  width: 21px;
+  height: 21px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.45;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.cl-call-settings-popover {
+  position: absolute;
+  z-index: 6;
+  top: max(78px, calc(env(safe-area-inset-top) + 64px));
+  right: max(22px, env(safe-area-inset-right));
+  width: 220px;
+  padding: 13px;
+  border: 1px solid rgba(255,255,255,.18);
+  border-radius: 17px;
+  background: rgba(25,25,25,.76);
+  color: #fff;
+  -webkit-backdrop-filter: blur(30px) saturate(175%);
+  backdrop-filter: blur(30px) saturate(175%);
+  box-shadow: 0 14px 42px rgba(0,0,0,.28), inset 0 1px 0 rgba(255,255,255,.12);
+}
+.cl-call-settings-popover > span {
+  display: block;
+  padding: 2px 5px 9px;
+  color: rgba(255,255,255,.48);
+  font: 600 9px/1.2 "DM Sans",system-ui,sans-serif;
+  letter-spacing: .14em;
+}
+.cl-call-settings-popover button {
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+  padding: 10px 6px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: rgba(255,255,255,.9);
+  text-align: left;
+  font-size: 12px;
+}
+.cl-call-settings-popover button:hover { background: rgba(255,255,255,.08); }
+.cl-call-settings-popover strong { color: rgba(255,255,255,.55); font-weight: 500; }
+@media (max-width: 767px) {
+  .cl-call-settings-button { top: max(16px, env(safe-area-inset-top)); right: 16px; width: 43px; height: 43px; }
+  .cl-call-settings-popover { top: max(68px, calc(env(safe-area-inset-top) + 56px)); right: 16px; }
+  .cl-call-dock .cl-call-actions { gap: 7px; }
+  .cl-call-dock .cl-call-actions .cl-call-control { width: 44px; height: 44px; }
+  .cl-call-dock .cl-call-actions .cl-call-control.is-end { width: 46px; height: 46px; }
+}
