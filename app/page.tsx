@@ -1,13 +1,20 @@
 "use client";
 
-import ClyrionApp from "./components/ClyrionApp";
-import GlassTabBar from "./components/GlassTabBar";
+import { useEffect } from "react";
+import { useRouter } from "next/navigation";
+import { isUserProfile } from "../lib/profiles";
 
 export default function HomePage() {
-  return (
-    <div className="relative h-dvh min-h-0 w-full">
-      <ClyrionApp section="workspace" />
-      <GlassTabBar />
-    </div>
-  );
+  const router = useRouter();
+
+  useEffect(() => {
+    try {
+      const savedProfile = window.localStorage.getItem("clyrion-user-profile");
+      router.replace(isUserProfile(savedProfile) ? "/chat" : "/login");
+    } catch {
+      router.replace("/login");
+    }
+  }, [router]);
+
+  return <div className="cl-onboarding-loading" aria-label="Loading Clyrion"><img src="/clyrion-mark-red.svg" alt="Clyrion" /></div>;
 }
