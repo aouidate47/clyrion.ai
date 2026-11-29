@@ -1175,11 +1175,11 @@ Clyrion AI | Think clearly. Build what matters.`;
       callSocketRef.current = socket;
       socket.onopen = () => {
         socket.send(JSON.stringify({ setup: {
-          model: "models/gemini-3.8-live",
+          model: "models/" + (typeof tokenData.model === "string" ? tokenData.model : "gemini-3.8-live"),
           generationConfig: { responseModalities: ["AUDIO"] },
           inputAudioTranscription: {},
           outputAudioTranscription: {},
-          systemInstruction: { parts: [{ text: "You are Clyrion, a clear and capable AI voice assistant inside the Clyrion workspace. Speak naturally and concisely. Respond in the language the user speaks. You may call trigger_clyrion_workflow only when the user explicitly requests a connected workflow. Never claim an action succeeded unless the tool response confirms it." }] },
+          systemInstruction: { parts: [{ text: typeof tokenData.knowledge?.systemInstruction === "string" ? tokenData.knowledge.systemInstruction : "You are Aabd, the AI assistant inside Clyrion. Respond naturally and concisely in the user\u0027s language." }] },
           tools: [{ functionDeclarations: [{ name: "trigger_clyrion_workflow", description: "Run an explicitly requested Clyrion backend action through the connected n8n workflow.", parameters: { type: "OBJECT", properties: { workflow: { type: "STRING", description: "Workflow or action identifier." }, payload: { type: "OBJECT", description: "Structured workflow input." } }, required: ["workflow"] } }] }],
         } }));
       };
