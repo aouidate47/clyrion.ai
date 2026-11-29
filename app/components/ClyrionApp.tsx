@@ -2452,7 +2452,7 @@ Clyrion AI | Think clearly. Build what matters.`;
           <span className="cl-call-model-label">GEMINI LIVE</span>
         </div>
         <div className="cl-call-stage">
-          <div className="cl-call-particle-mark" style={{ transform: `scale(${1 + callAudioLevel * 0.12})` }} aria-hidden="true"><ParticleMark count={12000} stars={false} color="#AC201C" /></div>
+          <div className="cl-call-particle-mark" style={{ transform: `scale(${1 + callAudioLevel * 0.12})` }} aria-hidden="true"><ParticleMark count={12000} stars={true} color="#AC201C" /></div>
           <div className="cl-call-transcripts" aria-live="polite">
             <div className="cl-call-transcript"><span>You</span><p>{callTranscript || (callStatus === "listening" ? "Speak naturally. Clyrion is listening…" : "Your words will appear here.")}</p></div>
             <div className="cl-call-transcript assistant"><span>Clyrion</span><p>{assistantCallTranscript || (callStatus === "speaking" ? "Preparing a response…" : "Clyrion’s response will appear here.")}</p></div>
