@@ -2,6 +2,20 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState, type ComponentType, type ReactNode, type SVGProps } from "react";
+import {
+  BadgeCheck,
+  Briefcase,
+  Code2,
+  GraduationCap,
+  Laptop,
+  Megaphone,
+  Microscope,
+  Palette,
+  Plus,
+  Rocket,
+  Sparkles,
+  type LucideIcon,
+} from "lucide-react";
 
 type Section = "workspace" | "chat" | "automation" | "models" | "agents" | "code" | "design" | "team";
 type Message = { id?: string; role: "user" | "assistant"; text: string; createdAt?: number };
@@ -25,18 +39,17 @@ type SpeechRecognitionWindow = Window & {
 
 type UserProfile = "Founder" | "Developer" | "Student" | "Business Owner" | "Designer" | "Marketer" | "Creator" | "Researcher" | "Freelancer" | "Professional" | "Other";
 
-const USER_PROFILES: { name: UserProfile; description: string; initials: string }[] = [
-  { name: "Founder", description: "Building a company or turning an idea into reality.", initials: "F" },
-  { name: "Developer", description: "Writing code, building products and solving technical problems.", initials: "D" },
-  { name: "Student", description: "Learning, studying and developing new skills.", initials: "S" },
-  { name: "Business Owner", description: "Running a business, team or day-to-day operations.", initials: "B" },
-  { name: "Designer", description: "Creating visual experiences, products and interfaces.", initials: "De" },
-  { name: "Marketer", description: "Growing brands, reaching audiences and shaping campaigns.", initials: "M" },
-  { name: "Creator", description: "Making content, stories, media or original work.", initials: "C" },
-  { name: "Researcher", description: "Exploring ideas, analyzing information and finding answers.", initials: "R" },
-  { name: "Freelancer", description: "Working independently across projects and clients.", initials: "Fr" },
-  { name: "Professional", description: "Using AI to support your work and everyday productivity.", initials: "P" },
-  { name: "Other", description: "A different role or a mix of several.", initials: "+" },
+const USER_PROFILES: { name: UserProfile; description: string; icon: LucideIcon }[] = [
+  { name: "Founder", description: "Building a company or turning an idea into reality.", icon: Rocket },
+  { name: "Developer", description: "Writing code, building products and solving technical problems.", icon: Code2 },
+  { name: "Student", description: "Learning, studying and developing new skills.", icon: GraduationCap },
+  { name: "Business Owner", description: "Running a business, team or day-to-day operations.", icon: Briefcase },
+  { name: "Designer", description: "Creating visual experiences, products and interfaces.", icon: Palette },
+  { name: "Marketer", description: "Growing brands, reaching audiences and shaping campaigns.", icon: Megaphone },
+  { name: "Creator", description: "Making content, stories, media or original work.", icon: Sparkles },
+  { name: "Researcher", description: "Exploring ideas, analyzing information and finding answers.", icon: Microscope },
+  { name: "Freelancer", description: "Working independently across projects and clients.", icon: Laptop },
+  { name: "Other", description: "A different role or a mix of several.", icon: Plus },
 ];
 
 function getGreeting(profile: UserProfile) {
@@ -1321,24 +1334,27 @@ Clyrion AI | Think clearly. Build what matters.`;
       <main className="cl-onboarding-screen">
         <div className="cl-onboarding-brand"><img src="/clyrion-mark-red.svg" alt="Clyrion" /><span>Clyrion</span></div>
         <section className="cl-onboarding-content" aria-labelledby="cl-onboarding-title">
-          <div className="cl-onboarding-eyebrow">LET’S PERSONALIZE YOUR WORKSPACE</div>
+          
           <h1 id="cl-onboarding-title">Which card describes you?</h1>
           <p className="cl-onboarding-subtitle">Choose the role that best fits you. We’ll use it to make your Clyrion experience feel more personal.</p>
           <div className="cl-profile-grid" role="radiogroup" aria-label="Choose your role">
-            {USER_PROFILES.map((profile) => (
-              <button
-                key={profile.name}
-                type="button"
-                role="radio"
-                aria-checked={selectedProfile === profile.name}
-                className={`cl-profile-card ${selectedProfile === profile.name ? "is-selected" : ""}`}
-                onClick={() => setSelectedProfile(profile.name)}
-              >
-                <span className="cl-profile-mark" aria-hidden="true">{profile.initials}</span>
-                <span className="cl-profile-copy"><strong>{profile.name}</strong><small>{profile.description}</small></span>
-                <span className="cl-profile-check" aria-hidden="true">{selectedProfile === profile.name ? "✓" : ""}</span>
-              </button>
-            ))}
+            {USER_PROFILES.map((profile) => {
+              const Icon = profile.icon;
+              return (
+                <button
+                  key={profile.name}
+                  type="button"
+                  role="radio"
+                  aria-checked={selectedProfile === profile.name}
+                  className={`cl-profile-card ${selectedProfile === profile.name ? "is-selected" : ""}`}
+                  onClick={() => setSelectedProfile(profile.name)}
+                >
+                  <span className="cl-profile-icon" aria-hidden="true"><Icon /></span>
+                  <span className="cl-profile-copy"><strong>{profile.name}</strong></span>
+                  <span className="cl-profile-check" aria-hidden="true">{selectedProfile === profile.name ? "✓" : ""}</span>
+                </button>
+              );
+            })}
           </div>
           <button type="button" className="cl-onboarding-continue" onClick={saveUserProfile}>Continue <span aria-hidden="true">→</span></button>
           <p className="cl-onboarding-footnote">You can change this later in your profile.</p>
