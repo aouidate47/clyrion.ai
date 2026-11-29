@@ -113,6 +113,7 @@ function NavIcon({ name }: { name: string }) {
     chat: <><path d="M4 5.5h16a1.5 1.5 0 0 1 1.5 1.5v9a1.5 1.5 0 0 1-1.5 1.5H9l-5 3v-3.5A1.5 1.5 0 0 1 2.5 16V7A1.5 1.5 0 0 1 4 5.5Z" /><path d="M7 10h10M7 13.5h7" /></>,
     settings: <><path d="M4 7h10M18 7h2M4 17h2M10 17h10" /><circle cx="16" cy="7" r="2" /><circle cx="8" cy="17" r="2" /></>,
     help: <><circle cx="12" cy="12" r="9" /><path d="M9.6 9.4a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1.1.9-1.1 1.8M12 17h.01" /></>,
+    design: <><path d="M12 2 6 12l2 6h8l2-6L12 2Z" /><path d="M12 2v10" /><circle cx="12" cy="13" r="1.3" /></>,
   };
 
   return (
@@ -127,12 +128,13 @@ function NavIcon({ name }: { name: string }) {
 /* -------------------------------------------------------------------------- */
 
 const navigation: { id: Section; label: string; icon: string; href: string }[] = [
-  { id: "workspace", label: "Cly chat", icon: "chat", href: "/workspace" },
-  { id: "automation", label: "Connected apps", icon: "automation", href: "/automation" },
-  { id: "models", label: "Models", icon: "models", href: "/models" },
-  { id: "agents", label: "Agents", icon: "agents", href: "/agents" },
-  { id: "code", label: "Cly Code", icon: "code", href: "/code" },
-  { id: "team", label: "Team", icon: "team", href: "/team" },
+  { id: "workspace",  label: "Cly Chat",         icon: "chat",       href: "/workspace" },
+  { id: "code",       label: "Cly Code",         icon: "code",       href: "/code" },
+  { id: "design",     label: "Cly Design",       icon: "design",     href: "/design" },
+  { id: "agents",     label: "Cly Agents",       icon: "agents",     href: "/agents" },
+  { id: "team",       label: "Cly Team",         icon: "team",       href: "/team" },
+  { id: "automation", label: "Connected apps",   icon: "automation", href: "/automation" },
+  { id: "models",     label: "Connected Models", icon: "models",     href: "/models" },
 ];
 
 
@@ -2216,11 +2218,14 @@ Clyrion AI | Think clearly. Build what matters.`;
           <svg viewBox="0 0 16 16" aria-hidden="true" className={workspaceNavOpen ? "is-open" : ""}><path d="m5.5 3.5 4.5 4.5-4.5 4.5" /></svg>
         </button>
         {workspaceNavOpen && <nav className="cl-nav" id="cl-workspace-nav" aria-label="Workspace navigation">
-          {navigation.map((item) => (
-            <Link key={item.id} href={item.href} className={section === item.id ? "active" : ""} aria-current={section === item.id ? "page" : undefined} aria-label={item.label} title={item.label} onClick={() => setMobileOpen(false)}>
-              <NavIcon name={item.icon} /><span>{item.label}</span>
-            </Link>
-          ))}
+          {navigation.map((item) => {
+  const isActive = section === item.id || (item.id === "workspace" && section === "chat");
+  return (
+    <Link key={item.id} href={item.href} className={isActive ? "active" : ""} aria-current={isActive ? "page" : undefined} aria-label={item.label} title={item.label} onClick={() => setMobileOpen(false)}>
+      <NavIcon name={item.icon} /><span>{item.label}</span>
+    </Link>
+  );
+})}
         </nav>}
         <button type="button" className="cl-side-label cl-recent-toggle" onClick={() => setRecentConversationsOpen((open) => !open)} aria-expanded={recentConversationsOpen} aria-controls="cl-recent-list">
           <span>ALL</span>
