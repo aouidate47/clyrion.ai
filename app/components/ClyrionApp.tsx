@@ -386,6 +386,7 @@ export default function ClyrionApp({ section }: { section: Section }) {
   const [isPinned, setIsPinned] = useState(false);
   const [draft, setDraft] = useState("");
   const [callDraft, setCallDraft] = useState("");
+  const [callSettingsOpen, setCallSettingsOpen] = useState(false);
   const callTextareaRef = useRef<HTMLTextAreaElement>(null);
   const [attachmentMenuOpen, setAttachmentMenuOpen] = useState(false);
   const imageInputRef = useRef<HTMLInputElement>(null);
@@ -2505,6 +2506,14 @@ Clyrion AI | Think clearly. Build what matters.`;
       </main>
       {isVoiceCall && <div className={`cl-call-screen is-${callStatus}`} role="dialog" aria-modal="true" aria-label="Clyrion live voice conversation">
         <div className="cl-call-stars-background" aria-hidden="true"><ParticleMark starsOnly count={1} className="cl-call-stars-canvas" /></div>
+        <button type="button" className="cl-call-settings-button" onClick={() => setCallSettingsOpen((open) => !open)} aria-label="Call settings" aria-expanded={callSettingsOpen} title="Call settings">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2 13.4 5l2.3-.1 1.1 2 2.1 1-.2 2.3 1.3 1.8-1.3 1.8.2 2.3-2.1 1-1.1 2-2.3-.1-1.4 1.8-1.4-1.8-2.3.1-1.1-2-2.1-1 .2-2.3L4 12l1.3-1.8-.2-2.3 2.1-1 1.1-2 2.3.1L12 3.2Z"/><circle cx="12" cy="12" r="3.1"/><path d="m19.1 4.9 1.4-1.4M4.9 19.1l-1.4 1.4" /></svg>
+        </button>
+        {callSettingsOpen && <div className="cl-call-settings-popover" role="dialog" aria-label="Call settings">
+          <span>CALL SETTINGS</span>
+          <button type="button" onClick={toggleCallMute}><span>Microphone</span><strong>{isCallMuted ? "Muted" : "On"}</strong></button>
+          <button type="button" onClick={toggleCallSpeaker}><span>Speaker</span><strong>{isSpeakerEnabled ? "On" : "Off"}</strong></button>
+        </div>}
         <div className="cl-call-stage">
           <div className="cl-call-particle-mark" style={{ transform: `scale(${1 + callAudioLevel * 0.12})` }} aria-hidden="true"><ParticleMark count={12000} stars={false} color="#AC201C" /></div>
         </div>
@@ -2519,13 +2528,12 @@ Clyrion AI | Think clearly. Build what matters.`;
                 <button type="button" role="menuitem" onClick={() => { setAttachmentMenuOpen(false); cameraInputRef.current?.click(); }}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h4l2-3h4l2 3h4a2 2 0 0 1 2 2v10H2V9a2 2 0 0 1 2-2Z"/><circle cx="12" cy="13" r="4"/></svg><span>Open camera</span></button>
               </div>}
             </div>
-            <textarea ref={callTextareaRef} rows={1} value={callDraft} onChange={(event) => { const target = event.currentTarget; setCallDraft(target.value); target.style.height = "1px"; target.style.height = `${Math.max(42, Math.min(target.scrollHeight, 150))}px`; target.style.overflowY = target.scrollHeight > 150 ? "auto" : "hidden"; }} onKeyDown={(event) => { if (event.key === "Enter" && !event.shiftKey) { event.preventDefault(); sendCallText(); } }} placeholder="Message Clyrion..." aria-label="Message Clyrion during live call" />
-            <div className="cl-tools-right cl-call-composer-actions">
-              <button type="button" className={`cl-voice-button${isCallMuted ? " is-muted" : ""}`} onClick={toggleCallMute} aria-label={isCallMuted ? "Unmute microphone" : "Mute microphone"} title={isCallMuted ? "Unmute microphone" : "Mute microphone"}><svg viewBox="0 0 24 24" aria-hidden="true">{isCallMuted ? <><path d="M9 9v3a3 3 0 0 0 5.1 2.1M15 9V6a3 3 0 0 0-5.7-1.3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3m-4 0h8M3 3l18 18"/></> : <><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3m-4 0h8"/></>}</svg></button>
-              <button type="button" className="cl-send" onClick={sendCallText} disabled={!callDraft.trim() || callStatus === "connecting" || callStatus === "error"} aria-label="Send message during call" title="Send message"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
-            </div>
+            <textarea ref={callTextareaRef} rows={1} value={callDraft} onChange={(event) => { const target = event.currentTarget; setCallDraft(target.value); target.style.height = "1px"; target.style.height = `${Math.max(42, Math.min(target.scrollHeight, 150))}px`; target.style.overflowY = target.scrollHeight > 150 ? "auto" : "hidden"; }} placeholder="Message Clyrion..." aria-label="Message Clyrion during live call" />
           </div>
-          <button className="cl-call-control is-end" type="button" onClick={endVoiceCall} aria-label="End voice conversation" title="End call"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+          <div className="cl-call-actions">
+            <button type="button" className={`cl-call-control is-microphone${isCallMuted ? " is-muted" : ""}`} onClick={toggleCallMute} aria-label={isCallMuted ? "Unmute microphone" : "Mute microphone"} title={isCallMuted ? "Unmute microphone" : "Mute microphone"}><svg viewBox="0 0 24 24" aria-hidden="true">{isCallMuted ? <><path d="M9 9v3a3 3 0 0 0 5.1 2.1M15 9V6a3 3 0 0 0-5.7-1.3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3m-4 0h8M3 3l18 18"/></> : <><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3m-4 0h8"/></>}</svg></button>
+            <button className="cl-call-control is-end" type="button" onClick={endVoiceCall} aria-label="End voice conversation" title="End call"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+          </div>
         </div>
       </div>}
     </div>
