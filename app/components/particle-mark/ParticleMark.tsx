@@ -9,6 +9,8 @@ type Props = {
   count?: number;
   /** Twinkling background stars. */
   stars?: boolean;
+  /** Render only a full-canvas star field, without the particle logo. */
+  starsOnly?: boolean;
   /** Milliseconds the sphere / logo stay on screen before switching. */
   holdSphere?: number;
   holdLogo?: number;
@@ -19,6 +21,7 @@ export default function ParticleMark({
   className = "",
   count = 24000,
   stars = true,
+  starsOnly = false,
   holdSphere = 5000,
   holdLogo = 6500,
   color = "#AC201C",
@@ -30,6 +33,41 @@ export default function ParticleMark({
     if (!cv) return;
     const ctx = cv.getContext("2d");
     if (!ctx) return;
+
+    if (starsOnly) {
+      const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      let W = 0, H = 0, dpr = 1, raf = 0, last = 0;
+      const starPoints = Array.from({ length: 220 }, () => [Math.random(), Math.random(), Math.random()]);
+      const resize = () => {
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        W = cv.clientWidth;
+        H = cv.clientHeight;
+        cv.width = Math.max(1, Math.round(W * dpr));
+        cv.height = Math.max(1, Math.round(H * dpr));
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      };
+      const ro = new ResizeObserver(resize);
+      ro.observe(cv);
+      resize();
+      const frame = (now: number) => {
+        ctx.clearRect(0, 0, W, H);
+        ctx.fillStyle = "rgb(200,210,255)";
+        for (const st of starPoints) {
+          const twinkle = reduce ? 0.72 : 0.4 + 0.6 * Math.abs(Math.sin(now * 0.0004 * (1 + st[2] * 2) + st[2] * 20));
+          ctx.globalAlpha = 0.6 * twinkle;
+          const size = st[2] > 0.88 ? 1.6 : 1;
+          ctx.fillRect(st[0] * W, st[1] * H, size, size);
+        }
+        ctx.globalAlpha = 1;
+        last = now;
+        raf = requestAnimationFrame(frame);
+      };
+      raf = requestAnimationFrame(frame);
+      return () => {
+        cancelAnimationFrame(raf);
+        ro.disconnect();
+      };
+    }
 
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const N = Math.max(100, Math.floor(count));
@@ -183,7 +221,7 @@ export default function ParticleMark({
       cv.removeEventListener("pointercancel", up);
       cv.removeEventListener("pointermove", move);
     };
-  }, [count, stars, holdSphere, holdLogo, color]);
+  }, [count, stars, starsOnly, holdSphere, holdLogo, color]);
 
   return (
     <canvas
