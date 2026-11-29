@@ -2331,9 +2331,6 @@ Clyrion AI | Think clearly. Build what matters.`;
                   <img className="cl-empty-logo" src="/clyrion-mark-red.svg" alt="Clyrion" />
                   <h1 className="cl-empty-title">{greeting}</h1>
                   <nav className="cl-empty-suggestions" aria-label="Get started">
-                    <Link href="/code">Write code</Link>
-                    <Link href="/design">Design a post</Link>
-                    <Link href="/agents">Build an agent</Link>
                   </nav>
                 </div>
               ) : messages.map((message, index) => message.role === "assistant" ? <div key={message.id || index} data-message-index={index} className="cl-message assistant"><AssistantMessage text={message.text} /><AssistantActions text={message.text} /></div> : <div key={message.id || index} data-message-index={index} className={`cl-user-message-wrap${pressedUserMessageIndex === index ? " is-pressed" : ""}${openUserMessageMenu === index ? " is-menu-open" : ""}${editingMessageIndex === index ? " is-editing" : ""}`}>
