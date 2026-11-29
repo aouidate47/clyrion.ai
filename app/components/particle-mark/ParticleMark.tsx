@@ -37,7 +37,15 @@ export default function ParticleMark({
     if (starsOnly) {
       const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       let W = 0, H = 0, dpr = 1, raf = 0, last = 0;
-      const starPoints = Array.from({ length: 220 }, () => [Math.random(), Math.random(), Math.random()]);
+      // Normalized coordinates and velocities make the field drift smoothly
+      // across any viewport size; stars wrap to the opposite edge forever.
+      const starPoints = Array.from({ length: 220 }, () => [
+        Math.random(),
+        Math.random(),
+        Math.random(),
+        (0.012 + Math.random() * 0.024) * (Math.random() < 0.5 ? -1 : 1),
+        (0.002 + Math.random() * 0.008) * (Math.random() < 0.5 ? -1 : 1),
+      ]);
       const resize = () => {
         dpr = Math.min(window.devicePixelRatio || 1, 2);
         W = cv.clientWidth;
@@ -50,16 +58,25 @@ export default function ParticleMark({
       ro.observe(cv);
       resize();
       const frame = (now: number) => {
+        const dt = Math.min((now - (last || now)) / 1000, 0.05);
+        last = now;
         ctx.clearRect(0, 0, W, H);
         ctx.fillStyle = "rgb(200,210,255)";
         for (const st of starPoints) {
+          // Keep the motion subtle but continuous, even with reduced-motion enabled.
+          const motionScale = reduce ? 0.35 : 1;
+          st[0] += st[3] * dt * motionScale;
+          st[1] += st[4] * dt * motionScale;
+          if (st[0] < 0) st[0] += 1;
+          else if (st[0] > 1) st[0] -= 1;
+          if (st[1] < 0) st[1] += 1;
+          else if (st[1] > 1) st[1] -= 1;
           const twinkle = reduce ? 0.72 : 0.4 + 0.6 * Math.abs(Math.sin(now * 0.0004 * (1 + st[2] * 2) + st[2] * 20));
           ctx.globalAlpha = 0.6 * twinkle;
           const size = st[2] > 0.88 ? 1.6 : 1;
           ctx.fillRect(st[0] * W, st[1] * H, size, size);
         }
         ctx.globalAlpha = 1;
-        last = now;
         raf = requestAnimationFrame(frame);
       };
       raf = requestAnimationFrame(frame);
