@@ -1,3 +1,4 @@
+import { CLYRION_COMPANY_CONTEXT, CLYRION_VOICE_INSTRUCTIONS } from "../../../../lib/clyrion-knowledge";
 import { NextRequest, NextResponse } from "next/server";
 
 export const runtime = "nodejs";
@@ -51,7 +52,7 @@ export async function POST(request: NextRequest) {
       }));
       return NextResponse.json({ error: "Gemini could not provision a Live session. Check the Vercel runtime logs for the Google API error details." }, { status: 502 });
     }
-    return NextResponse.json({ token: data.name, model: LIVE_MODEL, expiresAt: data.expireTime || null }, { headers: { "Cache-Control": "no-store, private" } });
+    return NextResponse.json({ token: data.name, model: LIVE_MODEL, expiresAt: data.expireTime || null, knowledge: { company: CLYRION_COMPANY_CONTEXT, systemInstruction: CLYRION_VOICE_INSTRUCTIONS } }, { headers: { "Cache-Control": "no-store, private" } });
   } catch (error) {
     console.error("Gemini Live token provisioning failed:", error instanceof Error ? error.name : "UnknownError");
     return NextResponse.json({ error: "Could not connect to Gemini Live. Please try again." }, { status: 502 });
