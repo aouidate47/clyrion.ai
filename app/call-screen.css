@@ -1,0 +1,4 @@
+/* Hide the app's mobile bottom navigation while the full-screen live call is active. */
+body:has(.cl-call-screen) nav[aria-label="Main navigation"] {
+  display: none !important;
+}
