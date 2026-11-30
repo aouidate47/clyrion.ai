@@ -591,7 +591,7 @@ export default function CodeWorkspace() {
 
       <style jsx global>{`
         html,body{margin:0;background:#181818}
-        .cc{--ink:#181818;--p1:#202020;--p2:#262626;--ln:#ffffff14;--tx:#f7faf5;--mu:#a0a0a0;--red:#555555;--co:#b8b8b8;--mono:Consolas,"Courier New",monospace;--serif:var(--font-lora,Lora),Georgia,serif;position:fixed;inset:0;display:grid;grid-template-rows:46px minmax(0,1fr) 26px;background:var(--ink);color:var(--tx);font:13px/1.45 ui-sans-serif,system-ui,sans-serif}
+        .cc{--ink:#181818;--p1:#202020;--p2:#262626;--ln:#ffffff14;--tx:#f7faf5;--mu:#a0a0a0;--red:#555555;--co:#b8b8b8;--mono:Consolas,"Courier New",monospace;--serif:var(--font-lora,Lora),Georgia,serif;position:relative;inset:auto;flex:1 1 0;width:100%;height:100%;min-width:0;min-height:0;display:grid;grid-template-rows:46px minmax(0,1fr) 26px;background:var(--ink);color:var(--tx);font:13px/1.45 ui-sans-serif,system-ui,sans-serif}
         .cc *{box-sizing:border-box}.cc button,.cc input,.cc textarea,.cc select{font:inherit;color:inherit}.cc button{cursor:pointer;background:none;border:0}
         .cc button:focus-visible,.cc input:focus-visible,.cc select:focus-visible,.cc a:focus-visible{outline:2px solid var(--co);outline-offset:-2px}
         .cc-top{display:grid;grid-template-columns:1fr minmax(240px,420px) 1fr;align-items:center;padding:0 12px;border-bottom:1px solid var(--ln);background:var(--p1)}

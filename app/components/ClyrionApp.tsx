@@ -206,6 +206,16 @@ const DEMO_CONVERSATIONS: Record<"gettingStarted" | "projectIdeas" | "research",
 };
 
 const sectionData = {
+  code: {
+    eyebrow: "CLY CODE",
+    title: "Cly Code",
+    description: "Your coding workspace in Clyrion. Open projects, work with code and use AI assistance as you build.",
+    cards: [
+      ["Projects", "Keep your coding projects organized in one workspace.", "WORKSPACE"],
+      ["AI coding", "Get AI assistance while planning, writing and reviewing code.", "AI"],
+      ["Files and repositories", "Bring project files and connected repositories into your workflow.", "DEVELOPMENT"],
+    ],
+  },
   automation: {
     eyebrow: "CONNECTED WORKFLOWS",
     title: "Automation",
@@ -390,7 +400,7 @@ function AssistantMessage({ text }: { text: string }) {
   })}</div>;
 }
 
-export default function ClyrionApp({ section }: { section: Section }) {
+export default function ClyrionApp({ section, children }: { section: Section; children?: ReactNode }) {
   const router = useRouter();
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -902,7 +912,7 @@ Clyrion AI | Think clearly. Build what matters.`;
   };
 
   const isChatView = section === "workspace" || section === "chat";
-  const page = isChatView || section === "code" ? null : sectionData[section];
+  const page = isChatView ? null : sectionData[section];
 
   const shareConversation = async () => {
     const conversationText = messages.map((message) => `${message.role === "user" ? "You" : "Clyrion"}: ${message.text}`).join("\n\n");
@@ -1477,7 +1487,7 @@ Clyrion AI | Think clearly. Build what matters.`;
         .cl-account-menu .cl-icon svg{width:17px;height:17px}
         .cl-account-menu button>svg:not(.cl-icon svg){width:17px;height:17px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 
-        .cl-app.is-collapsed .cl-brand strong,.cl-app.is-collapsed .cl-new span:not(.cl-plus),.cl-app.is-collapsed .cl-side-label,.cl-app.is-collapsed .cl-nav a span:not(.cl-icon),.cl-app.is-collapsed .cl-side-action span:not(.cl-icon),.cl-app.is-collapsed .cl-recent,.cl-app.is-collapsed .cl-profile>div:not(.cl-avatar),.cl-app.is-collapsed .cl-account-chevron{display:none}
+        .cl-app.is-collapsed .cl-brand strong,.cl-app.is-collapsed .cl-new span:not(.cl-plus),.cl-app.is-collapsed .cl-side-label,.cl-app.is-collapsed .cl-nav a span:not(.cl-icon),.cl-app.is-collapsed .cl-side-action span:not(.cl-icon),.cl-app.is-collapsed .cl-recent,.cl-app.is-collapsed .cl-profile>div:not(.cl-avatar),.cl-app.is-collapsed .cl-profile>span:not(.cl-avatar),.cl-app.is-collapsed .cl-account-chevron{display:none}
         .cl-brand-toggle{display:none}.cl-app.is-collapsed .cl-brand{justify-content:center;gap:0;padding:4px 0 12px}.cl-app.is-collapsed .cl-brand>img,.cl-app.is-collapsed .cl-collapse{display:none}.cl-app.is-collapsed .cl-brand-toggle{position:relative;display:grid;place-items:center;width:38px;height:38px;flex:none;padding:0;border:0;border-radius:10px;background:transparent;color:rgba(255,255,255,.82);cursor:pointer}.cl-brand-toggle img{width:24px;height:24px;object-fit:contain;transition:opacity .14s}.cl-brand-toggle svg{position:absolute;width:22px;height:22px;opacity:0;transition:opacity .14s}.cl-brand-toggle:hover{background:#1b1b1b}.cl-brand-toggle:hover img{opacity:0}.cl-brand-toggle:hover svg{opacity:1}.cl-brand-toggle:focus-visible{outline:2px solid rgba(255,255,255,.65);outline-offset:2px}
         .cl-app.is-collapsed .cl-new,.cl-app.is-collapsed .cl-nav a,.cl-app.is-collapsed .cl-side-action{justify-content:center;padding:0}
         .cl-app.is-collapsed .cl-profile{justify-content:center}
@@ -1485,6 +1495,10 @@ Clyrion AI | Think clearly. Build what matters.`;
         .cl-app.is-collapsed .cl-sidebar{padding:8px 4px 8px;gap:2px;border-right:1px solid rgba(255,255,255,.08)}
         .cl-app.is-collapsed .cl-brand{min-height:0;padding:0 0 6px}
         .cl-app.is-collapsed .cl-brand-toggle{width:42px;height:42px;border-radius:10px}
+        .cl-app.is-collapsed .cl-brand-toggle{margin-inline:auto;left:auto;transform:none}
+        .cl-app.is-collapsed .cl-brand{width:100%;align-items:center}
+        .cl-app.is-collapsed .cl-profile{justify-content:center;align-items:center}
+        .cl-app.is-collapsed .cl-profile>.cl-avatar{margin:0 auto}
         .cl-app.is-collapsed .cl-brand-toggle:hover{background:rgba(255,255,255,.10)}
         .cl-app.is-collapsed .cl-new,
         .cl-app.is-collapsed .cl-nav a,
@@ -1508,6 +1522,7 @@ Clyrion AI | Think clearly. Build what matters.`;
         .cl-topbar{position:relative;z-index:10;height:44px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 4px}
         .cl-top-left{display:flex;align-items:center;gap:12px}
         .cl-mobile-toggle{display:none}
+        @media (min-width:769px){.cl-main.is-code-page .cl-topbar .cl-mobile-toggle{display:none!important}}
         .cl-mobile-toggle{position:relative;isolation:isolate;overflow:hidden;border:1px solid rgba(255,255,255,.13);background:rgba(32,32,32,.22);-webkit-backdrop-filter:blur(28px) saturate(165%);backdrop-filter:blur(28px) saturate(165%);box-shadow:0 3px 12px rgba(0,0,0,.12);border-radius:50%;color:rgba(255,255,255,.94);transition:background .2s,border-color .2s,transform .2s}
         .cl-mobile-toggle:before{content:none}
         .cl-mobile-toggle:active{background:rgba(70,70,70,.58);box-shadow:0 2px 8px rgba(0,0,0,.18)}
@@ -1698,6 +1713,7 @@ Clyrion AI | Think clearly. Build what matters.`;
         .cl-disclaimer{margin:8px 0 0;text-align:center;color:rgba(255,255,255,.3);font-size:11px}
 
         /* Section pages (Automation / Models / Agents) */
+        .cl-section-content{position:relative;flex:1 1 0;min-width:0;min-height:0;overflow:hidden;display:flex;flex-direction:column}
         .cl-page{width:min(100%,1120px);margin:0 auto;padding:28px 6px 50px}
         .cl-page-eyebrow{color:var(--red2);font-size:11px;font-weight:600;letter-spacing:.22em}
         .cl-page h1{margin:12px 0 8px;font:600 36px/1.12 "Lora",Georgia,serif;letter-spacing:-.01em;color:#fff}
@@ -2383,7 +2399,7 @@ Clyrion AI | Think clearly. Build what matters.`;
           onClick={() => setMobileOpen(false)}
         />
       )}
-      <main className={`cl-main${isChatView ? " is-chat-view" : ""}${section === "models" || section === "agents" || section === "automation" || section === "design" || section === "team" ? " is-sidebar-page" : ""}`} onClick={(event) => { if (mobileOpen) setMobileOpen(false); if (!(event.target as HTMLElement).closest(".cl-attachment-wrap")) setAttachmentMenuOpen(false); }}>
+      <main className={`cl-main${isChatView ? " is-chat-view" : ""}${section === "models" || section === "agents" || section === "automation" || section === "design" || section === "team" ? " is-sidebar-page" : ""}${section === "code" ? " is-code-page" : ""}`} onClick={(event) => { if (mobileOpen) setMobileOpen(false); if (!(event.target as HTMLElement).closest(".cl-attachment-wrap")) setAttachmentMenuOpen(false); }}>
         <header className="cl-topbar">
           <div className="cl-top-left">
             {!mobileOpen && <button type="button" className="cl-mobile-toggle" onClick={(event) => { event.stopPropagation(); setMobileOpen(true); setCollapsed(false); }} aria-label="Open sidebar" title="Open sidebar"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3.5" y="4" width="17" height="16" rx="2"/><path d="M9 4v16M13 8h4M13 12h4M13 16h4"/></svg></button>}
@@ -2497,6 +2513,8 @@ Clyrion AI | Think clearly. Build what matters.`;
           </footer>
           </>
 
+        ) : children ? (
+          <div className="cl-section-content">{children}</div>
         ) : accountPage ? (
           <section className="cl-page">
             {accountPage === "settings" ? (

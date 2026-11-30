@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import CodeWorkspace from "../../components/CodeWorkspace";
+import ClyrionApp from "../../components/ClyrionApp";
 import { CodeRoute } from "../../components/CodeUpgradeGate";
 
 const FRONTEND_PLAN_KEY = "clyrion_is_pro";
@@ -44,7 +45,7 @@ export default function CodePage() {
   const openUpgradeFlow = () => setShowUpgradeFlow(true);
 
   return (
-    <>
+    <ClyrionApp section="code" children={<>
       <CodeRoute
         isPro={isPro}
         editorScreen={<CodeWorkspace />}
@@ -68,6 +69,6 @@ export default function CodePage() {
           </section>
         </div>
       )}
-    </>
+    </>} />
   );
 }

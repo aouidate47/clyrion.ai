@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import "./call-screen.css";
 import FirebaseAnalytics from "./components/FirebaseAnalytics";
+import ThemeController from "./components/ThemeController";
 
 export const viewport: Viewport = {
   viewportFit: "cover",
@@ -21,6 +22,7 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return <html lang="en">
     <body className="bg-[#F5EFE4] text-[#30271F]">
+      <ThemeController />
       <FirebaseAnalytics />
       {children}
     </body>
