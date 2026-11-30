@@ -5,9 +5,11 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import {
   createUserWithEmailAndPassword,
+  isSignInWithEmailLink,
   onAuthStateChanged,
   sendEmailVerification,
-  signInWithEmailAndPassword,
+  sendSignInLinkToEmail,
+  signInWithEmailLink,
   signOut,
 } from "firebase/auth";
 import { auth } from "../../../lib/auth";
@@ -63,6 +65,7 @@ export default function LoginPage() {
   const [isSignUp, setIsSignUp] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [notice, setNotice] = useState("");
+  const [isPendingEmailLink, setIsPendingEmailLink] = useState(false);
 
   useEffect(() => {
     if (new URLSearchParams(window.location.search).get("verification") === "required") {
@@ -72,6 +75,28 @@ export default function LoginPage() {
     const unsubscribe = onAuthStateChanged(auth, (user) => {
       if (user?.emailVerified) router.replace("/chat");
     });
+
+    if (isSignInWithEmailLink(auth, window.location.href)) {
+      const savedEmail = window.localStorage.getItem("clyrionSignInEmail");
+      if (savedEmail) {
+        setIsLoading(true);
+        signInWithEmailLink(auth, savedEmail, window.location.href)
+          .then(async (credential) => {
+            window.localStorage.removeItem("clyrionSignInEmail");
+            await credential.user.reload();
+            router.replace("/chat");
+          })
+          .catch((error) => {
+            console.error("Email-link sign-in failed:", error);
+            setNotice("This sign-in link is invalid or has expired. Request a new link.");
+          })
+          .finally(() => setIsLoading(false));
+      } else {
+        setIsPendingEmailLink(true);
+        setNotice("Enter the email address that received this sign-in link to continue.");
+      }
+    }
+
     return unsubscribe;
   }, [router]);
 
@@ -81,21 +106,38 @@ export default function LoginPage() {
     setIsLoading(true);
 
     try {
+      const normalizedEmail = email.trim().toLowerCase();
+
       if (isSignUp) {
-        const credential = await createUserWithEmailAndPassword(auth, email.trim(), password);
+        const credential = await createUserWithEmailAndPassword(auth, normalizedEmail, password);
         await sendEmailVerification(credential.user);
         await signOut(auth);
         setNotice("Account created. Check your inbox and verify your email before logging in.");
         setIsSignUp(false);
+        setPassword("");
+      } else if (isPendingEmailLink) {
+        const credential = await signInWithEmailLink(auth, normalizedEmail, window.location.href);
+        window.localStorage.removeItem("clyrionSignInEmail");
+        await credential.user.reload();
+        router.replace("/chat");
       } else {
-        const credential = await signInWithEmailAndPassword(auth, email.trim(), password);
-        if (!credential.user.emailVerified) {
-          await sendEmailVerification(credential.user);
-          await signOut(auth);
-          setNotice("Your email is not verified yet. We sent you a new verification link.");
+        const checkResponse = await fetch("/api/auth/check-existing-user", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email: normalizedEmail }),
+        });
+        const checkResult = await checkResponse.json() as { error?: string };
+        if (!checkResponse.ok) {
+          setNotice(checkResult.error || "We couldn't verify this email. Please try again.");
           return;
         }
-        router.replace("/chat");
+
+        await sendSignInLinkToEmail(auth, normalizedEmail, {
+          url: `${window.location.origin}/login`,
+          handleCodeInApp: true,
+        });
+        window.localStorage.setItem("clyrionSignInEmail", normalizedEmail);
+        setNotice("Sign-in link sent. Check your inbox and open the link on this device.");
       }
     } catch (error) {
       setNotice(getAuthError(error));
@@ -147,22 +189,24 @@ export default function LoginPage() {
               autoComplete="email"
               className="h-10 w-full rounded-[10px] border border-transparent bg-[#1F1F1F] px-4 text-[16px] text-white placeholder:text-[#A0A0A0] focus:border-white/40 focus:outline-none focus:ring-2 focus:ring-white/15"
             />
-            <input
-              type="password"
-              required
-              minLength={6}
-              value={password}
-              onChange={(event) => setPassword(event.target.value)}
-              placeholder="Password"
-              autoComplete={isSignUp ? "new-password" : "current-password"}
-              className="h-10 w-full rounded-[10px] border border-transparent bg-[#1F1F1F] px-4 text-[16px] text-white placeholder:text-[#A0A0A0] focus:border-white/40 focus:outline-none focus:ring-2 focus:ring-white/15"
-            />
+            {isSignUp && (
+              <input
+                type="password"
+                required
+                minLength={6}
+                value={password}
+                onChange={(event) => setPassword(event.target.value)}
+                placeholder="Password"
+                autoComplete="new-password"
+                className="h-10 w-full rounded-[10px] border border-transparent bg-[#1F1F1F] px-4 text-[16px] text-white placeholder:text-[#A0A0A0] focus:border-white/40 focus:outline-none focus:ring-2 focus:ring-white/15"
+              />
+            )}
             <button
               type="submit"
               disabled={isLoading}
               className="h-10 w-full rounded-[10px] bg-[#F0F0F0] text-[16px] font-medium text-[#171717] transition hover:bg-white disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
             >
-              {isLoading ? "Please wait..." : isSignUp ? "Create account" : "Log in with email"}
+              {isLoading ? "Please wait..." : isSignUp ? "Create account" : isPendingEmailLink ? "Continue with email" : "Log in with email"}
             </button>
           </form>
 
@@ -172,6 +216,8 @@ export default function LoginPage() {
               type="button"
               onClick={() => {
                 setIsSignUp((value) => !value);
+                setIsPendingEmailLink(false);
+                setPassword("");
                 setNotice("");
               }}
               className="text-white underline underline-offset-4 hover:text-white/80"
