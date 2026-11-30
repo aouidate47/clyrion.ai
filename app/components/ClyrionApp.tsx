@@ -400,6 +400,7 @@ export default function ClyrionApp({ section }: { section: Section }) {
   const conversationMenuRef = useRef<HTMLDivElement>(null);
   const [conversationSearchOpen, setConversationSearchOpen] = useState(false);
   const [conversationSearch, setConversationSearch] = useState("");
+  const [shortcutsOpen, setShortcutsOpen] = useState(false);
   const [isPinned, setIsPinned] = useState(false);
   const [draft, setDraft] = useState("");
   const [callDraft, setCallDraft] = useState("");
@@ -666,6 +667,62 @@ export default function ClyrionApp({ section }: { section: Section }) {
     if (!isHydrated) return;
     window.localStorage.setItem("clyrion-messages", JSON.stringify(messages));
   }, [messages, isHydrated]);
+
+  useEffect(() => {
+    const handleShortcut = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        if (shortcutsOpen) { setShortcutsOpen(false); return; }
+        if (attachmentMenuOpen) { setAttachmentMenuOpen(false); return; }
+        if (accountMenuOpen) { setAccountMenuOpen(false); return; }
+        if (conversationMenuOpen) { setConversationMenuOpen(false); return; }
+        if (openUserMessageMenu !== null) { setOpenUserMessageMenu(null); return; }
+        if (mobileOpen) { setMobileOpen(false); return; }
+        if (isListening) { cancelVoiceDictation(); return; }
+        return;
+      }
+
+      const modifier = event.ctrlKey || event.metaKey;
+      if (!modifier || event.altKey) return;
+      const key = event.key.toLowerCase();
+
+      if (key === "n") {
+        event.preventDefault();
+        startNewChat();
+        setConversationMenuOpen(false);
+        setMobileOpen(false);
+        return;
+      }
+
+      if (key === "u") {
+        event.preventDefault();
+        setAttachmentMenuOpen(false);
+        fileInputRef.current?.click();
+        return;
+      }
+
+      if (key === "b") {
+        event.preventDefault();
+        if (window.matchMedia("(max-width: 767px)").matches) setMobileOpen((open) => !open);
+        else setCollapsed((value) => !value);
+        return;
+      }
+
+      if (key === "f" && (section === "workspace" || section === "chat")) {
+        event.preventDefault();
+        setConversationMenuOpen(true);
+        setConversationSearchOpen(true);
+        return;
+      }
+
+      if (key === "/") {
+        event.preventDefault();
+        setShortcutsOpen((open) => !open);
+      }
+    };
+
+    document.addEventListener("keydown", handleShortcut);
+    return () => document.removeEventListener("keydown", handleShortcut);
+  }, [section, shortcutsOpen, attachmentMenuOpen, accountMenuOpen, conversationMenuOpen, openUserMessageMenu, mobileOpen, isListening]);
 
   useEffect(() => {
     const conversation = conversationRef.current;
