@@ -2,6 +2,8 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { onAuthStateChanged, type User } from "firebase/auth";
+import { auth } from "../../lib/auth";
 import { Bot, Code2, MessageCircle, PenTool } from "lucide-react";
 import { useEffect, useRef, useState, type ComponentType, type ReactNode, type SVGProps } from "react";
 import { USER_PROFILES, type UserProfile } from "../../lib/profiles";
@@ -431,6 +433,7 @@ export default function ClyrionApp({ section }: { section: Section }) {
   const [userProfile, setUserProfile] = useState<UserProfile>("Founder");
   const [profileLoaded, setProfileLoaded] = useState(false);
   const [hasProfile, setHasProfile] = useState(false);
+  const [accountUser, setAccountUser] = useState<User | null>(null);
   const [isListening, setIsListening] = useState(false);
   const [isVoicePaused, setIsVoicePaused] = useState(false);
   const [isVoiceCall, setIsVoiceCall] = useState(false);
@@ -470,6 +473,8 @@ export default function ClyrionApp({ section }: { section: Section }) {
     textarea.style.height = `${nextHeight}px`;
     textarea.style.overflowY = contentHeight > maxHeight ? "auto" : "hidden";
   };
+
+  useEffect(() => onAuthStateChanged(auth, setAccountUser), []);
 
   useEffect(() => {
     if (textareaRef.current) resizeComposer(textareaRef.current);
@@ -1462,9 +1467,9 @@ Clyrion AI | Think clearly. Build what matters.`;
         .cl-recent button:hover{background:#171717;color:#fff}
         .cl-side-bottom{margin-top:auto}
         .cl-account-wrap{position:relative;padding-top:8px;border-top:1px solid rgba(255,255,255,.07)}
-        .cl-profile{display:flex;align-items:center;gap:10px;width:100%;padding:10px 8px;border:0;border-radius:10px;background:transparent;color:inherit;text-align:left;cursor:pointer}
-        .cl-profile:hover,.cl-profile[aria-expanded="true"]{background:#1b1b1b}
-        .cl-avatar{width:32px;height:32px;flex:none;display:grid;place-items:center;border-radius:50%;background:linear-gradient(135deg,#B41F1F,#6d1313);color:#fff;font-size:11px;font-weight:600}
+        .cl-profile{display:flex;align-items:center;gap:10px;min-width:0;flex:1;padding:10px 8px;border:0;border-radius:10px;background:transparent;color:inherit;text-align:left;cursor:pointer}.cl-profile>div:nth-child(2){min-width:0;overflow:hidden}.cl-profile b,.cl-profile small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cl-account-menu-trigger{width:30px;height:36px;flex:none;display:grid;place-items:center;border:0;border-radius:8px;background:transparent;color:rgba(255,255,255,.56)}.cl-account-menu-trigger:hover{background:#1b1b1b;color:#fff}
+        .cl-profile:hover{background:#1b1b1b}
+        .cl-avatar{width:32px;height:32px;flex:none;overflow:hidden;display:grid;place-items:center;border-radius:50%;background:linear-gradient(135deg,#B41F1F,#6d1313);color:#fff;font-size:11px;font-weight:600}.cl-avatar img{width:100%;height:100%;object-fit:cover}
         .cl-profile b{display:block;color:rgba(255,255,255,.85);font-size:12px;font-weight:500}
         .cl-profile small{display:block;margin-top:2px;color:rgba(255,255,255,.4);font-size:11px}
         .cl-account-chevron{width:17px;height:17px;margin-left:auto;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;color:rgba(255,255,255,.56)}
@@ -1475,7 +1480,7 @@ Clyrion AI | Think clearly. Build what matters.`;
         .cl-account-menu .cl-icon svg{width:17px;height:17px}
         .cl-account-menu button>svg:not(.cl-icon svg){width:17px;height:17px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 
-        .cl-app.is-collapsed .cl-brand strong,.cl-app.is-collapsed .cl-new span:not(.cl-plus),.cl-app.is-collapsed .cl-side-label,.cl-app.is-collapsed .cl-nav a span:not(.cl-icon),.cl-app.is-collapsed .cl-side-action span:not(.cl-icon),.cl-app.is-collapsed .cl-recent,.cl-app.is-collapsed .cl-profile>div:not(.cl-avatar),.cl-app.is-collapsed .cl-account-chevron{display:none}
+        .cl-app.is-collapsed .cl-brand strong,.cl-app.is-collapsed .cl-new span:not(.cl-plus),.cl-app.is-collapsed .cl-side-label,.cl-app.is-collapsed .cl-nav a span:not(.cl-icon),.cl-app.is-collapsed .cl-side-action span:not(.cl-icon),.cl-app.is-collapsed .cl-recent,.cl-app.is-collapsed .cl-profile>div:not(.cl-avatar),.cl-app.is-collapsed .cl-account-chevron,.cl-app.is-collapsed .cl-account-menu-trigger{display:none}
         .cl-brand-toggle{display:none}.cl-app.is-collapsed .cl-brand{justify-content:center;gap:0;padding:4px 0 12px}.cl-app.is-collapsed .cl-brand>img,.cl-app.is-collapsed .cl-collapse{display:none}.cl-app.is-collapsed .cl-brand-toggle{position:relative;display:grid;place-items:center;width:38px;height:38px;flex:none;padding:0;border:0;border-radius:10px;background:transparent;color:rgba(255,255,255,.82);cursor:pointer}.cl-brand-toggle img{width:24px;height:24px;object-fit:contain;transition:opacity .14s}.cl-brand-toggle svg{position:absolute;width:22px;height:22px;opacity:0;transition:opacity .14s}.cl-brand-toggle:hover{background:#1b1b1b}.cl-brand-toggle:hover img{opacity:0}.cl-brand-toggle:hover svg{opacity:1}.cl-brand-toggle:focus-visible{outline:2px solid rgba(255,255,255,.65);outline-offset:2px}
         .cl-app.is-collapsed .cl-new,.cl-app.is-collapsed .cl-nav a,.cl-app.is-collapsed .cl-side-action{justify-content:center;padding:0}
         .cl-app.is-collapsed .cl-profile{justify-content:center}
@@ -2382,9 +2387,11 @@ Clyrion AI | Think clearly. Build what matters.`;
                 </button>
               </div>
             )}
-            <button type="button" className="cl-profile" aria-label="My account" title="My account" aria-haspopup="menu" aria-expanded={accountMenuOpen} onClick={() => setAccountMenuOpen((open) => !open)}>
-              <div className="cl-avatar">AA</div>
-              <div><b>My account</b><small>Personal workspace</small></div>
+            <button type="button" className="cl-profile" aria-label="Open Personal Workspace" title="Personal Workspace" onClick={() => { setAccountMenuOpen(false); setMobileOpen(false); router.push("/my-account"); }}>
+              <div className="cl-avatar">{accountUser?.photoURL ? <img src={accountUser.photoURL} alt="" referrerPolicy="no-referrer" /> : (accountUser?.displayName || accountUser?.email?.split("@")[0] || "C").split(/\\s+/).filter(Boolean).slice(0,2).map((part) => part[0]).join("").toUpperCase()}</div>
+              <div><b>{accountUser?.displayName || accountUser?.email?.split("@")[0] || "Personal Workspace"}</b><small>{accountUser?.email || "Personal Workspace"}</small></div>
+            </button>
+            <button type="button" className="cl-account-menu-trigger" aria-label="More account options" aria-haspopup="menu" aria-expanded={accountMenuOpen} onClick={() => setAccountMenuOpen((open) => !open)}>
               <svg className="cl-account-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m8 10 4 4 4-4"/></svg>
             </button>
           </div>

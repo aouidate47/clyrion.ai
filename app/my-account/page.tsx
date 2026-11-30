@@ -1,7 +1,10 @@
 "use client";
 
 // app/my-account/page.tsx
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
+import { onAuthStateChanged, signOut, type User } from "firebase/auth";
+import { auth } from "../../lib/auth";
 
 type Row = { label: string; icon: string; value?: string; href?: string };
 
@@ -60,10 +63,29 @@ const INFO_LINKS = [
 ];
 
 export default function MyAccountPage() {
+  const router = useRouter();
+  const [user, setUser] = useState<User | null>(null);
+  const [authReady, setAuthReady] = useState(false);
   const [haptics, setHaptics] = useState(true);
   const [theme, setTheme] = useState("System");
   const [openLinks, setOpenLinks] = useState("Default browser");
   const [infoOpen, setInfoOpen] = useState(false);
+
+  useEffect(() => onAuthStateChanged(auth, (currentUser) => {
+    if (!currentUser) {
+      router.replace("/login");
+      return;
+    }
+    setUser(currentUser);
+    setAuthReady(true);
+  }), [router]);
+
+  const displayName = user?.displayName || user?.email?.split("@")[0] || "Clyrion user";
+  const initials = displayName.split(/\s+/).filter(Boolean).slice(0, 2).map((part) => part[0]).join("").toUpperCase() || "C";
+  const handleSignOut = async () => {
+    await signOut(auth);
+    router.replace("/login");
+  };
 
   const navRow = (r: Row, i: number, arr: Row[]) => (
     <button key={r.label} className="row" style={i === arr.length - 1 ? { borderBottom: "none" } : undefined}>
@@ -73,11 +95,13 @@ export default function MyAccountPage() {
     </button>
   );
 
+  if (!authReady || !user) return <div className="screen" aria-label="Loading personal workspace" />;
+
   return (
     <main className="screen">
       <header className="top">
-        <button className="round" aria-label="Close"><Icon name="close" /></button>
-        <h1>My account</h1>
+        <button className="round" aria-label="Back to workspace" onClick={() => router.push("/workspace")}><Icon name="close" /></button>
+        <h1>Personal Workspace</h1>
         <button className="round" aria-label="About" onClick={() => setInfoOpen((v) => !v)}>
           <Icon name="info" />
         </button>
@@ -85,7 +109,7 @@ export default function MyAccountPage() {
 
       {infoOpen && (
         <div className="popover" role="menu">
-          <p className="version">Claude v1.261123.51 (45472006560)</p>
+          <p className="version">Clyrion account and workspace information</p>
           <div className="sep" />
           {INFO_LINKS.map((l) => (
             <button key={l.label} className="pop-row"><Icon name={l.icon} /> {l.label}</button>
@@ -96,10 +120,10 @@ export default function MyAccountPage() {
       )}
 
       <section className="card profile">
-        <div className="avatar">AA</div>
-        <div>
-          <div className="name">Personal workspace</div>
-          <div className="muted">ayoubaouidate@gmail.com · Free</div>
+        <div className="avatar">{user.photoURL ? <img src={user.photoURL} alt="" referrerPolicy="no-referrer" /> : initials}</div>
+        <div className="profile-copy">
+          <div className="name">{displayName}</div>
+          <div className="muted">{user.email || "Email not available"} · Free plan</div>
         </div>
       </section>
 
@@ -140,7 +164,7 @@ export default function MyAccountPage() {
           </button>
         </div>
       </section>
-      <p className="note">Links that open without asking, such as sources in Claude’s responses, also open outside the app.</p>
+      <p className="note">Links that open without asking, such as sources in Clyrion responses, also open outside the app.</p>
 
       <h3 className="group">Appearance</h3>
       <section className="card list">
@@ -158,7 +182,7 @@ export default function MyAccountPage() {
         </label>
       </section>
 
-      <button className="card signout"><Icon name="out" /> Sign out</button>
+      <button className="card signout" onClick={handleSignOut}><Icon name="out" /> Sign out</button>
 
       <style jsx global>{`
         body { margin: 0; background: #0d0d0d; }
@@ -170,7 +194,7 @@ export default function MyAccountPage() {
         .round { width: 44px; height: 44px; border-radius: 50%; border: 1px solid #333; background: #1f1f1f; color: inherit; display: grid; place-items: center; cursor: pointer; }
         .card { background: #1f1f1f; border-radius: 22px; margin-bottom: 16px; }
         .profile { display: flex; gap: 16px; align-items: center; padding: 18px 20px; }
-        .avatar { width: 48px; height: 48px; border-radius: 50%; background: #333; display: grid; place-items: center; font-weight: 600; font-size: 14px; }
+        .avatar { width: 48px; height: 48px; flex: 0 0 48px; overflow: hidden; border-radius: 50%; background: #333; display: grid; place-items: center; font-weight: 600; font-size: 14px; }\n        .avatar img { width: 100%; height: 100%; object-fit: cover; }\n        .profile-copy { min-width: 0; }\n        .profile-copy .name,.profile-copy .muted { overflow-wrap: anywhere; }
         .name { font-size: 17px; }
         .muted { color: #8b8b8b; font-size: 14px; margin-top: 2px; }
         .upgrade { padding: 20px; }

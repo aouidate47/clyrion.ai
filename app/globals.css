@@ -59,10 +59,8 @@
     margin: 0;
     background-color: #000000;
     color: #f4f4f5;
-    height: 100dvh;
-    min-height: 100%;
-    overflow: hidden;
-    overscroll-behavior: none;
+    min-height: 100dvh;
+    overflow-x: hidden;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
@@ -131,7 +129,7 @@
 
 @media (prefers-color-scheme: light) {
   :root { color-scheme: light; }
-  html, body { background-color: #F5EFE4 !important; color: #30271F !important; }
+  html, body { background-color: #111111 !important; color: #F1F1F1 !important; }
   ::-webkit-scrollbar-thumb { background: rgba(74,52,31,.22); }
   * { scrollbar-color: rgba(74,52,31,.22) transparent; }
 }
