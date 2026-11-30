@@ -393,7 +393,7 @@ export default function ClyrionApp({ section }: { section: Section }) {
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [accountMenuOpen, setAccountMenuOpen] = useState(false);
-  const [accountPage, setAccountPage] = useState<"settings" | "help" | "admin" | null>(null);
+  const [accountPage, setAccountPage] = useState<"settings" | "help" | "admin" | "billing" | "terms & privacy" | null>(null);
   const [conversationMenuOpen, setConversationMenuOpen] = useState(false);
   const [recentConversationsOpen, setRecentConversationsOpen] = useState(false);
   const [workspaceNavOpen, setWorkspaceNavOpen] = useState(true);
