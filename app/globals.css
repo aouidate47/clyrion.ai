@@ -308,3 +308,16 @@ html[data-theme="light"] .account-modal input,
 html[data-theme="light"] .account-modal select { background: #eee7dc !important; color: #30271f !important; border-color: rgba(92,72,55,.18) !important; }
 html[data-theme="light"] .account-modal .switch { background: #d8cfc2 !important; }
 html[data-theme="light"] .account-modal .switch.on { background: #b41f1f !important; }
+
+
+/* Mobile tab bar: keep every light-mode surface in Clyrion's warm cream palette. */
+html[data-theme="light"] .cl-mobile-tab-bar > div {
+  background: #eee7dc !important;
+  border-color: rgba(92,72,55,.16) !important;
+  box-shadow: 0 10px 32px rgba(74,52,31,.12) !important;
+}
+html[data-theme="light"] .cl-mobile-tab-bar .cl-mobile-tab-active {
+  background: linear-gradient(145deg, #f3ece2, #e8dece) !important;
+  border-color: rgba(116,86,57,.2) !important;
+  box-shadow: inset 0 1px 1px rgba(255,255,255,.28), 0 2px 8px rgba(92,66,42,.08) !important;
+}
