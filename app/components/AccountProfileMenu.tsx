@@ -7,6 +7,7 @@ import { onAuthStateChanged, signOut } from "firebase/auth";
 import { auth } from "../../lib/auth";
 
 type MenuAction = "help" | "learn-more" | "apps" | "api-keys";
+type ThemeChoice = "system" | "light" | "dark";
 type Props = {
   onSettings: (tab?: string) => void;
   onAction: (action: MenuAction) => void;
@@ -39,16 +40,23 @@ export default function AccountProfileMenu({ onSettings, onAction }: Props) {
   const [submenu, setSubmenu] = useState<"language" | "learn" | null>(null);
   const [email, setEmail] = useState("");
   const [language, setLanguage] = useState("English");
-  const [position, setPosition] = useState({ left: 12, bottom: 80, width: 268 });
+  const [position, setPosition] = useState({ left: 12, bottom: 80, width: 280 });
+  const [themeChoice, setThemeChoice] = useState<ThemeChoice>("system");
 
   useEffect(() => onAuthStateChanged(auth, user => setEmail(user?.email ?? "")), []);
+  useEffect(() => { const saved = window.localStorage.getItem("clyrion-theme"); if (saved === "system" || saved === "light" || saved === "dark") setThemeChoice(saved); }, []);
   useEffect(() => { setOpen(false); setSubmenu(null); }, [pathname]);
 
   const measure = () => {
-    const rect = triggerRef.current?.getBoundingClientRect();
-    if (!rect) return;
-    const width = Math.min(280, window.innerWidth - 16);
-    const left = Math.max(8, Math.min(rect.left, window.innerWidth - width - 8));
+    const trigger = triggerRef.current;
+    const rect = trigger?.getBoundingClientRect();
+    if (!rect || !trigger) return;
+    const sidebar = trigger.closest(".cl-sidebar") as HTMLElement | null;
+    const sidebarRect = sidebar?.getBoundingClientRect();
+    const measuredWidth = sidebarRect && sidebarRect.width > 180 ? sidebarRect.width : 280;
+    const width = Math.min(measuredWidth, window.innerWidth - 16);
+    const anchorLeft = sidebarRect && sidebarRect.width > 180 ? sidebarRect.left : rect.left;
+    const left = Math.max(8, Math.min(anchorLeft, window.innerWidth - width - 8));
     const menuHeight = Math.min(window.innerHeight * 0.72, 620);
     const bottom = rect.top < menuHeight + 24 ? 12 : Math.max(8, window.innerHeight - rect.top + 8);
     setPosition({ left, bottom, width });
@@ -81,6 +89,14 @@ export default function AccountProfileMenu({ onSettings, onAction }: Props) {
   }, [open]);
 
   const close = () => { setOpen(false); setSubmenu(null); };
+  const changeTheme = (choice: ThemeChoice) => {
+    setThemeChoice(choice);
+    window.localStorage.setItem("clyrion-theme", choice);
+    const effective = choice === "system" ? (window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark") : choice;
+    document.documentElement.dataset.theme = effective;
+    document.documentElement.style.colorScheme = effective;
+    window.dispatchEvent(new CustomEvent("clyrion-theme-change", { detail: choice }));
+  };
   const settings = (tab?: string) => { close(); onSettings(tab); };
   const action = (name: MenuAction) => { close(); onAction(name); };
 
@@ -107,7 +123,12 @@ export default function AccountProfileMenu({ onSettings, onAction }: Props) {
           <div className="clyrion-menu-divider" />
           <button className="clyrion-menu-row" role="menuitem" onClick={() => action("api-keys")}><MenuIcon name="key" /><span>Get API keys</span><MenuIcon name="external" /></button>
           <div className="clyrion-menu-divider" />
-          <button className="clyrion-menu-row clyrion-menu-logout" role="menuitem" onClick={async () => { close(); try { await signOut(auth); router.replace("/login"); } catch (error) { console.error("Sign out failed", error); } }}><MenuIcon name="logout" /><span>Log out</span></button>
+          <div className="clyrion-menu-section-title">Appearance</div>
+          <div className="clyrion-theme-options" role="group" aria-label="Appearance theme">
+            {(["system", "light", "dark"] as ThemeChoice[]).map(choice => <button key={choice} type="button" className={`clyrion-theme-option ${themeChoice === choice ? "is-selected" : ""}`} aria-pressed={themeChoice === choice} onClick={() => changeTheme(choice)}><span>{choice === "system" ? "System" : choice === "light" ? "Light" : "Dark"}</span><span className="clyrion-theme-check">{themeChoice === choice ? "✓" : ""}</span></button>)}
+          </div>
+          <div className="clyrion-menu-divider" />
+          <button className="clyrion-menu-row clyrion-menu-logout" role="menuitem" onClick={async () => { close(); try { await signOut(auth); router.replace("/login"); } catch (error) { console.error("Sign out failed", error); } }}><MenuIcon name="logout" /><span>Sign out</span></button>
         </>}
       </div>
       <style jsx>{`
@@ -121,6 +142,12 @@ export default function AccountProfileMenu({ onSettings, onAction }: Props) {
         .clyrion-menu-row small { color: rgba(255,255,255,.42); font-size: 11px; }
         .clyrion-menu-divider { height: 1px; margin: 6px 5px; background: rgba(255,255,255,.09); }
         .clyrion-menu-logout { color: #f08a8f; }
+        .clyrion-menu-section-title { padding: 8px 11px 5px; color: rgba(255,255,255,.45); font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; }
+        .clyrion-theme-options { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 4px; padding: 2px 4px 5px; }
+        .clyrion-theme-option { display: flex; align-items: center; justify-content: center; gap: 5px; min-width: 0; min-height: 36px; padding: 0 6px; border: 1px solid rgba(255,255,255,.08); border-radius: 8px; background: rgba(255,255,255,.035); color: rgba(255,255,255,.68); font: inherit; font-size: 11px; cursor: pointer; }
+        .clyrion-theme-option:hover { background: rgba(255,255,255,.08); color: #fff; }
+        .clyrion-theme-option.is-selected { border-color: rgba(200,32,43,.5); background: rgba(200,32,43,.14); color: #fff; }
+        .clyrion-theme-check { color: #e45b55; font-size: 10px; }
         .clyrion-menu-back { font-weight: 600; }
         .clyrion-menu-check { flex: 0 0 17px !important; width: 17px; color: #d34b52; }
         @media (max-width: 480px) { .clyrion-profile-menu { max-height: min(70dvh, 560px); } }
