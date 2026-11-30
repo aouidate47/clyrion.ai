@@ -1522,6 +1522,7 @@ Clyrion AI | Think clearly. Build what matters.`;
         .cl-topbar{position:relative;z-index:10;height:44px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 4px}
         .cl-top-left{display:flex;align-items:center;gap:12px}
         .cl-mobile-toggle{display:none}
+        @media (min-width:769px){.cl-main.is-code-page .cl-topbar .cl-mobile-toggle{display:none!important}}
         .cl-mobile-toggle{position:relative;isolation:isolate;overflow:hidden;border:1px solid rgba(255,255,255,.13);background:rgba(32,32,32,.22);-webkit-backdrop-filter:blur(28px) saturate(165%);backdrop-filter:blur(28px) saturate(165%);box-shadow:0 3px 12px rgba(0,0,0,.12);border-radius:50%;color:rgba(255,255,255,.94);transition:background .2s,border-color .2s,transform .2s}
         .cl-mobile-toggle:before{content:none}
         .cl-mobile-toggle:active{background:rgba(70,70,70,.58);box-shadow:0 2px 8px rgba(0,0,0,.18)}
@@ -2398,7 +2399,7 @@ Clyrion AI | Think clearly. Build what matters.`;
           onClick={() => setMobileOpen(false)}
         />
       )}
-      <main className={`cl-main${isChatView ? " is-chat-view" : ""}${section === "models" || section === "agents" || section === "automation" || section === "design" || section === "team" ? " is-sidebar-page" : ""}`} onClick={(event) => { if (mobileOpen) setMobileOpen(false); if (!(event.target as HTMLElement).closest(".cl-attachment-wrap")) setAttachmentMenuOpen(false); }}>
+      <main className={`cl-main${isChatView ? " is-chat-view" : ""}${section === "models" || section === "agents" || section === "automation" || section === "design" || section === "team" ? " is-sidebar-page" : ""}${section === "code" ? " is-code-page" : ""}`} onClick={(event) => { if (mobileOpen) setMobileOpen(false); if (!(event.target as HTMLElement).closest(".cl-attachment-wrap")) setAttachmentMenuOpen(false); }}>
         <header className="cl-topbar">
           <div className="cl-top-left">
             {!mobileOpen && <button type="button" className="cl-mobile-toggle" onClick={(event) => { event.stopPropagation(); setMobileOpen(true); setCollapsed(false); }} aria-label="Open sidebar" title="Open sidebar"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3.5" y="4" width="17" height="16" rx="2"/><path d="M9 4v16M13 8h4M13 12h4M13 16h4"/></svg></button>}
