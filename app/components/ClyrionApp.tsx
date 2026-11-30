@@ -400,7 +400,7 @@ function AssistantMessage({ text }: { text: string }) {
   })}</div>;
 }
 
-export default function ClyrionApp({ section }: { section: Section }) {
+export default function ClyrionApp({ section, children }: { section: Section; children?: ReactNode }) {
   const router = useRouter();
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -1712,6 +1712,7 @@ Clyrion AI | Think clearly. Build what matters.`;
         .cl-disclaimer{margin:8px 0 0;text-align:center;color:rgba(255,255,255,.3);font-size:11px}
 
         /* Section pages (Automation / Models / Agents) */
+        .cl-section-content{position:relative;flex:1 1 0;min-width:0;min-height:0;overflow:hidden;display:flex;flex-direction:column}
         .cl-page{width:min(100%,1120px);margin:0 auto;padding:28px 6px 50px}
         .cl-page-eyebrow{color:var(--red2);font-size:11px;font-weight:600;letter-spacing:.22em}
         .cl-page h1{margin:12px 0 8px;font:600 36px/1.12 "Lora",Georgia,serif;letter-spacing:-.01em;color:#fff}
@@ -2511,6 +2512,8 @@ Clyrion AI | Think clearly. Build what matters.`;
           </footer>
           </>
 
+        ) : children ? (
+          <div className="cl-section-content">{children}</div>
         ) : accountPage ? (
           <section className="cl-page">
             {accountPage === "settings" ? (
