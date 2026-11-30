@@ -107,7 +107,7 @@ export default function LoginPage() {
   const socialBtn = "flex h-10 w-full items-center justify-center gap-3 rounded-[10px] bg-[#333333] text-[16px] text-[#F1F1F1] transition hover:bg-[#3B3B3B] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70";
 
   return (
-    <main className="min-h-screen bg-[#111111] px-[27px] pb-12 pt-[72px] text-[#F1F1F1]">
+    <main className="min-h-[100dvh] overflow-y-auto bg-[#111111] px-[27px] pb-[calc(48px+env(safe-area-inset-bottom))] pt-[calc(72px+env(safe-area-inset-top))] text-[#F1F1F1]">
       <div className="mx-auto w-full max-w-[720px]">
         <header className="flex items-center gap-2 pl-[9px]">
           <img src="/clyrion-mark-red.svg" alt="" aria-hidden="true" className="h-7 w-7 object-contain" />
