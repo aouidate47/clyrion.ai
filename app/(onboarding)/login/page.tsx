@@ -1,9 +1,16 @@
 "use client";
 
+import { useEffect, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
-import { isUserProfile } from "../../../lib/profiles";
-import { useState, type FormEvent } from "react";
 import Link from "next/link";
+import {
+  createUserWithEmailAndPassword,
+  onAuthStateChanged,
+  sendEmailVerification,
+  signInWithEmailAndPassword,
+  signOut,
+} from "firebase/auth";
+import { auth } from "../../../lib/auth";
 
 function GoogleIcon() {
   return (
@@ -24,13 +31,77 @@ function AppleIcon() {
   );
 }
 
+function getAuthError(error: unknown) {
+  const code = typeof error === "object" && error && "code" in error
+    ? String((error as { code?: unknown }).code)
+    : "";
+
+  switch (code) {
+    case "auth/email-already-in-use":
+      return "An account with this email already exists. Log in instead.";
+    case "auth/invalid-email":
+      return "Enter a valid email address.";
+    case "auth/weak-password":
+      return "Choose a stronger password (at least 6 characters).";
+    case "auth/invalid-credential":
+    case "auth/wrong-password":
+    case "auth/user-not-found":
+      return "The email or password is incorrect.";
+    case "auth/too-many-requests":
+      return "Too many attempts. Please wait a little and try again.";
+    case "auth/network-request-failed":
+      return "Network error. Check your connection and try again.";
+    default:
+      return "Authentication failed. Please try again.";
+  }
+}
+
 export default function LoginPage() {
+  const router = useRouter();
   const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [isSignUp, setIsSignUp] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
   const [notice, setNotice] = useState("");
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get("verification") === "required") {
+      setNotice("Please verify your email address before entering Clyrion.");
+    }
+
+    const unsubscribe = onAuthStateChanged(auth, (user) => {
+      if (user?.emailVerified) router.replace("/chat");
+    });
+    return unsubscribe;
+  }, [router]);
+
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    window.location.assign("https://clyrion-ai.vercel.app/");
+    setNotice("");
+    setIsLoading(true);
+
+    try {
+      if (isSignUp) {
+        const credential = await createUserWithEmailAndPassword(auth, email.trim(), password);
+        await sendEmailVerification(credential.user);
+        await signOut(auth);
+        setNotice("Account created. Check your inbox and verify your email before logging in.");
+        setIsSignUp(false);
+      } else {
+        const credential = await signInWithEmailAndPassword(auth, email.trim(), password);
+        if (!credential.user.emailVerified) {
+          await sendEmailVerification(credential.user);
+          await signOut(auth);
+          setNotice("Your email is not verified yet. We sent you a new verification link.");
+          return;
+        }
+        router.replace("/chat");
+      }
+    } catch (error) {
+      setNotice(getAuthError(error));
+    } finally {
+      setIsLoading(false);
+    }
   }
 
   const socialBtn = "flex h-10 w-full items-center justify-center gap-3 rounded-[10px] bg-[#333333] text-[16px] text-[#F1F1F1] transition hover:bg-[#3B3B3B] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70";
@@ -76,13 +147,38 @@ export default function LoginPage() {
               autoComplete="email"
               className="h-10 w-full rounded-[10px] border border-transparent bg-[#1F1F1F] px-4 text-[16px] text-white placeholder:text-[#A0A0A0] focus:border-white/40 focus:outline-none focus:ring-2 focus:ring-white/15"
             />
+            <input
+              type="password"
+              required
+              minLength={6}
+              value={password}
+              onChange={(event) => setPassword(event.target.value)}
+              placeholder="Password"
+              autoComplete={isSignUp ? "new-password" : "current-password"}
+              className="h-10 w-full rounded-[10px] border border-transparent bg-[#1F1F1F] px-4 text-[16px] text-white placeholder:text-[#A0A0A0] focus:border-white/40 focus:outline-none focus:ring-2 focus:ring-white/15"
+            />
             <button
               type="submit"
-              className="h-10 w-full rounded-[10px] bg-[#F0F0F0] text-[16px] font-medium text-[#171717] transition hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
+              disabled={isLoading}
+              className="h-10 w-full rounded-[10px] bg-[#F0F0F0] text-[16px] font-medium text-[#171717] transition hover:bg-white disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
             >
-              Continue with email
+              {isLoading ? "Please wait..." : isSignUp ? "Create account" : "Log in with email"}
             </button>
           </form>
+
+          <p className="mt-4 text-center text-[13px] text-[#A5A5A5]">
+            {isSignUp ? "Already have an account? " : "New to Clyrion? "}
+            <button
+              type="button"
+              onClick={() => {
+                setIsSignUp((value) => !value);
+                setNotice("");
+              }}
+              className="text-white underline underline-offset-4 hover:text-white/80"
+            >
+              {isSignUp ? "Log in" : "Create an account"}
+            </button>
+          </p>
 
           {notice && <p role="status" className="mt-4 rounded-xl border border-white/10 bg-white/[0.04] px-4 py-3 text-sm text-white/80">{notice}</p>}
 
