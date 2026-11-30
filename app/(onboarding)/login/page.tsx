@@ -5,8 +5,8 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import {
   createUserWithEmailAndPassword,
+  FacebookAuthProvider,
   GoogleAuthProvider,
-  OAuthProvider,
   signInWithPopup,
   isSignInWithEmailLink,
   onAuthStateChanged,
@@ -28,10 +28,10 @@ function GoogleIcon() {
   );
 }
 
-function AppleIcon() {
+function FacebookIcon() {
   return (
-    <svg viewBox="0 0 384 512" className="h-5 w-5 shrink-0 fill-current" aria-hidden="true">
-      <path d="M318.7 268.7c-.2-36.7 16.4-64.4 50-84.8-18.8-26.9-47.2-41.7-84.7-44.6-35.5-2.8-74.3 20.7-88.5 20.7-15 0-49.4-19.7-76.4-19.7C63.3 141.2 4 184.8 4 273.5q0 39.3 14.4 81.2c12.8 36.7 59 126.7 107.2 125.2 25.2-.6 43-17.9 75.8-17.9 31.8 0 48.3 17.9 76.4 17.9 48.6-.7 90.4-82.5 102.6-119.3-65.2-30.7-61.7-90-61.7-91.9zm-56.6-164.2c27.3-32.4 24.8-61.9 24-72.5-24.1 1.4-52 16.4-67.9 34.9-17.5 19.8-27.8 44.3-25.6 71.9 26.1 2 49.9-11.4 69.5-34.3z" />
+    <svg viewBox="0 0 24 24" className="h-5 w-5 shrink-0 fill-current" aria-hidden="true">
+      <path d="M24 12.073C24 5.405 18.627 0 12 0S0 5.405 0 12.073C0 18.098 4.388 23.09 10.125 24v-8.437H7.078v-3.49h3.047V9.413c0-3.025 1.792-4.697 4.533-4.697 1.312 0 2.686.236 2.686.236v2.97h-1.513c-1.49 0-1.956.93-1.956 1.884v2.267h3.328l-.532 3.49h-2.796V24C19.612 23.09 24 18.098 24 12.073z" />
     </svg>
   );
 }
@@ -103,17 +103,17 @@ export default function LoginPage() {
     return unsubscribe;
   }, [router]);
 
-  async function handleSocialSignIn(providerName: "google" | "apple") {
+  async function handleSocialSignIn(providerName: "google" | "facebook") {
     setNotice("");
     setIsLoading(true);
 
     try {
       const provider = providerName === "google"
         ? new GoogleAuthProvider()
-        : new OAuthProvider("apple.com");
+        : new FacebookAuthProvider();
 
       provider.setCustomParameters(
-        providerName === "google" ? { prompt: "select_account" } : { locale: "en" },
+        providerName === "google" ? { prompt: "select_account" } : { display: "popup" },
       );
 
       const credential = await signInWithPopup(auth, provider);
@@ -134,7 +134,7 @@ export default function LoginPage() {
       if (code === "auth/popup-closed-by-user" || code === "auth/cancelled-popup-request") {
         setNotice("Sign-in was cancelled. You can try again.");
       } else if (code === "auth/operation-not-allowed") {
-        setNotice(`${providerName === "google" ? "Google" : "Apple"} sign-in is not enabled in Firebase yet.`);
+        setNotice(`${providerName === "google" ? "Google" : "Facebook"} sign-in is not enabled in Firebase yet.`);
       } else if (code === "auth/account-exists-with-different-credential") {
         setNotice("An account already exists with this email using another sign-in method. Log in with that method first.");
       } else {
@@ -216,9 +216,9 @@ export default function LoginPage() {
               <GoogleIcon />
               Continue with Google
             </button>
-            <button type="button" onClick={() => handleSocialSignIn("apple")} disabled={isLoading} className={socialBtn + " disabled:cursor-not-allowed disabled:opacity-60"}>
-              <AppleIcon />
-              Continue with Apple
+            <button type="button" onClick={() => handleSocialSignIn("facebook")} disabled={isLoading} className={socialBtn + " disabled:cursor-not-allowed disabled:opacity-60"}>
+              <FacebookIcon />
+              Continue with Facebook
             </button>
           </div>
 
