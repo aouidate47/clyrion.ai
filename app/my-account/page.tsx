@@ -63,6 +63,9 @@ const INFO_LINKS = [
 ];
 
 export default function MyAccountPage() {
+  const router = useRouter();
+  const [user, setUser] = useState<User | null>(null);
+  const [authReady, setAuthReady] = useState(false);
   const [haptics, setHaptics] = useState(true);
   const [theme, setTheme] = useState("System");
   const [openLinks, setOpenLinks] = useState("Default browser");
@@ -78,7 +81,7 @@ export default function MyAccountPage() {
   }), [router]);
 
   const displayName = user?.displayName || user?.email?.split("@")[0] || "Clyrion user";
-  const initials = displayName.split(/\\s+/).filter(Boolean).slice(0, 2).map((part) => part[0]).join("").toUpperCase() || "C";
+  const initials = displayName.split(/\s+/).filter(Boolean).slice(0, 2).map((part) => part[0]).join("").toUpperCase() || "C";
   const handleSignOut = async () => {
     await signOut(auth);
     router.replace("/login");
@@ -92,11 +95,13 @@ export default function MyAccountPage() {
     </button>
   );
 
+  if (!authReady || !user) return <div className="screen" aria-label="Loading personal workspace" />;
+
   return (
     <main className="screen">
       <header className="top">
-        <button className="round" aria-label="Close"><Icon name="close" /></button>
-        <h1>My account</h1>
+        <button className="round" aria-label="Back to workspace" onClick={() => router.push("/workspace")}><Icon name="close" /></button>
+        <h1>Personal Workspace</h1>
         <button className="round" aria-label="About" onClick={() => setInfoOpen((v) => !v)}>
           <Icon name="info" />
         </button>
@@ -115,10 +120,10 @@ export default function MyAccountPage() {
       )}
 
       <section className="card profile">
-        <div className="avatar">AA</div>
-        <div>
-          <div className="name">Personal workspace</div>
-          <div className="muted">ayoubaouidate@gmail.com · Free</div>
+        <div className="avatar">{user.photoURL ? <img src={user.photoURL} alt="" referrerPolicy="no-referrer" /> : initials}</div>
+        <div className="profile-copy">
+          <div className="name">{displayName}</div>
+          <div className="muted">{user.email || "Email not available"} · Free plan</div>
         </div>
       </section>
 
