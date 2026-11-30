@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { Bot, Code2, MessageCircle, PenTool } from "lucide-react";
 import { useEffect, useRef, useState, type ComponentType, type ReactNode, type SVGProps } from "react";
 import { USER_PROFILES, type UserProfile } from "../../lib/profiles";
 import ParticleMark from "./particle-mark/ParticleMark";
@@ -96,8 +97,24 @@ const PRODUCT_ICONS: Record<string, ComponentType<IconProps>> = {
   agents: AgentsIcon,
 };
 
+/* Icons for the primary products, matching the mobile bottom tab bar. */
+const TAB_ICONS: Record<string, ComponentType<{ size?: number; strokeWidth?: number }>> = {
+  chat: MessageCircle,
+  code: Code2,
+  design: PenTool,
+  agents: Bot,
+};
+
 function NavIcon({ name }: { name: string }) {
-  if (name === "code") return <span className="cl-icon" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"><rect x="6" y="8" width="36" height="32" rx="7"/><path d="M6 16h36"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/><circle cx="17" cy="12" r="1.2" fill="currentColor"/><path d="M19 22l-6 6 6 6M29 22l6 6-6 6M26.5 21l-5 14" strokeWidth="3.2"/></svg></span>;
+  const TabIcon = TAB_ICONS[name];
+  if (TabIcon) {
+    return (
+      <span className="cl-icon" aria-hidden="true">
+        <TabIcon strokeWidth={1.8} />
+      </span>
+    );
+  }
+
   if (name === "team") return <span className="cl-icon" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"><circle cx="24" cy="17" r="6" fill="currentColor" fillOpacity=".25"/><path d="M13 39c0-6.5 4.5-11 11-11s11 4.5 11 11z" fill="currentColor" fillOpacity=".25"/><circle cx="9.5" cy="22" r="3.6"/><circle cx="38.5" cy="22" r="3.6"/><path d="M4 37c0-4.5 2.5-7.5 5.5-7.5M44 37c0-4.5-2.5-7.5-5.5-7.5"/></svg></span>;
 
   const ProductIcon = PRODUCT_ICONS[name];
@@ -2107,10 +2124,8 @@ Clyrion AI | Think clearly. Build what matters.`;
           }
         }
 
-        /* Mobile-only product navigation: desktop sidebar remains unchanged. */
+        /* Mobile workspace navigation mirrors the desktop sidebar, including Connected apps and Connected Models. */
         @media(max-width:767px){
-          .cl-app .cl-side-label.cl-recent-toggle[aria-controls="cl-workspace-nav"],
-          .cl-app #cl-workspace-nav{display:none!important}
           .cl-app .cl-main.is-chat-view .cl-conversation{padding-bottom:170px!important}
           .cl-app .cl-main.is-chat-view .cl-composer-inner{padding-bottom:calc(94px + env(safe-area-inset-bottom))!important}
           .cl-app .cl-main:not(.is-chat-view){padding-bottom:calc(82px + env(safe-area-inset-bottom))!important}
@@ -2123,8 +2138,8 @@ Clyrion AI | Think clearly. Build what matters.`;
           }
           html body .cl-app .cl-sidebar{
             position:absolute!important;
-            top:-8px!important;
-            left:-8px!important;
+            top:0!important;
+            left:0!important;
             bottom:auto!important;
             height:100dvh!important;
             z-index:80!important;
@@ -2136,8 +2151,8 @@ Clyrion AI | Think clearly. Build what matters.`;
           }
           html body .cl-app .cl-main{
             position:absolute!important;
-            top:-8px!important;
-            left:-8px!important;
+            top:0!important;
+            left:0!important;
             width:100vw!important;
             max-width:100vw!important;
             height:100dvh!important;
