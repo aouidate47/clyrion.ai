@@ -7,6 +7,7 @@ import { useEffect, useRef, useState, type ComponentType, type ReactNode, type S
 import { USER_PROFILES, type UserProfile } from "../../lib/profiles";
 import ParticleMark from "./particle-mark/ParticleMark";
 import MyAccountCard from "./MyAccountCard";
+import AccountProfileMenu from "./AccountProfileMenu";
 
 type Section = "workspace" | "chat" | "automation" | "models" | "agents" | "code" | "design" | "team";
 type Message = { id?: string; role: "user" | "assistant"; text: string; createdAt?: number };
@@ -394,6 +395,7 @@ export default function ClyrionApp({ section }: { section: Section }) {
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [myAccountOpen, setMyAccountOpen] = useState(false);
+  const [accountInitialTab, setAccountInitialTab] = useState("Profile");
   const [accountPage, setAccountPage] = useState<"settings" | "help" | "admin" | "billing" | "terms & privacy" | null>(null);
   const [conversationMenuOpen, setConversationMenuOpen] = useState(false);
   const [recentConversationsOpen, setRecentConversationsOpen] = useState(false);
@@ -2369,13 +2371,7 @@ Clyrion AI | Think clearly. Build what matters.`;
         </div>}
         <div className="cl-side-bottom">
           <div className="cl-account-wrap">
-            <button type="button" className="cl-profile" aria-label="Open my profile" title="My profile" aria-haspopup="dialog" onClick={() => { setMobileOpen(false); setMyAccountOpen(true); }}>
-              <span className="cl-avatar" aria-hidden="true">U</span>
-              <span>
-                <b>My profile</b>
-                <small>Account settings</small>
-              </span>
-            </button>
+            <AccountProfileMenu onSettings={(tab) => { setAccountInitialTab(tab ?? "Profile"); setMobileOpen(false); setMyAccountOpen(true); }} onAction={(action) => { if (action === "help") setAccountPage("help"); else if (action === "learn-more") setAccountPage("terms & privacy"); else if (action === "apps") { setAccountInitialTab("Connectors"); setMyAccountOpen(true); } else if (action === "api-keys") router.push("/models"); }} />
           </div>
         </div>
       </aside>
@@ -2597,7 +2593,7 @@ Clyrion AI | Think clearly. Build what matters.`;
           </div>
         </div>
       </div>}
-      {myAccountOpen && <MyAccountCard onClose={() => setMyAccountOpen(false)} />}
+      {myAccountOpen && <MyAccountCard initialTab={accountInitialTab} onClose={() => setMyAccountOpen(false)} />}
     </div>
   );
 }
