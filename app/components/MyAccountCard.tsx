@@ -67,6 +67,7 @@ export default function MyAccountPage({ onClose, initialTab = "Profile" }: { onC
   const router = useRouter();
   const pathname = usePathname();
   const closeRef = useRef(onClose);
+  const pathnameRef = useRef(pathname);
   const [email, setEmail] = useState("");
   const [activeTab, setActiveTab] = useState(initialTab);
   const [notice, setNotice] = useState("");
@@ -84,7 +85,7 @@ export default function MyAccountPage({ onClose, initialTab = "Profile" }: { onC
     document.addEventListener("keydown", onKey);
     return () => { document.body.style.overflow = previous; document.removeEventListener("keydown", onKey); };
   }, []);
-  useEffect(() => { closeRef.current(); }, [pathname]);
+  useEffect(() => { if (pathnameRef.current !== pathname) { pathnameRef.current = pathname; closeRef.current(); } }, [pathname]);
 
   const navRow = (r: Row, i: number, arr: Row[]) => (
     <button key={r.label} type="button" role="tab" aria-selected={activeTab === r.label} className={`row ${activeTab === r.label ? "is-active" : ""}`} onClick={() => { setActiveTab(r.label); setNotice(`${r.label} selected`); }} style={i === arr.length - 1 ? { borderBottom: "none" } : undefined}>
@@ -111,10 +112,10 @@ export default function MyAccountPage({ onClose, initialTab = "Profile" }: { onC
           <p className="version">Claude v1.261123.51 (45472006560)</p>
           <div className="sep" />
           {INFO_LINKS.map((l) => (
-            <button key={l.label} className="pop-row"><Icon name={l.icon} /> {l.label}</button>
+            <button type="button" key={l.label} className="pop-row" onClick={() => setNotice(`${l.label} information`)}><Icon name={l.icon} /> {l.label}</button>
           ))}
           <div className="sep" />
-          <button className="pop-row"><Icon name="ext" /> Help and support</button>
+          <button type="button" className="pop-row" onClick={() => setNotice("Help and support") }><Icon name="ext" /> Help and support</button>
         </div>
       )}
 
@@ -182,6 +183,7 @@ export default function MyAccountPage({ onClose, initialTab = "Profile" }: { onC
       </section>
 
       <button type="button" className="card signout" onClick={async () => { try { await signOut(auth); onClose(); router.replace("/login"); } catch (error) { console.error("Sign out failed", error); setNotice("Could not sign out. Try again."); } }}><Icon name="out" /> Sign out</button>
+      {notice && <div className="account-notice" role="status">{notice}</div>}
 
       <style jsx>{`
         .account-overlay { position: fixed; inset: 0; z-index: 2147482000; pointer-events: auto; display: flex; align-items: center; justify-content: center; padding: 28px; background: rgba(0,0,0,.68); backdrop-filter: blur(9px); -webkit-backdrop-filter: blur(9px); }
