@@ -59,7 +59,7 @@ const INFO_LINKS = [
   { label: "Licenses", icon: "file" },
 ];
 
-export default function MyAccountPage() {
+export default function MyAccountPage({ onClose }: { onClose: () => void }) {
   const [haptics, setHaptics] = useState(true);
   const [theme, setTheme] = useState("System");
   const [openLinks, setOpenLinks] = useState("Default browser");
@@ -74,10 +74,12 @@ export default function MyAccountPage() {
   );
 
   return (
+    <div className="account-overlay" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) onClose(); }}>
+      <section className="account-modal" role="dialog" aria-modal="true" aria-labelledby="account-title">
     <main className="screen">
       <header className="top">
-        <button className="round" aria-label="Close"><Icon name="close" /></button>
-        <h1>My account</h1>
+        <button className="round" aria-label="Close account card" onClick={onClose}><Icon name="close" /></button>
+        <h1 id="account-title">My account</h1>
         <button className="round" aria-label="About" onClick={() => setInfoOpen((v) => !v)}>
           <Icon name="info" />
         </button>
@@ -160,11 +162,21 @@ export default function MyAccountPage() {
 
       <button className="card signout"><Icon name="out" /> Sign out</button>
 
-      <style jsx global>{`
-        body { margin: 0; background: #0d0d0d; }
-      `}</style>
       <style jsx>{`
-        .screen { max-width: 440px; margin: 0 auto; padding: 24px 20px 48px; min-height: 100vh; background: #121212; color: #f2f2f2; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; position: relative; }
+        .account-overlay { position: fixed; inset: 0; z-index: 200; display: flex; align-items: center; justify-content: center; padding: 28px; background: rgba(0,0,0,.68); backdrop-filter: blur(9px); -webkit-backdrop-filter: blur(9px); }
+        .account-modal { width: min(820px, 100%); max-height: min(88vh, 900px); overflow: hidden; border: 1px solid rgba(255,255,255,.1); border-radius: 26px; background: #121212; box-shadow: 0 30px 100px rgba(0,0,0,.58); }
+        .screen { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); column-gap: 22px; align-content: start; max-width: none; max-height: min(88vh, 900px); overflow-y: auto; overscroll-behavior: contain; margin: 0; padding: 24px 28px 30px; background: #121212; color: #f2f2f2; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; position: relative; }
+        .top,.profile,.upgrade,.note,.signout,.popover { grid-column: 1 / -1; }
+        .group { align-self: end; }
+        .top { position: sticky; top: -24px; z-index: 8; padding: 2px 0 16px; background: #121212; }
+        .profile,.upgrade { margin-bottom: 2px; }
+        .list { min-width: 0; }
+        .row { min-height: 58px; }
+        .row .label { font-size: 14px; }
+        .note { font-size: 12px; }
+        .signout { margin-top: 8px; }
+        @media (max-width: 700px) { .account-overlay { align-items: flex-end; padding: 10px; } .account-modal { width: 100%; max-height: 94dvh; border-radius: 24px 24px 18px 18px; } .screen { display: block; max-height: 94dvh; padding: 18px 18px max(24px, env(safe-area-inset-bottom)); } .top { top: -18px; margin-bottom: 18px; padding-bottom: 12px; } .group { margin-top: 20px; } .row { min-height: 54px; padding: 15px 0; } .row .label { font-size: 15px; } .account-modal .profile { margin-bottom: 14px; } }
+        @media (prefers-reduced-motion: no-preference) { .account-modal { animation: account-card-in .18s ease-out; } @keyframes account-card-in { from { opacity: 0; transform: translateY(10px) scale(.985); } to { opacity: 1; transform: translateY(0) scale(1); } } }
         .top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 24px; }
         h1 { font-size: 18px; font-weight: 600; margin: 0; }
         .round { width: 44px; height: 44px; border-radius: 50%; border: 1px solid #333; background: #1f1f1f; color: inherit; display: grid; place-items: center; cursor: pointer; }
@@ -197,5 +209,7 @@ export default function MyAccountPage() {
         .pop-row { display: flex; align-items: center; gap: 14px; width: 100%; padding: 12px 16px; background: none; border: 0; color: inherit; font: inherit; font-size: 17px; cursor: pointer; text-align: left; }
       `}</style>
     </main>
+      </section>
+    </div>
   );
 }
