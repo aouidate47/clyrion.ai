@@ -103,7 +103,7 @@ export default function AccountProfileMenu({ onSettings, onAction }: Props) {
           <button className="clyrion-menu-row" role="menuitem" onClick={() => setSubmenu("learn")}><MenuIcon name="learn" /><span>Learn more</span><MenuIcon name="chevron" /></button>
           <div className="clyrion-menu-divider" />
           <button className="clyrion-menu-row" role="menuitem" onClick={() => settings("Billing")}><MenuIcon name="upgrade" /><span>Upgrade plan</span></button>
-          <button className="clyrion-menu-row" role="menuitem" onClick={() => action("apps")}><MenuIcon name="apps" /><span>Get apps and extensions</span></button>
+          <button className="clyrion-menu-row" role="menuitem" onClick={() => action("apps")}><MenuIcon name="apps" /><span>Connect apps</span></button>
           <div className="clyrion-menu-divider" />
           <button className="clyrion-menu-row" role="menuitem" onClick={() => action("api-keys")}><MenuIcon name="key" /><span>Get API keys</span><MenuIcon name="external" /></button>
           <div className="clyrion-menu-divider" />
