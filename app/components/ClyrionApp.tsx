@@ -6,6 +6,7 @@ import { Bot, Code2, MessageCircle, PenTool } from "lucide-react";
 import { useEffect, useRef, useState, type ComponentType, type ReactNode, type SVGProps } from "react";
 import { USER_PROFILES, type UserProfile } from "../../lib/profiles";
 import ParticleMark from "./particle-mark/ParticleMark";
+import MyAccountPage from "../my-account/page";
 
 type Section = "workspace" | "chat" | "automation" | "models" | "agents" | "code" | "design" | "team";
 type Message = { id?: string; role: "user" | "assistant"; text: string; createdAt?: number };
@@ -392,6 +393,7 @@ export default function ClyrionApp({ section }: { section: Section }) {
   const router = useRouter();
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [myAccountOpen, setMyAccountOpen] = useState(false);
   const [accountPage, setAccountPage] = useState<"settings" | "help" | "admin" | "billing" | "terms & privacy" | null>(null);
   const [conversationMenuOpen, setConversationMenuOpen] = useState(false);
   const [recentConversationsOpen, setRecentConversationsOpen] = useState(false);
@@ -2367,13 +2369,13 @@ Clyrion AI | Think clearly. Build what matters.`;
         </div>}
         <div className="cl-side-bottom">
           <div className="cl-account-wrap">
-            <Link href="/my-account" className="cl-profile" aria-label="My profile" title="My profile" onClick={() => setMobileOpen(false)}>
+            <button type="button" className="cl-profile" aria-label="Open my profile" title="My profile" aria-haspopup="dialog" onClick={() => { setMobileOpen(false); setMyAccountOpen(true); }}>
               <span className="cl-avatar" aria-hidden="true">U</span>
               <span>
                 <b>My profile</b>
                 <small>Account settings</small>
               </span>
-            </Link>
+            </button>
           </div>
         </div>
       </aside>
@@ -2595,6 +2597,7 @@ Clyrion AI | Think clearly. Build what matters.`;
           </div>
         </div>
       </div>}
+      {myAccountOpen && <MyAccountPage onClose={() => setMyAccountOpen(false)} />}
     </div>
   );
 }
