@@ -107,24 +107,24 @@ export default function LoginPage() {
   const socialBtn = "flex h-10 w-full items-center justify-center gap-3 rounded-[10px] bg-[#333333] text-[16px] text-[#F1F1F1] transition hover:bg-[#3B3B3B] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70";
 
   return (
-    <main className="min-h-screen bg-[#111111] px-[27px] pb-12 pt-[72px] text-[#F1F1F1]">
-      <div className="mx-auto w-full max-w-[720px]">
-        <header className="flex items-center gap-2 pl-[9px]">
+    <main className="flex min-h-dvh w-full flex-col items-center overflow-x-hidden overflow-y-auto bg-[#111111] px-4 pt-[calc(env(safe-area-inset-top)+16px)] pb-[calc(env(safe-area-inset-bottom)+24px)] text-[#F1F1F1]">
+      <div className="mx-auto flex w-full max-w-[720px] flex-1 flex-col">
+        <header className="flex shrink-0 items-center gap-2 pl-[9px]">
           <img src="/clyrion-mark-red.svg" alt="" aria-hidden="true" className="h-7 w-7 object-contain" />
           <span className="font-serif text-[29px] font-semibold leading-none tracking-tight text-white">Clyrion</span>
         </header>
 
-        <div className="mt-[92px] text-center">
-          <h1 className="mx-auto max-w-[680px] font-serif text-[56px] font-normal leading-[1.08] tracking-[-0.045em] text-[#F1F1F1] sm:text-[68px]">
+        <div className="mt-[clamp(24px,5.5dvh,56px)] text-center">
+          <h1 className="mx-auto max-w-[680px] font-serif text-[clamp(36px,8vw,56px)] font-normal leading-[1.08] tracking-[-0.045em] text-[#F1F1F1] sm:text-[clamp(48px,7vw,68px)]">
             Ideas deserve more<span className="text-[#B41F1F]">.</span>
           </h1>
-          <p className="mt-5 font-serif text-[18px] leading-snug text-[#E7E7E7] sm:text-[21px]">
+          <p className="mt-3 font-serif text-[16px] leading-snug text-[#E7E7E7] sm:mt-4 sm:text-[21px]">
             Bring your models, tools, and ideas together in one workspace.
           </p>
         </div>
 
-        <section className="mt-[34px] rounded-[36px] border border-white/[0.055] px-[30px] py-[30px] sm:mt-[38px] sm:px-10 sm:py-10">
-          <div className="space-y-[13px]">
+        <section className="mt-6 w-full rounded-[32px] border border-white/[0.055] px-5 py-5 sm:mt-8 sm:rounded-[36px] sm:px-10 sm:py-8">
+          <div className="space-y-2.5">
             <button type="button" onClick={() => setNotice("Google sign-in is not connected yet.")} className={socialBtn}>
               <GoogleIcon />
               Continue with Google
@@ -135,9 +135,9 @@ export default function LoginPage() {
             </button>
           </div>
 
-          <p className="my-[13px] text-center text-[12px] text-[#A5A5A5]">OR</p>
+          <p className="my-2.5 text-center text-[12px] text-[#A5A5A5]">OR</p>
 
-          <form onSubmit={handleSubmit} className="space-y-[17px]">
+          <form onSubmit={handleSubmit} className="space-y-3">
             <input
               type="email"
               required
@@ -145,7 +145,7 @@ export default function LoginPage() {
               onChange={(event) => setEmail(event.target.value)}
               placeholder="Enter your email"
               autoComplete="email"
-              className="h-10 w-full rounded-[10px] border border-transparent bg-[#1F1F1F] px-4 text-[16px] text-white placeholder:text-[#A0A0A0] focus:border-white/40 focus:outline-none focus:ring-2 focus:ring-white/15"
+              className="h-10 w-full min-w-0 rounded-[10px] border border-transparent bg-[#1F1F1F] px-4 text-[16px] text-white placeholder:text-[#A0A0A0] focus:border-white/40 focus:outline-none focus:ring-2 focus:ring-white/15"
             />
             <input
               type="password"
@@ -155,7 +155,7 @@ export default function LoginPage() {
               onChange={(event) => setPassword(event.target.value)}
               placeholder="Password"
               autoComplete={isSignUp ? "new-password" : "current-password"}
-              className="h-10 w-full rounded-[10px] border border-transparent bg-[#1F1F1F] px-4 text-[16px] text-white placeholder:text-[#A0A0A0] focus:border-white/40 focus:outline-none focus:ring-2 focus:ring-white/15"
+              className="h-10 w-full min-w-0 rounded-[10px] border border-transparent bg-[#1F1F1F] px-4 text-[16px] text-white placeholder:text-[#A0A0A0] focus:border-white/40 focus:outline-none focus:ring-2 focus:ring-white/15"
             />
             <button
               type="submit"
@@ -166,7 +166,7 @@ export default function LoginPage() {
             </button>
           </form>
 
-          <p className="mt-4 text-center text-[13px] text-[#A5A5A5]">
+          <p className="mt-3 text-center text-[13px] text-[#A5A5A5]">
             {isSignUp ? "Already have an account? " : "New to Clyrion? "}
             <button
               type="button"
@@ -180,9 +180,9 @@ export default function LoginPage() {
             </button>
           </p>
 
-          {notice && <p role="status" className="mt-4 rounded-xl border border-white/10 bg-white/[0.04] px-4 py-3 text-sm text-white/80">{notice}</p>}
+          {notice && <p role="status" className="mt-3 rounded-xl border border-white/10 bg-white/[0.04] px-4 py-3 text-sm text-white/80">{notice}</p>}
 
-          <p className="mt-[13px] text-center text-[12px] leading-relaxed text-[#999999]">
+          <p className="mt-3 text-center text-[12px] leading-relaxed text-[#999999]">
             By continuing, you acknowledge Clyrion&rsquo;s{" "}
             <Link href="/privacy" className="text-[#69A9F5] underline underline-offset-4 hover:text-[#8ABCF8]">Privacy Policy</Link>.
           </p>
