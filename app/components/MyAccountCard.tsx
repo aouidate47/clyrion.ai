@@ -90,6 +90,23 @@ export default function MyAccountPage({ onClose, initialTab = "Profile" }: { onC
   useEffect(() => { closeRef.current = onClose; }, [onClose]);
   useEffect(() => onAuthStateChanged(auth, user => setEmail(user?.email ?? "")), []);
   useEffect(() => {
+    const saved = window.localStorage.getItem("clyrion-theme");
+    if (saved === "light") setTheme("Light");
+    else if (saved === "dark") setTheme("Dark");
+    else setTheme("System");
+  }, []);
+  const changeTheme = (choice: string) => {
+    setTheme(choice);
+    const value = choice.toLowerCase();
+    window.localStorage.setItem("clyrion-theme", value);
+    const effective = value === "system"
+      ? (window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark")
+      : value;
+    document.documentElement.dataset.theme = effective;
+    document.documentElement.style.colorScheme = effective;
+    window.dispatchEvent(new CustomEvent("clyrion-theme-change", { detail: value }));
+  };
+  useEffect(() => {
     const previous = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     const onKey = (event: KeyboardEvent) => { if (event.key === "Escape") closeRef.current(); };
@@ -124,7 +141,7 @@ export default function MyAccountPage({ onClose, initialTab = "Profile" }: { onC
 
       {infoOpen && (
         <div className="popover" role="menu">
-          <p className="version">Claude v1.261123.51 (45472006560)</p>
+          <p className="version">Clyrion workspace</p>
           <div className="sep" />
           {INFO_LINKS.map((l) => (
             <button type="button" key={l.label} className="pop-row" onClick={() => setNotice(`${l.label} information`)}><Icon name={l.icon} /> {l.label}</button>
@@ -146,7 +163,7 @@ export default function MyAccountPage({ onClose, initialTab = "Profile" }: { onC
           </div>
           <div className="account-nav-section account-preferences">
             <div className="account-nav-heading">Preferences</div>
-            <label className="account-pref-row"><span>Theme</span><span className="select"><select value={theme} onChange={(e) => setTheme(e.target.value)} aria-label="Theme"><option>System</option><option>Light</option><option>Dark</option></select><Icon name="select" size={18} /></span></label>
+            <label className="account-pref-row"><span>Theme</span><span className="select"><select value={theme} onChange={(e) => changeTheme(e.target.value)} aria-label="Theme"><option>System</option><option>Light</option><option>Dark</option></select><Icon name="select" size={18} /></span></label>
             <div className="account-pref-row"><span>Haptic feedback</span><button type="button" role="switch" aria-checked={haptics} aria-label="Haptic feedback" className={`switch ${haptics ? "on" : ""}`} onClick={() => setHaptics(v => !v)}><span /></button></div>
           </div>
         </nav>

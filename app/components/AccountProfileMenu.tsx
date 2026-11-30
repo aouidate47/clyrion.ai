@@ -114,7 +114,6 @@ export default function AccountProfileMenu({ onSettings, onAction }: Props) {
         </> : <>
           {email && <div className="clyrion-menu-email" title={email}>{email}</div>}
           <button className="clyrion-menu-row" role="menuitem" onClick={() => settings("Profile")}><MenuIcon name="settings" /><span>Settings</span></button>
-          <button className="clyrion-menu-row" role="menuitem" onClick={() => setSubmenu("language")}><MenuIcon name="language" /><span>Language</span><small>{language}</small><MenuIcon name="chevron" /></button>
           <button className="clyrion-menu-row" role="menuitem" onClick={() => action("help")}><MenuIcon name="help" /><span>Get help</span></button>
           <button className="clyrion-menu-row" role="menuitem" onClick={() => setSubmenu("learn")}><MenuIcon name="learn" /><span>Learn more</span><MenuIcon name="chevron" /></button>
           <div className="clyrion-menu-divider" />

@@ -213,7 +213,7 @@ export default function CodeWorkspace() {
     if (!q) return [];
     return files.flatMap((f) => [
       ...(f.name.toLowerCase().includes(q) ? [{ file: f.name, line: 1, text: `File name: ${f.name}` }] : []),
-      ...f.content.split("\\n").flatMap((text, i) => (text.toLowerCase().includes(q) ? [{ file: f.name, line: i + 1, text: text.trim() }] : [])),
+      ...f.content.split("\n").flatMap((text, i) => (text.toLowerCase().includes(q) ? [{ file: f.name, line: i + 1, text: text.trim() }] : [])),
     ]).slice(0, 40);
   }, [files, query]);
 
@@ -415,7 +415,7 @@ export default function CodeWorkspace() {
       <header className="cc-top">
         <div className="cc-top-l">
           <Link href="/workspace" className="cc-logo" title="Back to Clyrion workspace"><img src="/clyrion-mark-red.svg" alt="Clyrion" /></Link>
-          <span className="cc-proj">Cly code</span>
+          <span className="cc-proj">Cly Code</span>
           <span className="cc-branch"><GitBranch size={13} />main{changed.length > 0 && "*"}</span>
         </div>
         <button className="cc-cmd" onClick={() => { setPalette(true); setPaletteQ(""); }}><Search size={14} />Search files or run a command<span className="cc-pipe" aria-hidden="true">|</span></button>
@@ -590,7 +590,6 @@ export default function CodeWorkspace() {
       )}
 
       <style jsx global>{`
-        html,body{margin:0;background:#181818}
         .cc{--ink:#181818;--p1:#202020;--p2:#262626;--ln:#ffffff14;--tx:#f7faf5;--mu:#a0a0a0;--red:#555555;--co:#b8b8b8;--mono:Consolas,"Courier New",monospace;--serif:var(--font-lora,Lora),Georgia,serif;position:relative;inset:auto;flex:1 1 0;width:100%;height:100%;min-width:0;min-height:0;display:grid;grid-template-rows:46px minmax(0,1fr) 26px;background:var(--ink);color:var(--tx);font:13px/1.45 ui-sans-serif,system-ui,sans-serif}
         .cc *{box-sizing:border-box}.cc button,.cc input,.cc textarea,.cc select{font:inherit;color:inherit}.cc button{cursor:pointer;background:none;border:0}
         .cc button:focus-visible,.cc input:focus-visible,.cc select:focus-visible,.cc a:focus-visible{outline:2px solid var(--co);outline-offset:-2px}

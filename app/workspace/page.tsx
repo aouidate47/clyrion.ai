@@ -1,12 +1,5 @@
-"use client";
-
-import AuthGuard from "../components/AuthGuard";
-import ClyrionApp from "../components/ClyrionApp";
+import { redirect } from "next/navigation";
 
 export default function WorkspacePage() {
-  return (
-    <AuthGuard>
-      <ClyrionApp section="workspace" />
-    </AuthGuard>
-  );
+  redirect("/chat");
 }

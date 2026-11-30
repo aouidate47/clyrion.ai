@@ -148,7 +148,7 @@ function NavIcon({ name }: { name: string }) {
 /* -------------------------------------------------------------------------- */
 
 const navigation: { id: Section; label: string; icon: string; href: string }[] = [
-  { id: "workspace",  label: "Cly Chat",         icon: "chat",       href: "/workspace" },
+  { id: "workspace",  label: "Cly Chat",         icon: "chat",       href: "/chat" },
   { id: "code",       label: "Cly Code",         icon: "code",       href: "/code" },
   { id: "design",     label: "Cly Design",       icon: "design",     href: "/design" },
   { id: "agents",     label: "Cly Agents",       icon: "agents",     href: "/agents" },
@@ -254,7 +254,7 @@ const sectionData = {
   },
   design: {
     eyebrow: "CLY DESIGN",
-    title: "CLY Design",
+    title: "Cly Design",
     description: "Create and refine editable designs with AI. CLY Design is planned to render real HTML and CSS artboards rather than flat images.",
     cards: [
       ["Social content", "Create posts, covers and campaign visuals.", "DESIGN"],
@@ -357,14 +357,7 @@ function AssistantActions({ text }: { text: string }) {
     setSpeaking(true);
     speech.speak(utterance);
   };
-  const getBrandedShareText = (content: string) =>
-    `Shared from Clyrion AI Workspace
-Explore Clyrion: https://clyrion.ai
-
-${content}
-
-—
-Clyrion AI | Think clearly. Build what matters.`;
+  const getBrandedShareText = (content: string) => content;
 
   const copyMessage = async () => {
     const brandedText = getBrandedShareText(text);
@@ -414,7 +407,6 @@ export default function ClyrionApp({ section, children }: { section: Section; ch
   const [conversationSearchOpen, setConversationSearchOpen] = useState(false);
   const [conversationSearch, setConversationSearch] = useState("");
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
-  const [isPinned, setIsPinned] = useState(false);
   const [draft, setDraft] = useState("");
   const [callDraft, setCallDraft] = useState("");
   const [callSettingsOpen, setCallSettingsOpen] = useState(false);
@@ -426,6 +418,8 @@ export default function ClyrionApp({ section, children }: { section: Section; ch
   const cameraInputRef = useRef<HTMLInputElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const conversationRef = useRef<HTMLElement>(null);
+  const hasAutoScrolledRef = useRef(false);
+  const stickToBottomRef = useRef(true);
   const [messages, setMessages] = useState<Message[]>([]);
   const [openUserMessageMenu, setOpenUserMessageMenu] = useState<number | null>(null);
   const [pressedUserMessageIndex, setPressedUserMessageIndex] = useState<number | null>(null);
@@ -695,41 +689,6 @@ export default function ClyrionApp({ section, children }: { section: Section; ch
 
       const modifier = event.ctrlKey || event.metaKey;
       if (!modifier || event.altKey) return;
-      const key = event.key.toLowerCase();
-
-      if (key === "n") {
-        event.preventDefault();
-        startNewChat();
-        setConversationMenuOpen(false);
-        setMobileOpen(false);
-        return;
-      }
-
-      if (key === "u") {
-        event.preventDefault();
-        setAttachmentMenuOpen(false);
-        fileInputRef.current?.click();
-        return;
-      }
-
-      if (key === "b") {
-        event.preventDefault();
-        if (window.matchMedia("(max-width: 767px)").matches) setMobileOpen((open) => !open);
-        else setCollapsed((value) => !value);
-        return;
-      }
-
-      if (key === "f" && (section === "workspace" || section === "chat")) {
-        event.preventDefault();
-        setConversationMenuOpen(true);
-        setConversationSearchOpen(true);
-        return;
-      }
-
-      if (key === "/") {
-        event.preventDefault();
-        setShortcutsOpen((open) => !open);
-      }
     };
 
     document.addEventListener("keydown", handleShortcut);
@@ -739,8 +698,11 @@ export default function ClyrionApp({ section, children }: { section: Section; ch
   useEffect(() => {
     const conversation = conversationRef.current;
     if (!conversation) return;
-    conversation.scrollTo({ top: conversation.scrollHeight, behavior: "smooth" });
-    setShowScrollToBottom(false);
+    if (!hasAutoScrolledRef.current || stickToBottomRef.current) {
+      conversation.scrollTo({ top: conversation.scrollHeight, behavior: hasAutoScrolledRef.current ? "smooth" : "auto" });
+      setShowScrollToBottom(false);
+    }
+    hasAutoScrolledRef.current = true;
   }, [messages]);
 
   const handleConversationScroll = () => {
@@ -748,6 +710,7 @@ export default function ClyrionApp({ section, children }: { section: Section; ch
     if (!conversation) return;
     const distanceFromBottom =
       conversation.scrollHeight - conversation.scrollTop - conversation.clientHeight;
+    stickToBottomRef.current = distanceFromBottom < 140;
     const hasScrollableHistory = conversation.scrollHeight > conversation.clientHeight + 160;
     setShowScrollToBottom(hasScrollableHistory && distanceFromBottom > 140);
   };
@@ -816,6 +779,7 @@ export default function ClyrionApp({ section, children }: { section: Section; ch
     const value = editingDraft.trim();
     const original = index === null ? null : messages[index];
     if (index === null || !original || original.role !== "user" || !value || isSendingRef.current) return;
+    if (messages.length > index + 1 && !window.confirm("Editing this message will remove every message after it. Continue?")) return;
 
     isSendingRef.current = true;
     setIsSending(true);
@@ -873,20 +837,15 @@ export default function ClyrionApp({ section, children }: { section: Section; ch
     }
   };
   const shareUserPrompt = async (text: string) => {
-    const brandedText = `Shared from Clyrion AI Workspace
-Explore Clyrion: https://clyrion.ai
-
-${text}
-
-—
-Clyrion AI | Think clearly. Build what matters.`;
+    const brandedText = text;
     try {
       if (navigator.share) await navigator.share({ title: "Prompt from Clyrion AI Workspace", text: brandedText, url: "https://clyrion.ai" });
-      else { await navigator.clipboard.writeText(brandedText); setNotice("Branded prompt copied to clipboard."); }
+      else { await navigator.clipboard.writeText(brandedText); setNotice("Prompt copied to clipboard."); }
     } catch (error) { if (error instanceof Error && error.name !== "AbortError") setNotice("Could not share this prompt."); }
     setOpenUserMessageMenu(null);
   };
   const deleteUserPrompt = (index: number) => {
+    if (!window.confirm("Delete this message? This cannot be undone.")) return;
     setMessages((current) => current.filter((_, messageIndex) => messageIndex !== index));
     setOpenUserMessageMenu(null);
   };
@@ -916,18 +875,12 @@ Clyrion AI | Think clearly. Build what matters.`;
 
   const shareConversation = async () => {
     const conversationText = messages.map((message) => `${message.role === "user" ? "You" : "Clyrion"}: ${message.text}`).join("\n\n");
-    const brandedText = `This conversation was created in Clyrion AI Workspace.
-Explore Clyrion: https://clyrion.ai
-
-${conversationText || "Start a conversation with Clyrion."}
-
-—
-Clyrion AI | Think clearly. Build what matters.`;
+    const brandedText = conversationText || "Start a conversation with Clyrion.";
     try {
       if (navigator.share) await navigator.share({ title: "A conversation from Clyrion AI Workspace", text: brandedText, url: "https://clyrion.ai" });
       else if (navigator.clipboard?.writeText) {
         await navigator.clipboard.writeText(brandedText);
-        setNotice("Branded conversation copied to clipboard.");
+        setNotice("Conversation copied to clipboard.");
       } else setNotice("Sharing is not supported in this browser.");
     } catch (error) {
       if (error instanceof Error && error.name !== "AbortError") setNotice("Could not share this conversation.");
@@ -949,13 +902,14 @@ Clyrion AI | Think clearly. Build what matters.`;
   };
 
   const deleteConversation = () => {
+    if (messages.length && !window.confirm("Delete this conversation? This cannot be undone.")) return;
     startNewChat();
-    setIsPinned(false);
     setNotice("Conversation deleted.");
     setConversationMenuOpen(false);
   };
 
   const openDemoConversation = (conversation: DemoConversation) => {
+    if (messages.length && conversation.sessionId !== sessionId && !window.confirm("Open this conversation? Your current conversation will be replaced on this screen.")) return;
     const now = Date.now();
     const loadedMessages: Message[] = conversation.messages.map((message, index) => ({
       ...message,
@@ -981,6 +935,11 @@ Clyrion AI | Think clearly. Build what matters.`;
     setDraft("");
     setNotice("");
     setIsSending(false);
+  };
+
+  const requestNewChat = () => {
+    if (messages.length && !window.confirm("Start a new chat? The current conversation will be cleared from this screen.")) return;
+    startNewChat();
   };
 
   const startVoiceRecognition = (baseDraft: string) => {
@@ -1392,6 +1351,7 @@ Clyrion AI | Think clearly. Build what matters.`;
     // leave the composer permanently stuck.
     isSendingRef.current = true;
     setIsSending(true);
+    stickToBottomRef.current = true;
 
     try {
       const activeSessionId =
@@ -1439,8 +1399,6 @@ Clyrion AI | Think clearly. Build what matters.`;
   return (
     <div className={`cl-app ${collapsed ? "is-collapsed" : ""} ${mobileOpen ? "mobile-open" : ""}`}>
       <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=Almarai:wght@400;700;800&family=DM+Sans:wght@400;500;600&family=Lora:wght@500;600&display=swap');
-
         /* Tokens shared with the home-page 3D dashboard */
         .cl-app{--bg:#212121;--side:#171717;--panel:#2a2a2a;--line:rgba(255,255,255,.07);--text:#F1F1F1;--red:#B41F1F;--red2:#E45B55;--blush:#F2C7BD;position:fixed;top:var(--cl-viewport-top,0px);right:0;bottom:auto;left:0;display:flex;gap:12px;width:100%;height:var(--cl-viewport-height,100dvh);min-height:0;overflow:hidden;overscroll-behavior:none;padding:12px;background:#000000;color:var(--text);font-family:"DM Sans","Almarai",system-ui,sans-serif;font-size:14px}
         .cl-app *{box-sizing:border-box}
@@ -1592,10 +1550,13 @@ Clyrion AI | Think clearly. Build what matters.`;
         .cl-suggestions button{min-height:54px;padding:10px 14px;border:1px solid rgba(255,255,255,.08);border-radius:12px;background:rgba(255,255,255,.03);color:rgba(255,255,255,.7);text-align:left;font-size:13px;line-height:1.45;transition:border-color .15s,background .15s}
         .cl-suggestions button:hover{border-color:rgba(228,91,85,.5);background:rgba(255,255,255,.05);color:#fff}
         .cl-suggestions button span{float:right;color:var(--red2)}
+        .cl-empty-suggestions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;width:min(100%,560px);margin-top:25px}
+        .cl-empty-suggestions button{min-height:48px;padding:10px 14px;border:1px solid rgba(255,255,255,.08);border-radius:12px;background:rgba(255,255,255,.03);color:rgba(255,255,255,.72);text-align:left;font-size:13px;line-height:1.45;transition:border-color .15s,background .15s}
+        .cl-empty-suggestions button:hover{border-color:rgba(228,91,85,.5);background:rgba(255,255,255,.05);color:#fff}
         .cl-message{max-width:86%;margin:0 0 20px;padding:13px 16px;border-radius:15px;font-family:"Lora","Almarai",Georgia,serif;font-size:16px;line-height:1.75;white-space:pre-wrap}
         .cl-message.user{align-self:flex-end;background:var(--red);color:#fff;border:1px solid rgba(255,255,255,.12);border-radius:22px}
         .cl-user-message-wrap{position:relative;align-self:flex-end;max-width:86%;transition:transform .18s cubic-bezier(.2,.8,.2,1),filter .18s}.cl-user-message-wrap.is-editing{z-index:12}
-        .cl-user-message-wrap .cl-message.user{max-width:100%;margin:0;cursor:context-menu;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;touch-action:pan-y;transition:transform .18s cubic-bezier(.2,.8,.2,1),box-shadow .18s,filter .18s}
+        .cl-user-message-wrap .cl-message.user{max-width:100%;margin:0;cursor:context-menu;touch-action:pan-y;transition:transform .18s cubic-bezier(.2,.8,.2,1),box-shadow .18s,filter .18s}
         .cl-inline-edit-textarea{display:block;width:100%;min-width:0;box-sizing:border-box;resize:none;overflow:hidden;outline:none;font:inherit;line-height:inherit;white-space:pre-wrap;overflow-wrap:anywhere;border-color:rgba(255,255,255,.2);-webkit-user-select:text;user-select:text;cursor:text}
         .cl-inline-edit-textarea:focus{box-shadow:0 0 0 1px rgba(255,255,255,.16)}
         @media(max-width:767px){.cl-inline-edit-textarea{font-size:16px!important;line-height:1.7!important}.cl-main input,.cl-main textarea,.cl-main select{font-size:16px!important}}
@@ -1612,10 +1573,10 @@ Clyrion AI | Think clearly. Build what matters.`;
         .cl-message-actions{display:flex;align-items:center;gap:5px;margin-top:10px;padding-top:2px;font-family:"DM Sans",system-ui,sans-serif}
         .cl-message-actions button{width:29px;height:29px;display:grid;place-items:center;padding:0;border:0;border-radius:0;background:transparent;color:rgba(255,255,255,.42);box-shadow:none;outline:none;-webkit-tap-highlight-color:transparent;cursor:pointer;transition:color .16s}
         .cl-message-actions button:hover,.cl-message-actions button:active{color:rgba(255,255,255,.92);background:transparent;border:0;box-shadow:none}
-        .cl-message-actions button:focus,.cl-message-actions button:focus-visible{outline:none;box-shadow:none}
+        .cl-message-actions button:focus-visible{outline:2px solid rgba(255,255,255,.55);outline-offset:2px;box-shadow:none}
         .cl-message-actions button.is-selected{color:var(--red2);background:transparent;border:0;box-shadow:none}
         .cl-message-actions svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-        @media(min-width:768px){.cl-message-actions{display:none}}
+        @media(min-width:768px){.cl-message-actions{display:flex}}
         @media(max-width:767px){.cl-message-actions{gap:3px;margin-top:8px}.cl-message-actions button{width:30px;height:30px}}
         .cl-thinking-status{align-self:flex-start;display:flex;align-items:center;gap:9px;margin:0 0 20px;padding:3px 0;color:rgba(255,255,255,.48);font:12px/1.5 "DM Sans",system-ui,sans-serif;letter-spacing:.01em;animation:cl-status-in .22s ease-out}
         .cl-thinking-particle-mark{width:30px;height:30px;flex:none;display:block;overflow:hidden}.cl-thinking-particle-mark canvas{display:block;width:100%;height:100%}
@@ -1656,6 +1617,8 @@ Clyrion AI | Think clearly. Build what matters.`;
         .cl-attachment-menu{position:absolute;left:0;bottom:calc(100% + 12px);z-index:150;width:190px;padding:6px;border:1px solid rgba(255,255,255,.12);border-radius:14px;background:rgba(35,35,35,.97);box-shadow:0 14px 40px rgba(0,0,0,.4);-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px);display:flex;flex-direction:column;gap:2px}
         .cl-attachment-menu button{display:flex;align-items:center;gap:11px;width:100%;min-height:42px;padding:0 10px;border:0;border-radius:9px;background:transparent;color:rgba(255,255,255,.88);font-size:13px;text-align:left;cursor:pointer}
         .cl-attachment-menu button:hover{background:rgba(255,255,255,.08);color:#fff}
+        .cl-attachment-menu button:disabled{opacity:.45;cursor:not-allowed}
+        .cl-attachment-menu button:disabled:hover{background:transparent;color:rgba(255,255,255,.88)}
         .cl-attachment-menu svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
         .cl-tool{height:28px;padding:0 8px;border:0;border-radius:8px;background:transparent;color:rgba(255,255,255,.45);font-size:12px}
         .cl-tool:hover{background:rgba(255,255,255,.06);color:rgba(255,255,255,.85)}
@@ -1877,8 +1840,9 @@ Clyrion AI | Think clearly. Build what matters.`;
         </style>
 
       <style jsx global>{`
-/* Device-driven warm cream light theme */
-        @media (prefers-color-scheme: light) {
+/* Device-driven warm cream light theme (explicit light only, so an explicit
+   dark choice always wins over the operating-system preference). */
+        html[data-theme="light"] {
           .cl-app{
             color-scheme:light;
             --bg:#F5EFE4;--side:#F5EFE4;--panel:#FBF7EF;--line:rgba(74,52,31,.13);
@@ -2164,13 +2128,13 @@ Clyrion AI | Think clearly. Build what matters.`;
           }
           .cl-app .cl-empty-logo{width:108px!important;height:108px!important;animation:cl-star-float 7s ease-in-out infinite}
           .cl-app .cl-empty-suggestions{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;width:100%;max-width:560px;margin-top:20px}
-          .cl-app .cl-empty-suggestions a{
+          .cl-app .cl-empty-suggestions a,.cl-app .cl-empty-suggestions button{
             display:inline-flex;align-items:center;justify-content:center;min-height:38px;padding:0 14px;
             border:1px solid rgba(74,52,31,.18);border-radius:999px;background:rgba(255,255,255,.48);
             color:#514234;text-decoration:none;font-size:12px;font-weight:500;white-space:nowrap;
-            box-shadow:inset 0 1px 0 rgba(255,255,255,.75);
+            box-shadow:inset 0 1px 0 rgba(255,255,255,.75);cursor:pointer;
           }
-          .cl-app .cl-empty-suggestions a:active{background:#EDE3D4}
+          .cl-app .cl-empty-suggestions a:active,.cl-app .cl-empty-suggestions button:active{background:#EDE3D4}
           .cl-app .cl-recent-empty{padding:4px 10px 10px;color:rgba(48,39,31,.48);font-size:12px}
         }
         @keyframes cl-star-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
@@ -2360,7 +2324,7 @@ Clyrion AI | Think clearly. Build what matters.`;
             </>
           )}
         </div>
-        <button type="button" className="cl-new" onClick={startNewChat} aria-label="New chat" title="New chat"><span className="cl-plus">＋</span><span>New chat</span></button>
+        <button type="button" className="cl-new" onClick={requestNewChat} aria-label="New chat" title="New chat"><span className="cl-plus">＋</span><span>New chat</span></button>
         <button type="button" className="cl-side-label cl-recent-toggle" onClick={() => setWorkspaceNavOpen((open) => !open)} aria-expanded={workspaceNavOpen} aria-controls="cl-workspace-nav">
           <span>MY WORKSPACE</span>
           <svg viewBox="0 0 16 16" aria-hidden="true" className={workspaceNavOpen ? "is-open" : ""}><path d="m5.5 3.5 4.5 4.5-4.5 4.5" /></svg>
@@ -2403,12 +2367,13 @@ Clyrion AI | Think clearly. Build what matters.`;
         <header className="cl-topbar">
           <div className="cl-top-left">
             {!mobileOpen && <button type="button" className="cl-mobile-toggle" onClick={(event) => { event.stopPropagation(); setMobileOpen(true); setCollapsed(false); }} aria-label="Open sidebar" title="Open sidebar"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3.5" y="4" width="17" height="16" rx="2"/><path d="M9 4v16M13 8h4M13 12h4M13 16h4"/></svg></button>}
+            {!isChatView && <span className="cl-breadcrumb">{navigation.find((item) => item.id === section)?.label}</span>}
           </div>
           <div className="cl-top-right">
             {isChatView && (
               <div className="cl-chat-menu-wrap" ref={conversationMenuRef}>
                 <div className="cl-mobile-chat-actions">
-                  <button type="button" className="cl-chat-action" onClick={startNewChat} aria-label="New conversation" title="New conversation">
+                  <button type="button" className="cl-chat-action" onClick={requestNewChat} aria-label="New conversation" title="New conversation">
                     <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 20h4l11-11a2.1 2.1 0 0 0-4-4L4 16v4Z"/><path d="m13.5 6.5 4 4"/></svg>
                   </button>
                   <button type="button" className="cl-chat-action" onClick={() => setConversationMenuOpen((open) => !open)} aria-label="Conversation options" title="More options" aria-expanded={conversationMenuOpen}>
@@ -2440,11 +2405,8 @@ Clyrion AI | Think clearly. Build what matters.`;
                     )}
                     <div className="cl-menu-separator" />
                     <button type="button" role="menuitem" onClick={shareConversation}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V3m0 0L7.5 7.5M12 3l4.5 4.5"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>Share</button>
-                    <button type="button" role="menuitem" onClick={() => { setIsPinned((value) => !value); setConversationMenuOpen(false); setNotice(isPinned ? "Conversation unpinned." : "Conversation pinned."); }}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 3 8 0-1 6 3 3v2H6v-2l3-3-1-6Z"/><path d="M12 14v7"/></svg>Pin conversation{isPinned && <span className="cl-menu-check">Pinned</span>}</button>
-                    <button type="button" role="menuitem" onClick={() => { setConversationMenuOpen(false); setNotice("Add to workspace will be available when workspace collections are enabled."); }}><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M12 8v8M8 12h8"/></svg>Add to workspace</button>
                     <button type="button" role="menuitem" onClick={archiveConversation}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h18v13H3zM2 4h20v3H2z"/><path d="M9 11h6"/></svg>Archive</button>
                     <div className="cl-menu-separator" />
-                    <button type="button" role="menuitem" onClick={() => { setConversationMenuOpen(false); setNotice("Team sharing will be available when team workspaces are enabled."); }}><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.3"/><path d="M3 20v-1.5A5.5 5.5 0 0 1 8.5 13h1A5.5 5.5 0 0 1 15 18.5V20zM15.5 14a4.5 4.5 0 0 1 5.5 4.4V20h-4"/></svg>Share with team</button>
                     <button type="button" role="menuitem" className="danger" onClick={deleteConversation}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 3h4l1 4H9l1-4ZM6 7l1 14h10l1-14"/><path d="M10 11v6m4-6v6"/></svg>Delete</button>
                   </div>
                 )}
@@ -2462,15 +2424,18 @@ Clyrion AI | Think clearly. Build what matters.`;
                   <img className="cl-empty-logo" src="/clyrion-mark-red.svg" alt="Clyrion" />
                   <h1 className="cl-empty-title">{greeting}</h1>
                   <nav className="cl-empty-suggestions" aria-label="Get started">
+                    {["Help me plan a project", "Summarize a document", "Write a product brief", "Explain a concept simply"].map((suggestion) => (
+                      <button key={suggestion} type="button" onClick={() => void sendMessage(suggestion)}>{suggestion}</button>
+                    ))}
                   </nav>
                 </div>
               ) : messages.map((message, index) => message.role === "assistant" ? <div key={message.id || index} data-message-index={index} className="cl-message assistant"><AssistantMessage text={message.text} /><AssistantActions text={message.text} /></div> : <div key={message.id || index} data-message-index={index} className={`cl-user-message-wrap${pressedUserMessageIndex === index ? " is-pressed" : ""}${openUserMessageMenu === index ? " is-menu-open" : ""}${editingMessageIndex === index ? " is-editing" : ""}`}>
-                {editingMessageIndex === index ? <textarea className="cl-message user cl-inline-edit-textarea" aria-label="Edit your message" autoFocus rows={Math.max(1, editingDraft.split("\\n").length)} value={editingDraft} onChange={(event) => { setEditingDraft(event.target.value); const target = event.currentTarget; target.style.height = "auto"; target.style.height = `${target.scrollHeight}px`; }} onKeyDown={(event) => { if (event.key === "Enter" && !event.shiftKey) { event.preventDefault(); void saveEditedUserPrompt(); } if (event.key === "Escape") cancelEditUserPrompt(); }} /> : <div className="cl-message user" onPointerDown={(event) => { if (editingMessageIndex !== index && (event.pointerType !== "mouse" || event.button === 0)) startUserMessagePress(index); }} onPointerUp={endUserMessagePress} onPointerCancel={endUserMessagePress} onContextMenu={(event) => { event.preventDefault(); endUserMessagePress(); setPressedUserMessageIndex(index); setOpenUserMessageMenu(index); }}>{message.text}</div>}
+                {editingMessageIndex === index ? <textarea className="cl-message user cl-inline-edit-textarea" aria-label="Edit your message" autoFocus rows={Math.max(1, editingDraft.split("\n").length)} value={editingDraft} onChange={(event) => { setEditingDraft(event.target.value); const target = event.currentTarget; target.style.height = "auto"; target.style.height = `${target.scrollHeight}px`; }} onKeyDown={(event) => { if (event.key === "Enter" && !event.shiftKey) { event.preventDefault(); void saveEditedUserPrompt(); } if (event.key === "Escape") cancelEditUserPrompt(); }} /> : <div className="cl-message user" onPointerDown={(event) => { if (editingMessageIndex !== index && (event.pointerType !== "mouse" || event.button === 0)) startUserMessagePress(index); }} onPointerUp={endUserMessagePress} onPointerCancel={endUserMessagePress} onContextMenu={(event) => { event.preventDefault(); endUserMessagePress(); setPressedUserMessageIndex(index); setOpenUserMessageMenu(index); }}>{message.text}</div>}
                 {openUserMessageMenu === index && editingMessageIndex !== index && <div className="cl-user-prompt-menu" role="menu" onPointerDown={(event) => event.stopPropagation()}><div className="cl-user-prompt-date">{message.createdAt ? new Date(message.createdAt).toLocaleString([], { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) : "Date and time unavailable"}</div><button type="button" role="menuitem" onClick={() => copyUserPrompt(message.text)}>Copy</button><button type="button" role="menuitem" onClick={() => editUserPrompt(index)}>Edit</button><button type="button" role="menuitem" onClick={() => shareUserPrompt(message.text)}>Share</button><button type="button" role="menuitem" className="danger" onClick={() => deleteUserPrompt(index)}>Delete</button></div>}
               </div>)}
               {isSending && (
                 <div className="cl-thinking-status" role="status" aria-live="polite">
-                  {isSlowThinking ? <><div className="cl-thinking-particle-mark" aria-hidden="true"><ParticleMark count={24000} stars={false} color="#AC201C" /></div><span>Clyrion is thinking...</span></> : <span className="cl-thinking-dot" aria-label="Clyrion is preparing a response" />}
+                  {isSlowThinking ? <><div className="cl-thinking-particle-mark" aria-hidden="true"><ParticleMark count={9000} stars={false} color="#AC201C" /></div><span>Clyrion is thinking...</span></> : <span className="cl-thinking-dot" aria-label="Clyrion is preparing a response" />}
                 </div>
               )}
             </div>
@@ -2489,10 +2454,10 @@ Clyrion AI | Think clearly. Build what matters.`;
                     <div className="cl-attachment-wrap">
                       <button type="button" className="cl-tool cl-plus-button" onClick={() => setAttachmentMenuOpen((open) => !open)} aria-label="Add attachment" title="Add" aria-expanded={attachmentMenuOpen}>＋</button>
                       {attachmentMenuOpen && <div className="cl-attachment-menu" role="menu" aria-label="Add to message">
-                        <button type="button" role="menuitem" onClick={() => { setAttachmentMenuOpen(false); imageInputRef.current?.click(); }}><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9" r="1.5"/><path d="m21 15-5-5L5 20"/></svg><span>Image</span></button>
-                        <button type="button" role="menuitem" onClick={() => { setAttachmentMenuOpen(false); fileInputRef.current?.click(); }}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6M8 13h8M8 17h8"/></svg><span>Files</span></button>
-                        <button type="button" role="menuitem" onClick={() => { setAttachmentMenuOpen(false); audioInputRef.current?.click(); }}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg><span>Audio</span></button>
-                        <button type="button" role="menuitem" onClick={() => { setAttachmentMenuOpen(false); cameraInputRef.current?.click(); }}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h4l2-3h4l2 3h4a2 2 0 0 1 2 2v10H2V9a2 2 0 0 1 2-2Z"/><circle cx="12" cy="13" r="4"/></svg><span>Open camera</span></button>
+                        <button type="button" role="menuitem" disabled title="Coming soon" aria-disabled="true" onClick={() => { setAttachmentMenuOpen(false); imageInputRef.current?.click(); }}><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9" r="1.5"/><path d="m21 15-5-5L5 20"/></svg><span>Image</span></button>
+                        <button type="button" role="menuitem" disabled title="Coming soon" aria-disabled="true" onClick={() => { setAttachmentMenuOpen(false); fileInputRef.current?.click(); }}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6M8 13h8M8 17h8"/></svg><span>Files</span></button>
+                        <button type="button" role="menuitem" disabled title="Coming soon" aria-disabled="true" onClick={() => { setAttachmentMenuOpen(false); audioInputRef.current?.click(); }}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg><span>Audio</span></button>
+                        <button type="button" role="menuitem" disabled title="Coming soon" aria-disabled="true" onClick={() => { setAttachmentMenuOpen(false); cameraInputRef.current?.click(); }}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h4l2-3h4l2 3h4a2 2 0 0 1 2 2v10H2V9a2 2 0 0 1 2-2Z"/><circle cx="12" cy="13" r="4"/></svg><span>Open camera</span></button>
                       </div>}
                     </div>
                     <input ref={imageInputRef} className="cl-hidden-file" type="file" accept="image/*" multiple onChange={(event) => { const files = Array.from(event.currentTarget.files ?? []); if (files.length) setNotice(`Selected ${files.map((file) => file.name).join(", ")}. Image upload to Clyrion AI is not connected yet.`); event.currentTarget.value = ""; }} />
@@ -2506,7 +2471,7 @@ Clyrion AI | Think clearly. Build what matters.`;
                 </div>}
                 <textarea ref={textareaRef} rows={1} value={draft} onChange={(event) => { const target = event.currentTarget; setDraft(event.target.value); resizeComposer(target); window.requestAnimationFrame(() => resizeComposer(target)); }} onKeyDown={(event) => { if (event.key === "Enter" && !event.shiftKey) { event.preventDefault(); sendMessage(); } }} placeholder={isListening ? "" : "Message Clyrion..."} aria-label="Message Clyrion" />
                 <div className="cl-composer-tools">
-                  <div className="cl-tools-right">{isListening ? <><button type="button" className="cl-tool cl-voice-cancel" onClick={cancelVoiceDictation} aria-label="Cancel dictation" title="Cancel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button><button type="button" className="cl-send cl-voice-confirm" onClick={confirmVoiceDictation} aria-label="Finish dictation" title="Finish dictation"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4.5 4.5L19 7"/></svg></button></> : <><button type="button" className="cl-voice-button" onClick={toggleVoiceInput} disabled={isSending} aria-label="Start voice dictation" title="Voice input"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3m-4 0h8"/></svg></button><button className={`cl-send${!draft.trim() && editingMessageIndex === null ? " is-live-entry" : ""}`} onClick={() => { if (editingMessageIndex !== null) { void saveEditedUserPrompt(); return; } if (draft.trim()) { void sendMessage(); return; } beginVoiceCall(); }} disabled={isSending || (editingMessageIndex !== null && !editingDraft.trim())} aria-label={editingMessageIndex !== null ? "Update prompt and regenerate response" : draft.trim() ? "Send message" : "Start live voice conversation"} title={editingMessageIndex !== null ? "Update prompt" : draft.trim() ? "Send message" : "Talk with Clyrion live"}>{isSending ? "…" : editingMessageIndex !== null || draft.trim() ? "↑" : <svg viewBox="0 0 48 48" aria-hidden="true"><rect x="16" y="20" width="2.5" height="8" rx="1.25" fill="currentColor"/><rect x="20.5" y="15" width="2.5" height="18" rx="1.25" fill="currentColor"/><rect x="25" y="18" width="2.5" height="12" rx="1.25" fill="currentColor"/><rect x="29.5" y="20.5" width="2.5" height="7" rx="1.25" fill="currentColor"/></svg>}</button></>}</div>
+                  <div className="cl-tools-right">{isListening ? <><button type="button" className="cl-tool cl-voice-cancel" onClick={cancelVoiceDictation} aria-label="Cancel dictation" title="Cancel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button><button type="button" className="cl-send cl-voice-confirm" onClick={confirmVoiceDictation} aria-label="Finish dictation" title="Finish dictation"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4.5 4.5L19 7"/></svg></button></> : <><button type="button" className="cl-voice-button" onClick={beginVoiceCall} disabled={isSending} aria-label="Start live voice conversation" title="Talk with Clyrion live"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5c0-.6.4-1 1-1h3l1.5 4-2 1.5a11 11 0 0 0 5 5l1.5-2 4 1.5v3c0 .6-.4 1-1 1A15 15 0 0 1 4 5Z"/></svg></button><button type="button" className="cl-voice-button" onClick={toggleVoiceInput} disabled={isSending} aria-label="Start voice dictation" title="Voice input"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3m-4 0h8"/></svg></button><button type="button" className="cl-send" onClick={() => { if (editingMessageIndex !== null) { void saveEditedUserPrompt(); return; } void sendMessage(); }} disabled={isSending || (editingMessageIndex !== null ? !editingDraft.trim() : !draft.trim())} aria-label={editingMessageIndex !== null ? "Update prompt and regenerate response" : "Send message"} title={editingMessageIndex !== null ? "Update prompt" : "Send message"}>{isSending ? "…" : "↑"}</button></>}</div>
                 </div>
               </div>
             </div>
@@ -2575,7 +2540,6 @@ Clyrion AI | Think clearly. Build what matters.`;
                 <article className="cl-card" key={title}><span className="cl-card-tag">{tag}</span><h2>{title}</h2><p>{description}</p></article>
               ))}
             </div>
-            <div className="cl-page-action">Your connected services and account configuration will appear here as integrations and provider connections are enabled.</div>
           </section>
         )}
       </main>
@@ -2590,17 +2554,17 @@ Clyrion AI | Think clearly. Build what matters.`;
           <button type="button" onClick={toggleCallSpeaker}><span>Speaker</span><strong>{isSpeakerEnabled ? "On" : "Off"}</strong></button>
         </div>}
         <div className="cl-call-stage">
-          <div className="cl-call-particle-mark" style={{ transform: `scale(${1 + callAudioLevel * 0.12})` }} aria-hidden="true"><ParticleMark count={12000} stars={false} color="#AC201C" /></div>
+          <div className="cl-call-particle-mark" style={{ transform: `scale(${1 + callAudioLevel * 0.12})` }} aria-hidden="true"><ParticleMark count={8000} stars={false} color="#AC201C" /></div>
         </div>
         <div className="cl-call-dock">
           <div className="cl-composer cl-call-composer">
             <div className="cl-attachment-wrap">
               <button type="button" className="cl-tool cl-plus-button" onClick={() => setAttachmentMenuOpen((open) => !open)} aria-label="Add attachment" title="Add" aria-expanded={attachmentMenuOpen}>＋</button>
               {attachmentMenuOpen && <div className="cl-attachment-menu" role="menu" aria-label="Add to call message">
-                <button type="button" role="menuitem" onClick={() => { setAttachmentMenuOpen(false); imageInputRef.current?.click(); }}><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9" r="1.5"/><path d="m21 15-5-5L5 20"/></svg><span>Image</span></button>
-                <button type="button" role="menuitem" onClick={() => { setAttachmentMenuOpen(false); fileInputRef.current?.click(); }}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6M8 13h8M8 17h8"/></svg><span>Files</span></button>
-                <button type="button" role="menuitem" onClick={() => { setAttachmentMenuOpen(false); audioInputRef.current?.click(); }}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg><span>Audio</span></button>
-                <button type="button" role="menuitem" onClick={() => { setAttachmentMenuOpen(false); cameraInputRef.current?.click(); }}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h4l2-3h4l2 3h4a2 2 0 0 1 2 2v10H2V9a2 2 0 0 1 2-2Z"/><circle cx="12" cy="13" r="4"/></svg><span>Open camera</span></button>
+                <button type="button" role="menuitem" disabled title="Coming soon" aria-disabled="true" onClick={() => { setAttachmentMenuOpen(false); imageInputRef.current?.click(); }}><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9" r="1.5"/><path d="m21 15-5-5L5 20"/></svg><span>Image</span></button>
+                <button type="button" role="menuitem" disabled title="Coming soon" aria-disabled="true" onClick={() => { setAttachmentMenuOpen(false); fileInputRef.current?.click(); }}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6M8 13h8M8 17h8"/></svg><span>Files</span></button>
+                <button type="button" role="menuitem" disabled title="Coming soon" aria-disabled="true" onClick={() => { setAttachmentMenuOpen(false); audioInputRef.current?.click(); }}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg><span>Audio</span></button>
+                <button type="button" role="menuitem" disabled title="Coming soon" aria-disabled="true" onClick={() => { setAttachmentMenuOpen(false); cameraInputRef.current?.click(); }}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h4l2-3h4l2 3h4a2 2 0 0 1 2 2v10H2V9a2 2 0 0 1 2-2Z"/><circle cx="12" cy="13" r="4"/></svg><span>Open camera</span></button>
               </div>}
             </div>
             <textarea ref={callTextareaRef} rows={1} value={callDraft} onChange={(event) => { const target = event.currentTarget; setCallDraft(target.value); target.style.height = "1px"; target.style.height = `${Math.max(42, Math.min(target.scrollHeight, 150))}px`; target.style.overflowY = target.scrollHeight > 150 ? "auto" : "hidden"; }} onKeyDown={(event) => { if (event.key === "Enter" && !event.shiftKey) { event.preventDefault(); sendCallText(); } }} placeholder="Message Clyrion..." aria-label="Message Clyrion during live call" />

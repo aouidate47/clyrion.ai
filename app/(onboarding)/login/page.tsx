@@ -251,7 +251,7 @@ export default function LoginPage() {
               disabled={isLoading}
               className="h-10 w-full rounded-[10px] bg-[#F0F0F0] text-[16px] font-medium text-[#171717] transition hover:bg-white disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
             >
-              {isLoading ? "Please wait..." : isSignUp ? "Create account" : isPendingEmailLink ? "Continue with email" : "Log in with email"}
+              {isLoading ? "Please wait..." : isSignUp ? "Create account" : isPendingEmailLink ? "Continue with email" : "Email me a sign-in link"}
             </button>
           </form>
 
@@ -275,7 +275,7 @@ export default function LoginPage() {
 
           <p className="mt-[13px] text-center text-[12px] leading-relaxed text-[#999999]">
             By continuing, you acknowledge Clyrion&rsquo;s{" "}
-            <Link href="https://clyrion-com.vercel.app/privacy" className="text-[#69A9F5] underline underline-offset-4 hover:text-[#8ABCF8]">Privacy Policy</Link>.
+            <Link href="https://clyrion.ai/privacy" className="text-[#69A9F5] underline underline-offset-4 hover:text-[#8ABCF8]">Privacy Policy</Link>.
           </p>
         </section>
       </div>
