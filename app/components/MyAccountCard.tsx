@@ -1,7 +1,11 @@
 "use client";
 
 // app/my-account/page.tsx
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
+import { usePathname, useRouter } from "next/navigation";
+import { onAuthStateChanged, signOut } from "firebase/auth";
+import { auth } from "../../lib/auth";
 
 type Row = { label: string; icon: string; value?: string; href?: string };
 
@@ -59,21 +63,38 @@ const INFO_LINKS = [
   { label: "Licenses", icon: "file" },
 ];
 
-export default function MyAccountPage({ onClose }: { onClose: () => void }) {
+export default function MyAccountPage({ onClose, initialTab = "Profile" }: { onClose: () => void; initialTab?: string }) {
+  const router = useRouter();
+  const pathname = usePathname();
+  const closeRef = useRef(onClose);
+  const [email, setEmail] = useState("");
+  const [activeTab, setActiveTab] = useState(initialTab);
+  const [notice, setNotice] = useState("");
   const [haptics, setHaptics] = useState(true);
   const [theme, setTheme] = useState("System");
   const [openLinks, setOpenLinks] = useState("Default browser");
   const [infoOpen, setInfoOpen] = useState(false);
 
+  useEffect(() => { closeRef.current = onClose; }, [onClose]);
+  useEffect(() => onAuthStateChanged(auth, user => setEmail(user?.email ?? "")), []);
+  useEffect(() => {
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const onKey = (event: KeyboardEvent) => { if (event.key === "Escape") closeRef.current(); };
+    document.addEventListener("keydown", onKey);
+    return () => { document.body.style.overflow = previous; document.removeEventListener("keydown", onKey); };
+  }, []);
+  useEffect(() => { closeRef.current(); }, [pathname]);
+
   const navRow = (r: Row, i: number, arr: Row[]) => (
-    <button key={r.label} className="row" style={i === arr.length - 1 ? { borderBottom: "none" } : undefined}>
+    <button key={r.label} type="button" role="tab" aria-selected={activeTab === r.label} className={`row ${activeTab === r.label ? "is-active" : ""}`} onClick={() => { setActiveTab(r.label); setNotice(`${r.label} selected`); }} style={i === arr.length - 1 ? { borderBottom: "none" } : undefined}>
       <Icon name={r.icon} />
       <span className="label">{r.label}</span>
       <span className="chev"><Icon name="chevron" size={18} /></span>
     </button>
   );
 
-  return (
+  const dialog = (
     <div className="account-overlay" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) onClose(); }}>
       <section className="account-modal" role="dialog" aria-modal="true" aria-labelledby="account-title">
     <main className="screen">
@@ -101,14 +122,14 @@ export default function MyAccountPage({ onClose }: { onClose: () => void }) {
         <div className="avatar">AA</div>
         <div>
           <div className="name">Personal workspace</div>
-          <div className="muted">ayoubaouidate@gmail.com · Free</div>
+          <div className="muted">{email || "Signed in"} · Free</div>
         </div>
       </section>
 
       <section className="card upgrade">
         <h2>Get more Clyrion</h2>
         <p>Upgrade for more usage and capabilities</p>
-        <button className="pill">Upgrade</button>
+        <button type="button" className="pill" onClick={() => { setActiveTab("Billing"); setNotice("Plan upgrades will be available when billing is connected."); }}>Upgrade</button>
       </section>
 
       <h3 className="group">Account</h3>
@@ -160,14 +181,13 @@ export default function MyAccountPage({ onClose }: { onClose: () => void }) {
         </label>
       </section>
 
-      <button className="card signout"><Icon name="out" /> Sign out</button>
+      <button type="button" className="card signout" onClick={async () => { try { await signOut(auth); onClose(); router.replace("/login"); } catch (error) { console.error("Sign out failed", error); setNotice("Could not sign out. Try again."); } }}><Icon name="out" /> Sign out</button>
 
       <style jsx>{`
-        .account-overlay { position: fixed; inset: 0; z-index: 200; display: flex; align-items: center; justify-content: center; padding: 28px; background: rgba(0,0,0,.68); backdrop-filter: blur(9px); -webkit-backdrop-filter: blur(9px); }
-        .account-modal { width: min(820px, 100%); max-height: min(88vh, 900px); overflow: hidden; border: 1px solid rgba(255,255,255,.1); border-radius: 26px; background: #121212; box-shadow: 0 30px 100px rgba(0,0,0,.58); }
-        .screen { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); column-gap: 22px; align-content: start; max-width: none; max-height: min(88vh, 900px); overflow-y: auto; overscroll-behavior: contain; margin: 0; padding: 24px 28px 30px; background: #121212; color: #f2f2f2; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; position: relative; }
-        .top,.profile,.upgrade,.note,.signout,.popover { grid-column: 1 / -1; }
-        .group { align-self: end; }
+        .account-overlay { position: fixed; inset: 0; z-index: 2147482000; pointer-events: auto; display: flex; align-items: center; justify-content: center; padding: 28px; background: rgba(0,0,0,.68); backdrop-filter: blur(9px); -webkit-backdrop-filter: blur(9px); }
+        .account-modal { width: min(860px, 100%); max-height: min(88vh, 900px); overflow: hidden; border: 1px solid rgba(255,255,255,.1); border-radius: 18px; background: #121212; box-shadow: 0 30px 100px rgba(0,0,0,.58); pointer-events: auto; }
+        .screen { display: block; width: 100%; max-width: none; max-height: min(88vh, 900px); overflow-y: auto; overscroll-behavior: contain; margin: 0; padding: 24px 28px 30px; background: #121212; color: #f2f2f2; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; position: relative; }
+        .group { display: block; }
         .top { position: sticky; top: -24px; z-index: 8; padding: 2px 0 16px; background: #121212; }
         .profile,.upgrade { margin-bottom: 2px; }
         .list { min-width: 0; }
@@ -175,7 +195,7 @@ export default function MyAccountPage({ onClose }: { onClose: () => void }) {
         .row .label { font-size: 14px; }
         .note { font-size: 12px; }
         .signout { margin-top: 8px; }
-        @media (max-width: 700px) { .account-overlay { align-items: flex-end; padding: 10px; } .account-modal { width: 100%; max-height: 94dvh; border-radius: 24px 24px 18px 18px; } .screen { display: block; max-height: 94dvh; padding: 18px 18px max(24px, env(safe-area-inset-bottom)); } .top { top: -18px; margin-bottom: 18px; padding-bottom: 12px; } .group { margin-top: 20px; } .row { min-height: 54px; padding: 15px 0; } .row .label { font-size: 15px; } .account-modal .profile { margin-bottom: 14px; } }
+        @media (max-width: 700px) { .account-overlay { align-items: flex-end; padding: 0; } .account-modal { width: 100%; max-height: 96dvh; border-radius: 22px 22px 0 0; } .screen { max-height: 96dvh; padding: 18px 16px max(24px, env(safe-area-inset-bottom)); } .top { top: -18px; margin-bottom: 18px; padding-bottom: 12px; } .group { margin-top: 20px; } .row { min-height: 48px; padding: 12px 4px; gap: 12px; } .row .label { font-size: 14px; } .profile { margin-bottom: 14px; } .card { border-radius: 16px; } }
         @media (prefers-reduced-motion: no-preference) { .account-modal { animation: account-card-in .18s ease-out; } @keyframes account-card-in { from { opacity: 0; transform: translateY(10px) scale(.985); } to { opacity: 1; transform: translateY(0) scale(1); } } }
         .top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 24px; }
         h1 { font-size: 18px; font-weight: 600; margin: 0; }
@@ -191,8 +211,12 @@ export default function MyAccountPage({ onClose }: { onClose: () => void }) {
         .pill { background: #f2f2f2; color: #111; border: 0; border-radius: 999px; padding: 12px 28px; font-size: 17px; font-weight: 500; cursor: pointer; }
         .group { color: #8b8b8b; font-size: 15px; font-weight: 400; margin: 24px 0 8px 20px; }
         .list { padding: 0 20px; }
-        .row { display: flex; align-items: center; gap: 16px; width: 100%; padding: 20px 0; background: none; border: 0; border-bottom: 1px solid #343434; color: inherit; font: inherit; text-align: left; cursor: pointer; }
-        .row .label { flex: 1; font-size: 17px; }
+        .row { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 52px; padding: 13px 4px; background: none; border: 0; border-bottom: 1px solid #343434; color: inherit; font: inherit; text-align: left; cursor: pointer; border-radius: 8px; }
+        .row:hover { background: rgba(255,255,255,.045); }
+        .row.is-active { background: rgba(200,32,43,.12); color: #fff; }
+        .row .label { flex: 1; min-width: 0; font-size: 15px; line-height: 1.35; }
+        .row>svg { flex: 0 0 22px; width: 22px; height: 22px; }
+        .chev { flex: 0 0 18px; align-items: center; }
         .chev { color: #8b8b8b; display: flex; }
         .select { display: flex; align-items: center; gap: 4px; color: #8b8b8b; }
         .select select { appearance: none; background: none; border: 0; color: inherit; font: inherit; font-size: 16px; text-align: right; cursor: pointer; }
@@ -203,7 +227,8 @@ export default function MyAccountPage({ onClose }: { onClose: () => void }) {
         .switch.on span { transform: translateX(24px); }
         .note { color: #8b8b8b; font-size: 14px; margin: -4px 20px 0; line-height: 1.4; }
         .signout { display: flex; align-items: center; gap: 16px; width: 100%; padding: 20px; border: 0; color: #ff7b7b; font: inherit; font-size: 17px; margin-top: 32px; cursor: pointer; }
-        .popover { position: absolute; top: 76px; right: 20px; width: 290px; background: #242424; border: 1px solid #3a3a3a; border-radius: 28px; padding: 16px 8px; z-index: 5; box-shadow: 0 12px 40px rgba(0,0,0,.5); }
+        .popover { position: absolute; top: 76px; right: 20px; width: min(290px, calc(100% - 32px)); background: #242424; border: 1px solid #3a3a3a; border-radius: 16px; padding: 10px 8px; z-index: 12; box-shadow: 0 12px 40px rgba(0,0,0,.5); }
+        .account-notice { position: sticky; bottom: 8px; margin: 10px auto 0; width: fit-content; max-width: 100%; padding: 10px 14px; border: 1px solid rgba(255,255,255,.1); border-radius: 10px; background: #282828; color: #eee; font-size: 12px; text-align: center; }
         .version { margin: 4px 16px 12px; font-size: 17px; line-height: 1.4; }
         .sep { height: 1px; background: #3a3a3a; margin: 4px 16px; }
         .pop-row { display: flex; align-items: center; gap: 14px; width: 100%; padding: 12px 16px; background: none; border: 0; color: inherit; font: inherit; font-size: 17px; cursor: pointer; text-align: left; }
@@ -212,4 +237,5 @@ export default function MyAccountPage({ onClose }: { onClose: () => void }) {
       </section>
     </div>
   );
+  return typeof document !== "undefined" ? createPortal(dialog, document.body) : null;
 }
