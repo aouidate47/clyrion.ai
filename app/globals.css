@@ -130,8 +130,8 @@
 }
 
 @media (prefers-color-scheme: light) {
-  :root { color-scheme: light; }
-  html, body { background-color: #F5EFE4 !important; color: #30271F !important; }
+  :root { color-scheme: dark; }
+  html, body { background-color: #111111 !important; color: #f4f4f5 !important; }
   ::-webkit-scrollbar-thumb { background: rgba(74,52,31,.22); }
   * { scrollbar-color: rgba(74,52,31,.22) transparent; }
 }
