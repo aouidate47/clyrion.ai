@@ -342,3 +342,20 @@ html[data-theme="light"] .cl-app .cl-composer .cl-plus-button {
 html[data-theme="light"] .cl-app .cl-sidebar .cl-new .cl-plus {
   -webkit-text-fill-color: #30271f !important;
 }
+
+
+/* Desktop sidebar expand/collapse controls: dark icons in light mode. */
+html[data-theme="light"] .cl-app .cl-sidebar .cl-collapse,
+html[data-theme="light"] .cl-app .cl-sidebar .cl-brand-toggle {
+  color: #30271f !important;
+}
+html[data-theme="light"] .cl-app .cl-sidebar .cl-collapse svg,
+html[data-theme="light"] .cl-app .cl-sidebar .cl-brand-toggle svg {
+  color: #30271f !important;
+  stroke: #30271f !important;
+}
+html[data-theme="light"] .cl-app .cl-sidebar .cl-collapse:hover,
+html[data-theme="light"] .cl-app .cl-sidebar .cl-brand-toggle:hover {
+  background: rgba(92,72,55,.10) !important;
+  color: #30271f !important;
+}
