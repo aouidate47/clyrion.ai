@@ -2371,7 +2371,7 @@ Clyrion AI | Think clearly. Build what matters.`;
         </div>}
         <div className="cl-side-bottom">
           <div className="cl-account-wrap">
-            <AccountProfileMenu onSettings={(tab) => { setAccountInitialTab(tab ?? "Profile"); setMobileOpen(false); setMyAccountOpen(true); }} onAction={(action) => { if (action === "help") setAccountPage("help"); else if (action === "learn-more") setAccountPage("terms & privacy"); else if (action === "apps") { setAccountInitialTab("Connectors"); setMyAccountOpen(true); } else if (action === "api-keys") router.push("/models"); }} />
+            <AccountProfileMenu onSettings={(tab) => { setAccountInitialTab(tab ?? "Profile"); setMobileOpen(false); setMyAccountOpen(true); }} onAction={(action) => { setMobileOpen(false); if (action === "help") setAccountPage("help"); else if (action === "learn-more") setAccountPage("terms & privacy"); else if (action === "apps") { setAccountInitialTab("Connectors"); setMyAccountOpen(true); } else if (action === "api-keys") router.push("/models"); }} />
           </div>
         </div>
       </aside>
