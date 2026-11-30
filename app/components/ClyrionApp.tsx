@@ -1477,7 +1477,7 @@ Clyrion AI | Think clearly. Build what matters.`;
         .cl-account-menu .cl-icon svg{width:17px;height:17px}
         .cl-account-menu button>svg:not(.cl-icon svg){width:17px;height:17px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 
-        .cl-app.is-collapsed .cl-brand strong,.cl-app.is-collapsed .cl-new span:not(.cl-plus),.cl-app.is-collapsed .cl-side-label,.cl-app.is-collapsed .cl-nav a span:not(.cl-icon),.cl-app.is-collapsed .cl-side-action span:not(.cl-icon),.cl-app.is-collapsed .cl-recent,.cl-app.is-collapsed .cl-profile>div:not(.cl-avatar),.cl-app.is-collapsed .cl-account-chevron{display:none}
+        .cl-app.is-collapsed .cl-brand strong,.cl-app.is-collapsed .cl-new span:not(.cl-plus),.cl-app.is-collapsed .cl-side-label,.cl-app.is-collapsed .cl-nav a span:not(.cl-icon),.cl-app.is-collapsed .cl-side-action span:not(.cl-icon),.cl-app.is-collapsed .cl-recent,.cl-app.is-collapsed .cl-profile>div:not(.cl-avatar),.cl-app.is-collapsed .cl-profile>span:not(.cl-avatar),.cl-app.is-collapsed .cl-account-chevron{display:none}
         .cl-brand-toggle{display:none}.cl-app.is-collapsed .cl-brand{justify-content:center;gap:0;padding:4px 0 12px}.cl-app.is-collapsed .cl-brand>img,.cl-app.is-collapsed .cl-collapse{display:none}.cl-app.is-collapsed .cl-brand-toggle{position:relative;display:grid;place-items:center;width:38px;height:38px;flex:none;padding:0;border:0;border-radius:10px;background:transparent;color:rgba(255,255,255,.82);cursor:pointer}.cl-brand-toggle img{width:24px;height:24px;object-fit:contain;transition:opacity .14s}.cl-brand-toggle svg{position:absolute;width:22px;height:22px;opacity:0;transition:opacity .14s}.cl-brand-toggle:hover{background:#1b1b1b}.cl-brand-toggle:hover img{opacity:0}.cl-brand-toggle:hover svg{opacity:1}.cl-brand-toggle:focus-visible{outline:2px solid rgba(255,255,255,.65);outline-offset:2px}
         .cl-app.is-collapsed .cl-new,.cl-app.is-collapsed .cl-nav a,.cl-app.is-collapsed .cl-side-action{justify-content:center;padding:0}
         .cl-app.is-collapsed .cl-profile{justify-content:center}
@@ -1485,6 +1485,10 @@ Clyrion AI | Think clearly. Build what matters.`;
         .cl-app.is-collapsed .cl-sidebar{padding:8px 4px 8px;gap:2px;border-right:1px solid rgba(255,255,255,.08)}
         .cl-app.is-collapsed .cl-brand{min-height:0;padding:0 0 6px}
         .cl-app.is-collapsed .cl-brand-toggle{width:42px;height:42px;border-radius:10px}
+        .cl-app.is-collapsed .cl-brand-toggle{margin-inline:auto;left:auto;transform:none}
+        .cl-app.is-collapsed .cl-brand{width:100%;align-items:center}
+        .cl-app.is-collapsed .cl-profile{justify-content:center;align-items:center}
+        .cl-app.is-collapsed .cl-profile>.cl-avatar{margin:0 auto}
         .cl-app.is-collapsed .cl-brand-toggle:hover{background:rgba(255,255,255,.10)}
         .cl-app.is-collapsed .cl-new,
         .cl-app.is-collapsed .cl-nav a,
