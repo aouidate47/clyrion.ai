@@ -111,7 +111,7 @@ export default function LoginPage() {
       <div className="mx-auto my-auto w-full max-w-[720px] py-6 sm:scale-[0.9] sm:origin-center">
         <header className="flex items-center gap-2 pl-[9px]">
           <img src="/clyrion-mark-red.svg" alt="" aria-hidden="true" className="h-7 w-7 object-contain" />
-          <span className="font-serif text-[29px] font-semibold leading-none tracking-tight text-white">Clyrion</span>
+          <span className="font-serif text-[29px] font-semibold leading-none tracking-tight text-[#B41F1F]">Clyrion</span>
         </header>
 
         <div className="mt-8 text-center">
