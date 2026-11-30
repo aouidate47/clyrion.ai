@@ -71,6 +71,17 @@ export default function MyAccountPage({ onClose, initialTab = "Profile" }: { onC
   const [email, setEmail] = useState("");
   const [activeTab, setActiveTab] = useState(initialTab);
   const [notice, setNotice] = useState("");
+  const [notifications, setNotifications] = useState(true);
+  const [inAppNotifications, setInAppNotifications] = useState(true);
+  const [reflectEnabled, setReflectEnabled] = useState(false);
+  const [focusEnabled, setFocusEnabled] = useState(false);
+  const [privacyImprove, setPrivacyImprove] = useState(false);
+  const [privacyAnalytics, setPrivacyAnalytics] = useState(true);
+  const [webCapability, setWebCapability] = useState(true);
+  const [fileCapability, setFileCapability] = useState(true);
+  const [codeCapability, setCodeCapability] = useState(true);
+  const [voiceEnabled, setVoiceEnabled] = useState(true);
+  const [dictationEnabled, setDictationEnabled] = useState(true);
   const [haptics, setHaptics] = useState(true);
   const [theme, setTheme] = useState("System");
   const [openLinks, setOpenLinks] = useState("Default browser");
@@ -86,6 +97,10 @@ export default function MyAccountPage({ onClose, initialTab = "Profile" }: { onC
     return () => { document.body.style.overflow = previous; document.removeEventListener("keydown", onKey); };
   }, []);
   useEffect(() => { if (pathnameRef.current !== pathname) { pathnameRef.current = pathname; closeRef.current(); } }, [pathname]);
+
+  const settingRow = (title: string, description: string, checked: boolean, setChecked: (value: boolean) => void) => (
+    <div className="account-setting-row"><div className="account-setting-copy"><b>{title}</b><p>{description}</p></div><button type="button" role="switch" aria-checked={checked} aria-label={title} className={`switch ${checked ? "on" : ""}`} onClick={() => setChecked(!checked)}><span /></button></div>
+  );
 
   const navRow = (r: Row, i: number, arr: Row[]) => (
     <button key={r.label} type="button" role="tab" aria-selected={activeTab === r.label} className={`row ${activeTab === r.label ? "is-active" : ""}`} onClick={() => { setActiveTab(r.label); setNotice(`${r.label} selected`); }} style={i === arr.length - 1 ? { borderBottom: "none" } : undefined}>
@@ -119,71 +134,40 @@ export default function MyAccountPage({ onClose, initialTab = "Profile" }: { onC
         </div>
       )}
 
-      <section className="card profile">
-        <div className="avatar">AA</div>
-        <div>
-          <div className="name">Personal workspace</div>
-          <div className="muted">{email || "Signed in"} · Free</div>
-        </div>
-      </section>
-
-      <section className="card upgrade">
-        <h2>Get more Clyrion</h2>
-        <p>Upgrade for more usage and capabilities</p>
-        <button type="button" className="pill" onClick={() => { setActiveTab("Billing"); setNotice("Plan upgrades will be available when billing is connected."); }}>Upgrade</button>
-      </section>
-
-      <h3 className="group">Account</h3>
-      <section className="card list">{ACCOUNT.map(navRow)}</section>
-
-      <h3 className="group">App</h3>
-      <section className="card list">
-        {APP.map(navRow)}
-        <label className="row">
-          <Icon name="globe" />
-          <span className="label">Open links in</span>
-          <span className="select">
-            <select value={openLinks} onChange={(e) => setOpenLinks(e.target.value)}>
-              <option>Default browser</option>
-              <option>In-app browser</option>
-            </select>
-            <Icon name="select" size={18} />
-          </span>
-        </label>
-        <div className="row" style={{ borderBottom: "none" }}>
-          <Icon name="phone" />
-          <span className="label">Haptic feedback</span>
-          <button
-            role="switch"
-            aria-checked={haptics}
-            aria-label="Haptic feedback"
-            className={`switch ${haptics ? "on" : ""}`}
-            onClick={() => setHaptics((v) => !v)}
-          >
-            <span />
-          </button>
-        </div>
-      </section>
-      <p className="note">Links that open without asking, such as sources in Claude’s responses, also open outside the app.</p>
-
-      <h3 className="group">Appearance</h3>
-      <section className="card list">
-        <label className="row" style={{ borderBottom: "none" }}>
-          <Icon name="palette" />
-          <span className="label">Theme</span>
-          <span className="select">
-            <select value={theme} onChange={(e) => setTheme(e.target.value)}>
-              <option>System</option>
-              <option>Light</option>
-              <option>Dark</option>
-            </select>
-            <Icon name="select" size={18} />
-          </span>
-        </label>
-      </section>
-
-      <button type="button" className="card signout" onClick={async () => { try { await signOut(auth); onClose(); router.replace("/login"); } catch (error) { console.error("Sign out failed", error); setNotice("Could not sign out. Try again."); } }}><Icon name="out" /> Sign out</button>
-      {notice && <div className="account-notice" role="status">{notice}</div>}
+      <div className="account-layout">
+        <nav className="account-nav" aria-label="Account settings sections">
+          <div className="account-nav-section">
+            <div className="account-nav-heading">Account</div>
+            {ACCOUNT.map(navRow)}
+          </div>
+          <div className="account-nav-section">
+            <div className="account-nav-heading">App</div>
+            {APP.map(navRow)}
+          </div>
+          <div className="account-nav-section account-preferences">
+            <div className="account-nav-heading">Preferences</div>
+            <label className="account-pref-row"><span>Theme</span><span className="select"><select value={theme} onChange={(e) => setTheme(e.target.value)} aria-label="Theme"><option>System</option><option>Light</option><option>Dark</option></select><Icon name="select" size={18} /></span></label>
+            <div className="account-pref-row"><span>Haptic feedback</span><button type="button" role="switch" aria-checked={haptics} aria-label="Haptic feedback" className={`switch ${haptics ? "on" : ""}`} onClick={() => setHaptics(v => !v)}><span /></button></div>
+          </div>
+        </nav>
+        <main className="account-content">
+          <header className="account-content-heading"><span className="account-eyebrow">MY ACCOUNT</span><h2>{activeTab}</h2><p>Manage your Clyrion account and workspace preferences.</p></header>
+          <section className="account-content-panel">
+            {activeTab === "Profile" && <div className="account-profile-summary"><div className="account-avatar">{email ? email.charAt(0).toUpperCase() : "U"}</div><div><h3>Personal workspace</h3><p>{email || "Signed in to Clyrion"}</p><span className="account-plan-label">FREE PLAN</span></div></div>}
+            {activeTab === "Billing" && <div className="account-billing-card"><div><span className="account-plan-label">CURRENT PLAN</span><h3>Clyrion Free</h3><p>Core workspace access</p></div><button type="button" className="pill" onClick={() => setNotice("Plan upgrades will be available when billing is connected.")}>Upgrade plan</button></div>}
+            {activeTab === "Notifications" && <>{settingRow("Product updates","Receive news about Clyrion features and releases.",notifications,setNotifications)}{settingRow("In-app notifications","Show important workspace activity.",inAppNotifications,setInAppNotifications)}</>}
+            {activeTab === "Reflect" && <>{settingRow("Reflection prompts","Allow occasional prompts to review your work and goals.",reflectEnabled,setReflectEnabled)}</>}
+            {activeTab === "Time and focus" && <><>{settingRow("Focus mode","Reduce non-essential interruptions while working.",focusEnabled,setFocusEnabled)}</><label className="account-field"><span>Quiet hours</span><div className="account-time"><input type="time" defaultValue="22:00" aria-label="Quiet hours start" /><span>to</span><input type="time" defaultValue="08:00" aria-label="Quiet hours end" /></div></label></>}
+            {activeTab === "Privacy" && <>{settingRow("Help improve Clyrion","Allow optional feedback to improve product quality.",privacyImprove,setPrivacyImprove)}{settingRow("Usage analytics","Share basic product usage analytics.",privacyAnalytics,setPrivacyAnalytics)}</>}
+            {activeTab === "Shared links" && <div className="account-empty-state"><h3>No shared links yet</h3><p>Links you share from conversations will be listed here.</p></div>}
+            {activeTab === "Capabilities" && <>{settingRow("Web search","Allow web search when the capability is available.",webCapability,setWebCapability)}{settingRow("File uploads","Allow documents and images in conversations.",fileCapability,setFileCapability)}{settingRow("Code assistance","Enable coding-focused tools and responses.",codeCapability,setCodeCapability)}</>}
+            {activeTab === "Connectors" && <div className="account-empty-state"><h3>No apps connected</h3><p>Connected services will appear here when integrations are enabled.</p><button type="button" className="account-secondary" onClick={() => setNotice("Connector setup is being prepared.")}>Browse connectors</button></div>}
+            {activeTab === "Voice and dictation" && <>{settingRow("Voice conversations","Allow voice conversation controls.",voiceEnabled,setVoiceEnabled)}{settingRow("Dictation","Use speech recognition to enter messages.",dictationEnabled,setDictationEnabled)}</>}
+          </section>
+          {notice && <div className="account-notice" role="status">{notice}</div>}
+          <button type="button" className="card signout" onClick={async () => { try { await signOut(auth); onClose(); router.replace("/login"); } catch (error) { console.error("Sign out failed", error); setNotice("Could not sign out. Try again."); } }}><Icon name="out" /> Log out</button>
+        </main>
+      </div>
 
       <style jsx>{`
         .account-overlay { position: fixed; inset: 0; z-index: 2147482000; pointer-events: auto; display: flex; align-items: center; justify-content: center; padding: 28px; background: rgba(0,0,0,.68); backdrop-filter: blur(9px); -webkit-backdrop-filter: blur(9px); }
@@ -197,8 +181,66 @@ export default function MyAccountPage({ onClose, initialTab = "Profile" }: { onC
         .row .label { font-size: 14px; }
         .note { font-size: 12px; }
         .signout { margin-top: 8px; }
-        @media (max-width: 700px) { .account-overlay { align-items: flex-end; padding: 0; } .account-modal { width: 100%; max-height: 96dvh; border-radius: 22px 22px 0 0; } .screen { max-height: 96dvh; padding: 18px 16px max(24px, env(safe-area-inset-bottom)); } .top { top: -18px; margin-bottom: 18px; padding-bottom: 12px; } .group { margin-top: 20px; } .row { min-height: 48px; padding: 12px 4px; gap: 12px; } .row .label { font-size: 14px; } .profile { margin-bottom: 14px; } .card { border-radius: 16px; } }
+        @media (max-width: 700px) {
+          .account-overlay { align-items: flex-end; padding: 0; }
+          .account-modal { width: 100%; max-height: 96dvh; border-radius: 22px 22px 0 0; }
+          .screen { max-height: 96dvh; padding: 18px 16px max(24px, env(safe-area-inset-bottom)); }
+          .top { margin-bottom: 16px; }
+          .account-layout { display: flex; flex-direction: column; gap: 16px; }
+          .account-nav { width: 100%; flex-direction: row; gap: 8px; overflow-x: auto; padding: 0 0 4px; scrollbar-width: none; }
+          .account-nav::-webkit-scrollbar { display: none; }
+          .account-nav-section { display: flex; flex: 0 0 auto; align-items: center; gap: 6px; }
+          .account-nav-heading { display: none; }
+          .account-nav .row { flex: 0 0 auto; width: auto; min-height: 42px; padding: 0 13px; border: 1px solid rgba(255,255,255,.08); border-radius: 999px; background: rgba(255,255,255,.035); }
+          .account-nav .row .label { font-size: 12px; white-space: nowrap; }
+          .account-nav .row>svg { display: none; }
+          .account-nav .row.is-active { background: rgba(200,32,43,.16); border-color: rgba(200,32,43,.32); }
+          .account-preferences { display: none; }
+          .account-content-heading { margin-bottom: 15px; }
+          .account-content-heading h2 { font-size: 24px; }
+          .account-content-panel { padding: 16px; }
+          .account-setting-row { min-height: 68px; gap: 12px; }
+          .account-billing-card { align-items: flex-start; flex-direction: column; }
+          .account-content .signout { margin-bottom: 4px; }
+        }
+        @media (max-width: 380px) { .account-user-email { display: none; } .account-modal { width: 100%; max-height: 96dvh; border-radius: 22px 22px 0 0; } .screen { max-height: 96dvh; padding: 18px 16px max(24px, env(safe-area-inset-bottom)); } .top { top: -18px; margin-bottom: 18px; padding-bottom: 12px; } .group { margin-top: 20px; } .row { min-height: 48px; padding: 12px 4px; gap: 12px; } .row .label { font-size: 14px; } .profile { margin-bottom: 14px; } .card { border-radius: 16px; } }
         @media (prefers-reduced-motion: no-preference) { .account-modal { animation: account-card-in .18s ease-out; } @keyframes account-card-in { from { opacity: 0; transform: translateY(10px) scale(.985); } to { opacity: 1; transform: translateY(0) scale(1); } } }
+        .account-layout { display: grid; grid-template-columns: 230px minmax(0,1fr); gap: 26px; align-items: start; }
+        .account-nav { display: flex; flex-direction: column; gap: 18px; min-width: 0; padding: 4px 0; }
+        .account-nav-section { min-width: 0; }
+        .account-nav-heading { margin: 0 0 7px 9px; color: rgba(255,255,255,.42); font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; }
+        .account-nav .row { min-height: 44px; padding: 10px 9px; gap: 10px; border-bottom: 0; }
+        .account-nav .row .label { font-size: 13px; }
+        .account-nav .row>svg { width: 18px; height: 18px; flex-basis: 18px; }
+        .account-nav .chev { display: none; }
+        .account-pref-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 44px; padding: 8px 9px; color: rgba(255,255,255,.72); font-size: 12px; }
+        .account-pref-row .select select { max-width: 104px; font-size: 12px; }
+        .account-content { min-width: 0; }
+        .account-content-heading { margin: 0 0 22px; }
+        .account-eyebrow { display: block; margin-bottom: 7px; color: #c84a52; font-size: 10px; font-weight: 700; letter-spacing: .12em; }
+        .account-content-heading h2 { margin: 0; font: 600 27px/1.2 "Lora", Georgia, serif; }
+        .account-content-heading p { margin: 8px 0 0; color: rgba(255,255,255,.43); font-size: 12px; }
+        .account-content-panel { padding: 20px; border: 1px solid rgba(255,255,255,.08); border-radius: 15px; background: #191919; }
+        .account-profile-summary { display: flex; align-items: center; gap: 15px; min-height: 86px; }
+        .account-avatar { display: grid; place-items: center; width: 52px; height: 52px; flex: 0 0 52px; border-radius: 50%; background: linear-gradient(135deg,#c8202b,#70171d); color: #fff; font-size: 17px; font-weight: 600; }
+        .account-profile-summary h3,.account-billing-card h3 { margin: 0 0 5px; font: 600 19px "Lora", Georgia, serif; }
+        .account-profile-summary p,.account-billing-card p { margin: 0 0 7px; color: rgba(255,255,255,.45); font-size: 12px; }
+        .account-plan-label { color: #c84a52; font-size: 10px; letter-spacing: .1em; font-weight: 700; }
+        .account-billing-card { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+        .account-setting-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 70px; padding: 13px 0; border-bottom: 1px solid rgba(255,255,255,.07); }
+        .account-setting-row:last-child { border-bottom: 0; }
+        .account-setting-copy { min-width: 0; }
+        .account-setting-copy b { color: rgba(255,255,255,.88); font-size: 13px; font-weight: 500; }
+        .account-setting-copy p { margin: 4px 0 0; color: rgba(255,255,255,.42); font-size: 11px; line-height: 1.45; }
+        .account-empty-state { min-height: 190px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+        .account-empty-state h3 { margin: 0; font: 600 18px "Lora", Georgia, serif; }
+        .account-empty-state p { max-width: 260px; margin: 8px 0 16px; color: rgba(255,255,255,.42); font-size: 12px; }
+        .account-secondary { min-height: 40px; padding: 0 14px; border: 1px solid rgba(255,255,255,.12); border-radius: 9px; background: transparent; color: #eee; font: inherit; cursor: pointer; }
+        .account-field { display: flex; flex-direction: column; gap: 8px; margin: 16px 0 0; color: rgba(255,255,255,.55); font-size: 12px; }
+        .account-time { display: flex; align-items: center; gap: 8px; }
+        .account-time input { min-width: 0; flex: 1; min-height: 40px; padding: 0 8px; border: 1px solid rgba(255,255,255,.1); border-radius: 8px; background: #111; color: #eee; font: inherit; }
+        .account-notice { margin: 12px 0; padding: 10px 12px; border: 1px solid rgba(255,255,255,.1); border-radius: 9px; background: #252525; color: #eee; font-size: 12px; }
+        .account-content .signout { min-height: 44px; padding: 12px 14px; margin: 16px 0 0; border-radius: 10px; background: rgba(200,32,43,.08); font-size: 13px; }
         .top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 24px; }
         h1 { font-size: 18px; font-weight: 600; margin: 0; }
         .round { width: 44px; height: 44px; border-radius: 50%; border: 1px solid #333; background: #1f1f1f; color: inherit; display: grid; place-items: center; cursor: pointer; }
