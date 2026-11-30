@@ -392,7 +392,6 @@ export default function ClyrionApp({ section }: { section: Section }) {
   const router = useRouter();
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [accountMenuOpen, setAccountMenuOpen] = useState(false);
   const [accountPage, setAccountPage] = useState<"settings" | "help" | "admin" | "billing" | "terms & privacy" | null>(null);
   const [conversationMenuOpen, setConversationMenuOpen] = useState(false);
   const [recentConversationsOpen, setRecentConversationsOpen] = useState(false);
@@ -673,7 +672,6 @@ export default function ClyrionApp({ section }: { section: Section }) {
       if (event.key === "Escape") {
         if (shortcutsOpen) { setShortcutsOpen(false); return; }
         if (attachmentMenuOpen) { setAttachmentMenuOpen(false); return; }
-        if (accountMenuOpen) { setAccountMenuOpen(false); return; }
         if (conversationMenuOpen) { setConversationMenuOpen(false); return; }
         if (openUserMessageMenu !== null) { setOpenUserMessageMenu(null); return; }
         if (mobileOpen) { setMobileOpen(false); return; }
@@ -722,7 +720,7 @@ export default function ClyrionApp({ section }: { section: Section }) {
 
     document.addEventListener("keydown", handleShortcut);
     return () => document.removeEventListener("keydown", handleShortcut);
-  }, [section, shortcutsOpen, attachmentMenuOpen, accountMenuOpen, conversationMenuOpen, openUserMessageMenu, mobileOpen, isListening]);
+  }, [section, shortcutsOpen, attachmentMenuOpen, conversationMenuOpen, openUserMessageMenu, mobileOpen, isListening]);
 
   useEffect(() => {
     const conversation = conversationRef.current;
@@ -2367,28 +2365,6 @@ Clyrion AI | Think clearly. Build what matters.`;
           <button type="button" onClick={() => openDemoConversation(DEMO_CONVERSATIONS.projectIdeas)}>New project ideas</button>
           <button type="button" onClick={() => openDemoConversation(DEMO_CONVERSATIONS.research)}>Research and analysis</button>
         </div>}
-        <div className="cl-side-bottom">
-          <div className="cl-account-wrap">
-            {accountMenuOpen && (
-              <div className="cl-account-menu" role="menu" aria-label="Account menu">
-                <button type="button" role="menuitem" onClick={() => { setAccountMenuOpen(false); setAccountPage("settings"); setMobileOpen(false); }}>
-                  <NavIcon name="settings" /><span>Settings</span>
-                </button>
-                <button type="button" role="menuitem" onClick={() => { setAccountMenuOpen(false); setAccountPage("help"); setMobileOpen(false); }}>
-                  <NavIcon name="help" /><span>Help Center</span>
-                </button>
-                <button type="button" role="menuitem" onClick={() => { setAccountMenuOpen(false); setAccountPage("admin"); setMobileOpen(false); }}>
-                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 20 7v5c0 4.5-3.1 7.6-8 9-4.9-1.4-8-4.5-8-9V7l8-4Z"/><path d="m9 12 2 2 4-4"/></svg><span>Admin</span>
-                </button>
-              </div>
-            )}
-            <button type="button" className="cl-profile" aria-label="My account" title="My account" aria-haspopup="menu" aria-expanded={accountMenuOpen} onClick={() => setAccountMenuOpen((open) => !open)}>
-              <div className="cl-avatar">AA</div>
-              <div><b>My account</b><small>Personal workspace</small></div>
-              <svg className="cl-account-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m8 10 4 4 4-4"/></svg>
-            </button>
-          </div>
-        </div>
       </aside>
       {mobileOpen && (
         <button
