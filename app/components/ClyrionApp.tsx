@@ -1599,7 +1599,7 @@ Clyrion AI | Think clearly. Build what matters.`;
         @media(min-width:768px){.cl-message-actions{display:none}}
         @media(max-width:767px){.cl-message-actions{gap:3px;margin-top:8px}.cl-message-actions button{width:30px;height:30px}}
         .cl-thinking-status{align-self:flex-start;display:flex;align-items:center;gap:9px;margin:0 0 20px;padding:3px 0;color:rgba(255,255,255,.48);font:12px/1.5 "DM Sans",system-ui,sans-serif;letter-spacing:.01em;animation:cl-status-in .22s ease-out}
-        .cl-thinking-status img{width:30px;height:30px;flex:none;object-fit:contain;display:block}
+        .cl-thinking-particle-mark{width:30px;height:30px;flex:none;display:block;overflow:hidden}.cl-thinking-particle-mark canvas{display:block;width:100%;height:100%}
         .cl-thinking-dot{width:8px;height:8px;flex:none;border-radius:50%;background:#E45B55;animation:cl-dot-pulse 1s ease-in-out infinite}
         .cl-call-thinking-dot{width:12px;height:12px}
         @keyframes cl-dot-pulse{0%,100%{opacity:.22;transform:scale(.82)}50%{opacity:1;transform:scale(1)}}
@@ -2445,7 +2445,7 @@ Clyrion AI | Think clearly. Build what matters.`;
               </div>)}
               {isSending && (
                 <div className="cl-thinking-status" role="status" aria-live="polite">
-                  {isSlowThinking ? <><img src="/clyrion-thinking-red.gif" alt="" /><span>Clyrion is thinking...</span></> : <span className="cl-thinking-dot" aria-label="Clyrion is preparing a response" />}
+                  {isSlowThinking ? <><div className="cl-thinking-particle-mark" aria-hidden="true"><ParticleMark count={24000} stars={false} color="#AC201C" /></div><span>Clyrion is thinking...</span></> : <span className="cl-thinking-dot" aria-label="Clyrion is preparing a response" />}
                 </div>
               )}
             </div>
