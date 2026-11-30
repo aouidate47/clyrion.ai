@@ -230,7 +230,7 @@ export default function LoginPage() {
 
           <p className="mt-[13px] text-center text-[12px] leading-relaxed text-[#999999]">
             By continuing, you acknowledge Clyrion&rsquo;s{" "}
-            <Link href="/privacy" className="text-[#69A9F5] underline underline-offset-4 hover:text-[#8ABCF8]">Privacy Policy</Link>.
+            <Link href="https://clyrion-com.vercel.app/privacy" className="text-[#69A9F5] underline underline-offset-4 hover:text-[#8ABCF8]">Privacy Policy</Link>.
           </p>
         </section>
       </div>
