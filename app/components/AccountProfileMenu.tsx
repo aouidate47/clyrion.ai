@@ -6,9 +6,10 @@ import { usePathname, useRouter } from "next/navigation";
 import { onAuthStateChanged, signOut } from "firebase/auth";
 import { auth } from "../../lib/auth";
 
+type MenuAction = "help" | "learn-more" | "apps" | "api-keys";
 type Props = {
   onSettings: (tab?: string) => void;
-  onAction: (action: "help" | "learn-more" | "apps" | "api-keys") => void;
+  onAction: (action: MenuAction) => void;
 };
 
 const MENU_ICONS: Record<string, string> = {
@@ -48,7 +49,8 @@ export default function AccountProfileMenu({ onSettings, onAction }: Props) {
     if (!rect) return;
     const width = Math.min(280, window.innerWidth - 16);
     const left = Math.max(8, Math.min(rect.left, window.innerWidth - width - 8));
-    const bottom = Math.max(8, window.innerHeight - rect.top + 8);
+    const menuHeight = Math.min(window.innerHeight * 0.72, 620);
+    const bottom = rect.top < menuHeight + 24 ? 12 : Math.max(8, window.innerHeight - rect.top + 8);
     setPosition({ left, bottom, width });
   };
 
@@ -80,7 +82,7 @@ export default function AccountProfileMenu({ onSettings, onAction }: Props) {
 
   const close = () => { setOpen(false); setSubmenu(null); };
   const settings = (tab?: string) => { close(); onSettings(tab); };
-  const action = (name: Props["onAction"] extends (action: infer A) => void ? A : never) => { close(); onAction(name); };
+  const action = (name: MenuAction) => { close(); onAction(name); };
 
   const menu = typeof document !== "undefined" && open ? createPortal(
     <div className="clyrion-profile-menu-layer">
@@ -113,7 +115,7 @@ export default function AccountProfileMenu({ onSettings, onAction }: Props) {
         .clyrion-profile-menu { position: fixed; z-index: 2147483001; pointer-events: auto; max-height: min(72dvh, 620px); overflow-y: auto; overscroll-behavior: contain; padding: 7px; border: 1px solid rgba(255,255,255,.11); border-radius: 15px; background: #1b1b1b; color: #f4f4f4; box-shadow: 0 18px 58px rgba(0,0,0,.58); font: 14px/1.35 "DM Sans", system-ui, sans-serif; }
         .clyrion-menu-email { padding: 10px 11px 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: rgba(255,255,255,.48); font-size: 12px; }
         .clyrion-menu-row { display: flex; align-items: center; gap: 11px; width: 100%; min-height: 44px; padding: 0 11px; border: 0; border-radius: 9px; background: transparent; color: rgba(255,255,255,.88); text-align: left; font: inherit; cursor: pointer; }
-        .clyrion-menu-row:hover,.clyrion-menu-row:focus-visible { outline: none; background: rgba(255,255,255,.075); color: #fff; }
+        .clyrion-menu-row:hover,.clyrion-menu-row:focus-visible { outline: none; background: rgba(255,255,255,.075); color: #fff; }\n        .clyrion-menu-row:active { background: rgba(255,255,255,.12); }
         .clyrion-menu-row :global(svg) { width: 17px; height: 17px; flex: 0 0 17px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; opacity: .78; }
         .clyrion-menu-row span { min-width: 0; flex: 1; }
         .clyrion-menu-row small { color: rgba(255,255,255,.42); font-size: 11px; }
