@@ -58,7 +58,7 @@ export default function GlassTabBar() {
     <motion.nav
       aria-label="Main navigation"
       aria-hidden={hidden}
-      className="pointer-events-none fixed inset-x-0 bottom-0 z-50 px-6 pb-[calc(env(safe-area-inset-bottom)+8px)] md:hidden"
+      className="cl-mobile-tab-bar pointer-events-none fixed inset-x-0 bottom-0 z-50 px-6 pb-[calc(env(safe-area-inset-bottom)+8px)] md:hidden"
       initial={false}
       animate={hidden ? { y: "120%", opacity: 0 } : { y: 0, opacity: 1 }}
       transition={shouldReduceMotion ? { duration: 0 } : { duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
@@ -79,7 +79,7 @@ export default function GlassTabBar() {
                 <motion.span
                   layoutId="tab-capsule"
                   aria-hidden="true"
-                  className="absolute inset-0 rounded-[24px] border border-[rgba(116,86,57,0.18)] bg-[linear-gradient(145deg,rgba(255,255,255,0.78),rgba(238,229,215,0.68))] shadow-[inset_0_1px_1px_rgba(255,255,255,0.88),0_2px_8px_rgba(92,66,42,0.08)] backdrop-blur-md dark:border-white/15 dark:bg-[linear-gradient(145deg,rgba(150,150,150,0.24),rgba(70,70,70,0.36))] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.12),0_2px_10px_rgba(0,0,0,0.2)]"
+                  className="cl-mobile-tab-active absolute inset-0 rounded-[24px] border border-[rgba(116,86,57,0.18)] bg-[linear-gradient(145deg,rgba(255,255,255,0.78),rgba(238,229,215,0.68))] shadow-[inset_0_1px_1px_rgba(255,255,255,0.88),0_2px_8px_rgba(92,66,42,0.08)] backdrop-blur-md dark:border-white/15 dark:bg-[linear-gradient(145deg,rgba(150,150,150,0.24),rgba(70,70,70,0.36))] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.12),0_2px_10px_rgba(0,0,0,0.2)]"
                   transition={
                     shouldReduceMotion
                       ? { duration: 0 }
