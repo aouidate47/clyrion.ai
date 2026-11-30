@@ -206,6 +206,16 @@ const DEMO_CONVERSATIONS: Record<"gettingStarted" | "projectIdeas" | "research",
 };
 
 const sectionData = {
+  code: {
+    eyebrow: "CLY CODE",
+    title: "Cly Code",
+    description: "Your coding workspace in Clyrion. Open projects, work with code and use AI assistance as you build.",
+    cards: [
+      ["Projects", "Keep your coding projects organized in one workspace.", "WORKSPACE"],
+      ["AI coding", "Get AI assistance while planning, writing and reviewing code.", "AI"],
+      ["Files and repositories", "Bring project files and connected repositories into your workflow.", "DEVELOPMENT"],
+    ],
+  },
   automation: {
     eyebrow: "CONNECTED WORKFLOWS",
     title: "Automation",
@@ -902,7 +912,7 @@ Clyrion AI | Think clearly. Build what matters.`;
   };
 
   const isChatView = section === "workspace" || section === "chat";
-  const page = isChatView || section === "code" ? null : sectionData[section];
+  const page = isChatView ? null : sectionData[section];
 
   const shareConversation = async () => {
     const conversationText = messages.map((message) => `${message.role === "user" ? "You" : "Clyrion"}: ${message.text}`).join("\n\n");
