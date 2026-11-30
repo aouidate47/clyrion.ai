@@ -5,6 +5,9 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import {
   createUserWithEmailAndPassword,
+  GoogleAuthProvider,
+  OAuthProvider,
+  signInWithPopup,
   isSignInWithEmailLink,
   onAuthStateChanged,
   sendEmailVerification,
@@ -100,6 +103,48 @@ export default function LoginPage() {
     return unsubscribe;
   }, [router]);
 
+  async function handleSocialSignIn(providerName: "google" | "apple") {
+    setNotice("");
+    setIsLoading(true);
+
+    try {
+      const provider = providerName === "google"
+        ? new GoogleAuthProvider()
+        : new OAuthProvider("apple.com");
+
+      provider.setCustomParameters(
+        providerName === "google" ? { prompt: "select_account" } : { locale: "en" },
+      );
+
+      const credential = await signInWithPopup(auth, provider);
+      await credential.user.reload();
+
+      if (!credential.user.emailVerified) {
+        setNotice("Please verify your email address before entering Clyrion.");
+        await signOut(auth);
+        return;
+      }
+
+      router.replace("/chat");
+    } catch (error) {
+      const code = typeof error === "object" && error && "code" in error
+        ? String((error as { code?: unknown }).code)
+        : "";
+
+      if (code === "auth/popup-closed-by-user" || code === "auth/cancelled-popup-request") {
+        setNotice("Sign-in was cancelled. You can try again.");
+      } else if (code === "auth/operation-not-allowed") {
+        setNotice(`${providerName === "google" ? "Google" : "Apple"} sign-in is not enabled in Firebase yet.`);
+      } else if (code === "auth/account-exists-with-different-credential") {
+        setNotice("An account already exists with this email using another sign-in method. Log in with that method first.");
+      } else {
+        setNotice(getAuthError(error));
+      }
+    } finally {
+      setIsLoading(false);
+    }
+  }
+
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setNotice("");
@@ -167,11 +212,11 @@ export default function LoginPage() {
 
         <section className="mt-6 rounded-[28px] border border-white/[0.055] px-5 py-6 sm:mt-[38px] sm:rounded-[36px] sm:px-10 sm:py-10">
           <div className="space-y-[13px]">
-            <button type="button" onClick={() => setNotice("Google sign-in is not connected yet.")} className={socialBtn}>
+            <button type="button" onClick={() => handleSocialSignIn("google")} disabled={isLoading} className={socialBtn + " disabled:cursor-not-allowed disabled:opacity-60"}>
               <GoogleIcon />
               Continue with Google
             </button>
-            <button type="button" onClick={() => setNotice("Apple sign-in is not connected yet.")} className={socialBtn}>
+            <button type="button" onClick={() => handleSocialSignIn("apple")} disabled={isLoading} className={socialBtn + " disabled:cursor-not-allowed disabled:opacity-60"}>
               <AppleIcon />
               Continue with Apple
             </button>
