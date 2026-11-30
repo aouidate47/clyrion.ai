@@ -107,23 +107,23 @@ export default function LoginPage() {
   const socialBtn = "flex h-10 w-full items-center justify-center gap-3 rounded-[10px] bg-[#333333] text-[16px] text-[#F1F1F1] transition hover:bg-[#3B3B3B] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70";
 
   return (
-    <main className="min-h-[100dvh] overflow-y-auto bg-[#111111] px-[27px] pb-[calc(48px+env(safe-area-inset-bottom))] pt-[calc(72px+env(safe-area-inset-top))] text-[#F1F1F1]">
-      <div className="mx-auto w-full max-w-[720px]">
+    <main className="flex min-h-[100dvh] flex-col overflow-y-auto bg-[#111111] px-[27px] pb-[calc(28px+env(safe-area-inset-bottom))] pt-[calc(24px+env(safe-area-inset-top))] text-[#F1F1F1] sm:pb-12 sm:pt-[calc(72px+env(safe-area-inset-top))]">
+      <div className="mx-auto my-auto w-full max-w-[720px] py-6 sm:my-0 sm:py-0">
         <header className="flex items-center gap-2 pl-[9px]">
           <img src="/clyrion-mark-red.svg" alt="" aria-hidden="true" className="h-7 w-7 object-contain" />
           <span className="font-serif text-[29px] font-semibold leading-none tracking-tight text-white">Clyrion</span>
         </header>
 
-        <div className="mt-[92px] text-center">
-          <h1 className="mx-auto max-w-[680px] font-serif text-[56px] font-normal leading-[1.08] tracking-[-0.045em] text-[#F1F1F1] sm:text-[68px]">
+        <div className="mt-8 text-center sm:mt-[92px]">
+          <h1 className="mx-auto max-w-[680px] font-serif text-[40px] font-normal leading-[1.08] tracking-[-0.045em] text-[#F1F1F1] sm:text-[56px] md:text-[68px]">
             Ideas deserve more<span className="text-[#B41F1F]">.</span>
           </h1>
-          <p className="mt-5 font-serif text-[18px] leading-snug text-[#E7E7E7] sm:text-[21px]">
+          <p className="mt-3 font-serif text-[16px] leading-snug text-[#E7E7E7] sm:mt-5 sm:text-[21px]">
             Bring your models, tools, and ideas together in one workspace.
           </p>
         </div>
 
-        <section className="mt-[34px] rounded-[36px] border border-white/[0.055] px-[30px] py-[30px] sm:mt-[38px] sm:px-10 sm:py-10">
+        <section className="mt-6 rounded-[28px] border border-white/[0.055] px-5 py-6 sm:mt-[38px] sm:rounded-[36px] sm:px-10 sm:py-10">
           <div className="space-y-[13px]">
             <button type="button" onClick={() => setNotice("Google sign-in is not connected yet.")} className={socialBtn}>
               <GoogleIcon />
