@@ -474,6 +474,8 @@ export default function ClyrionApp({ section }: { section: Section }) {
     textarea.style.overflowY = contentHeight > maxHeight ? "auto" : "hidden";
   };
 
+  useEffect(() => onAuthStateChanged(auth, setAccountUser), []);
+
   useEffect(() => {
     if (textareaRef.current) resizeComposer(textareaRef.current);
   }, [draft, isListening, isVoicePaused]);
