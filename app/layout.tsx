@@ -5,7 +5,7 @@ import FirebaseAnalytics from "./components/FirebaseAnalytics";
 
 export const viewport: Viewport = {
   viewportFit: "cover",
-  themeColor: "#F5EFE4",
+  themeColor: "#111111",
 };
 
 export const metadata: Metadata = {
@@ -14,7 +14,7 @@ export const metadata: Metadata = {
   applicationName: "Clyrion",
   metadataBase: new URL("https://clyrion.ai"),
   icons: { icon: "/clyrion-mark-red.svg" },
-  appleWebApp: { capable: true, statusBarStyle: "default", title: "Clyrion" },
+  appleWebApp: { capable: true, statusBarStyle: "black-translucent", title: "Clyrion" },
   openGraph: { title: "Clyrion AI — Your AI Workspace", description: "One intelligent workspace for AI models, conversations and connected tools.", url: "https://clyrion.ai", siteName: "Clyrion", type: "website" },
 };
 
