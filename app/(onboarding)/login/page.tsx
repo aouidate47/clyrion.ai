@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState, type FormEvent } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useRouter } from "next/navigation";
 import Link from "next/link";
 import {
   createUserWithEmailAndPassword,
@@ -58,18 +58,17 @@ function getAuthError(error: unknown) {
 
 export default function LoginPage() {
   const router = useRouter();
-  const searchParams = useSearchParams();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [isSignUp, setIsSignUp] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
-  const [notice, setNotice] = useState(
-    searchParams.get("verification") === "required"
-      ? "Please verify your email address before entering Clyrion."
-      : ""
-  );
+  const [notice, setNotice] = useState("");
 
   useEffect(() => {
+    if (new URLSearchParams(window.location.search).get("verification") === "required") {
+      setNotice("Please verify your email address before entering Clyrion.");
+    }
+
     const unsubscribe = onAuthStateChanged(auth, (user) => {
       if (user?.emailVerified) router.replace("/chat");
     });
