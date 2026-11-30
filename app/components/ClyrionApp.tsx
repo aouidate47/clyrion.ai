@@ -6,7 +6,7 @@ import { Bot, Code2, MessageCircle, PenTool } from "lucide-react";
 import { useEffect, useRef, useState, type ComponentType, type ReactNode, type SVGProps } from "react";
 import { USER_PROFILES, type UserProfile } from "../../lib/profiles";
 import ParticleMark from "./particle-mark/ParticleMark";
-import MyAccountPage from "../my-account/page";
+import MyAccountCard from "./MyAccountCard";
 
 type Section = "workspace" | "chat" | "automation" | "models" | "agents" | "code" | "design" | "team";
 type Message = { id?: string; role: "user" | "assistant"; text: string; createdAt?: number };
@@ -2597,7 +2597,7 @@ Clyrion AI | Think clearly. Build what matters.`;
           </div>
         </div>
       </div>}
-      {myAccountOpen && <MyAccountPage onClose={() => setMyAccountOpen(false)} />}
+      {myAccountOpen && <MyAccountCard onClose={() => setMyAccountOpen(false)} />}
     </div>
   );
 }
