@@ -191,7 +191,7 @@ export default function MyAccountPage({ onClose, initialTab = "Profile" }: { onC
           .account-nav::-webkit-scrollbar { display: none; }
           .account-nav-section { display: flex; flex: 0 0 auto; align-items: center; gap: 6px; }
           .account-nav-heading { display: none; }
-          .account-nav .row { flex: 0 0 auto; width: auto; min-height: 42px; padding: 0 13px; border: 1px solid rgba(255,255,255,.08); border-radius: 999px; background: rgba(255,255,255,.035); }
+          .account-nav .row { flex: 0 0 auto; width: auto; min-height: 44px; padding: 0 13px; border: 1px solid rgba(255,255,255,.08); border-radius: 999px; background: rgba(255,255,255,.035); }
           .account-nav .row .label { font-size: 12px; white-space: nowrap; }
           .account-nav .row>svg { display: none; }
           .account-nav .row.is-active { background: rgba(200,32,43,.16); border-color: rgba(200,32,43,.32); }
@@ -210,6 +210,7 @@ export default function MyAccountPage({ onClose, initialTab = "Profile" }: { onC
         .account-nav-section { min-width: 0; }
         .account-nav-heading { margin: 0 0 7px 9px; color: rgba(255,255,255,.42); font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; }
         .account-nav .row { min-height: 44px; padding: 10px 9px; gap: 10px; border-bottom: 0; }
+        .pill { min-height: 44px; }
         .account-nav .row .label { font-size: 13px; }
         .account-nav .row>svg { width: 18px; height: 18px; flex-basis: 18px; }
         .account-nav .chev { display: none; }
@@ -285,7 +286,7 @@ export default function MyAccountPage({ onClose, initialTab = "Profile" }: { onC
           .account-nav::-webkit-scrollbar { display: none; }
           .account-nav-section { display: flex; flex: 0 0 auto; align-items: center; gap: 6px; }
           .account-nav-heading { display: none; }
-          .account-nav .row { flex: 0 0 auto; width: auto; min-height: 42px; padding: 0 13px; border: 1px solid rgba(255,255,255,.08); border-radius: 999px; background: rgba(255,255,255,.035); }
+          .account-nav .row { flex: 0 0 auto; width: auto; min-height: 44px; padding: 0 13px; border: 1px solid rgba(255,255,255,.08); border-radius: 999px; background: rgba(255,255,255,.035); }
           .account-nav .row .label { font-size: 12px; white-space: nowrap; }
           .account-nav .row>svg { display: none; }
           .account-nav .row.is-active { background: rgba(200,32,43,.16); border-color: rgba(200,32,43,.32); }
