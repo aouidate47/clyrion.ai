@@ -103,7 +103,7 @@ export default function MyAccountPage({ onClose, initialTab = "Profile" }: { onC
   );
 
   const navRow = (r: Row, i: number, arr: Row[]) => (
-    <button key={r.label} type="button" role="tab" aria-selected={activeTab === r.label} className={`row ${activeTab === r.label ? "is-active" : ""}`} onClick={() => { setActiveTab(r.label); setNotice(`${r.label} selected`); }} style={i === arr.length - 1 ? { borderBottom: "none" } : undefined}>
+    <button key={r.label} type="button" role="tab" aria-selected={activeTab === r.label} className={`row ${activeTab === r.label ? "is-active" : ""}`} onClick={() => { setActiveTab(r.label); setNotice(""); }} style={i === arr.length - 1 ? { borderBottom: "none" } : undefined}>
       <Icon name={r.icon} />
       <span className="label">{r.label}</span>
       <span className="chev"><Icon name="chevron" size={18} /></span>
@@ -276,6 +276,28 @@ export default function MyAccountPage({ onClose, initialTab = "Profile" }: { onC
         .version { margin: 4px 16px 12px; font-size: 17px; line-height: 1.4; }
         .sep { height: 1px; background: #3a3a3a; margin: 4px 16px; }
         .pop-row { display: flex; align-items: center; gap: 14px; width: 100%; padding: 12px 16px; background: none; border: 0; color: inherit; font: inherit; font-size: 17px; cursor: pointer; text-align: left; }
+        @media (max-width: 720px) {
+          .account-overlay { align-items: flex-end; padding: 0; }
+          .account-modal { width: 100%; max-height: 96dvh; border-radius: 22px 22px 0 0; }
+          .screen { max-height: 96dvh; padding: 18px 16px max(24px, env(safe-area-inset-bottom)); }
+          .account-layout { display: flex; flex-direction: column; gap: 16px; }
+          .account-nav { width: 100%; flex-direction: row; gap: 8px; overflow-x: auto; padding: 0 0 5px; scrollbar-width: none; }
+          .account-nav::-webkit-scrollbar { display: none; }
+          .account-nav-section { display: flex; flex: 0 0 auto; align-items: center; gap: 6px; }
+          .account-nav-heading { display: none; }
+          .account-nav .row { flex: 0 0 auto; width: auto; min-height: 42px; padding: 0 13px; border: 1px solid rgba(255,255,255,.08); border-radius: 999px; background: rgba(255,255,255,.035); }
+          .account-nav .row .label { font-size: 12px; white-space: nowrap; }
+          .account-nav .row>svg { display: none; }
+          .account-nav .row.is-active { background: rgba(200,32,43,.16); border-color: rgba(200,32,43,.32); }
+          .account-preferences { display: none; }
+          .account-content-heading { margin-bottom: 15px; }
+          .account-content-heading h2 { font-size: 24px; }
+          .account-content-panel { padding: 16px; }
+          .account-setting-row { min-height: 68px; gap: 12px; }
+          .account-billing-card { align-items: flex-start; flex-direction: column; }
+          .account-content .signout { margin-bottom: 4px; }
+        }
+
       `}</style>
     </main>
       </section>
