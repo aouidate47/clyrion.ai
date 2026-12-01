@@ -8,6 +8,7 @@ import { USER_PROFILES, type UserProfile } from "../../lib/profiles";
 import ParticleMark from "./particle-mark/ParticleMark";
 import MyAccountCard from "./MyAccountCard";
 import AccountProfileMenu from "./AccountProfileMenu";
+import ClyrionProductSections from "./ClyrionProductSections";
 
 type Section = "workspace" | "chat" | "automation" | "models" | "agents" | "code" | "design" | "team";
 type Message = { id?: string; role: "user" | "assistant"; text: string; createdAt?: number };
