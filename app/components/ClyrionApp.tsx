@@ -2566,6 +2566,8 @@ Clyrion AI | Think clearly. Build what matters.`;
             )}
             <button type="button" className="cl-page-action" onClick={() => setAccountPage(null)}>Back to workspace</button>
           </section>
+        ) : page && (section === "automation" || section === "models" || section === "design" || section === "team") ? (
+          <ClyrionProductSections section={section} />
         ) : page && (
           <section className="cl-page">
             <span className="cl-page-eyebrow">{page.eyebrow}</span>
