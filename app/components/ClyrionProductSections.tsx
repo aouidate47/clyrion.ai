@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Search, Plus, Check, ChevronDown, MoreHorizontal, Settings2, ExternalLink, Sparkles, LayoutTemplate, Monitor, Tablet, Smartphone, Eye, Share2, Send, Paperclip, Mic, Video, Phone, Users, Hash, FolderKanban, FileText, Pin, Circle, SlidersHorizontal, WandSparkles, ArrowUpRight, Plug, ShieldCheck, Zap, Globe, Code2, Palette, X } from "lucide-react";
+import { Search, Plus, MoreHorizontal, Settings2, ExternalLink, Sparkles, Monitor, Tablet, Smartphone, Eye, Share2, Send, Paperclip, Mic, Video, Phone, Users, Hash, FolderKanban, FileText, Circle, SlidersHorizontal, WandSparkles, ArrowUpRight, ShieldCheck, Zap, Code2, X } from "lucide-react";
 
 type ProductSection = "automation" | "models" | "design" | "team";
 
