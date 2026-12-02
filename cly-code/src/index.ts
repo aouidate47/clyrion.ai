@@ -10,16 +10,16 @@ import type { AgentMode, AgentConfig } from "./types.js";
 
 loadEnv();
 
-const RED = "\\x1b[31m";
-const MUTED = "\\x1b[90m";
-const WHITE = "\\x1b[97m";
-const RESET = "\\x1b[0m";
-const BOLD = "\\x1b[1m";
+const RED = "\x1b[31m";
+const MUTED = "\x1b[90m";
+const WHITE = "\x1b[97m";
+const RESET = "\x1b[0m";
+const BOLD = "\x1b[1m";
 
-function say(text: string): void { output.write(text + "\\n"); }
+function say(text: string): void { output.write(text + "\n"); }
 function banner(): void {
   say(`${RED}${BOLD}  CLY CODE${RESET} ${MUTED}by Clyrion · terminal coding agent${RESET}`);
-  say(`${MUTED}  Type a task, /help for commands, /exit to quit.${RESET}\\n`);
+  say(`${MUTED}  Type a task, /help for commands, /exit to quit.${RESET}\n`);
 }
 
 function parseArgs(): { workspace: string } {
@@ -43,7 +43,7 @@ async function main(): Promise<void> {
   say(`${MUTED}Workspace:${RESET} ${workspace}`);
   say(`${MUTED}Model:${RESET} ${config.modelName}`);
   if (!webhookUrl || !webhookSecret) {
-    say(`${RED}AI connection not configured.${RESET} Copy .env.example to .env and set N8N_WEBHOOK_URL + N8N_WEBHOOK_SECRET.\\n`);
+    say(`${RED}AI connection not configured.${RESET} Copy .env.example to .env and set N8N_WEBHOOK_URL + N8N_WEBHOOK_SECRET.\n`);
   }
 
   const rl = createInterface({ input, output, terminal: true });
@@ -66,7 +66,7 @@ async function main(): Promise<void> {
   /search <text>        Search project text
   /workspace            Show current workspace
   /exit                 Quit
-\\nAI tasks are sent to Aabd through your existing n8n Gemini webhook.`);
+\nAI tasks are sent to Aabd through your existing n8n Gemini webhook.`);
       continue;
     }
     if (line === "/plan") { mode = "plan"; say("Plan mode enabled. No files are modified by this CLI."); continue; }
@@ -74,7 +74,7 @@ async function main(): Promise<void> {
     if (line === "/workspace") { say(workspace); continue; }
     if (line.startsWith("/files")) {
       const target = line.slice(6).trim() || ".";
-      try { say((await listFiles(workspace, target)).join("\\n") || "(no files found)"); }
+      try { say((await listFiles(workspace, target)).join("\n") || "(no files found)"); }
       catch (error) { say(String(error)); }
       continue;
     }
@@ -85,7 +85,7 @@ async function main(): Promise<void> {
     }
     if (line.startsWith("/search ")) {
       const matches = await searchWorkspace(workspace, line.slice(8).trim());
-      say(matches.join("\\n") || "No matches.");
+      say(matches.join("\n") || "No matches.");
       continue;
     }
 
@@ -94,7 +94,7 @@ async function main(): Promise<void> {
       continue;
     }
 
-    const context = (await listFiles(workspace, ".", 120)).join("\\n");
+    const context = (await listFiles(workspace, ".", 120)).join("\n");
     const systemTask = [
       "You are Aabd, the coding agent inside CLY Code by Clyrion.",
       "The user is working in the local project shown below.",
@@ -103,13 +103,13 @@ async function main(): Promise<void> {
       "Never claim you read file contents unless they are included. Ask for specific files using /read when necessary.",
       "Be concise, technically precise, and preserve existing project conventions.",
       `Workspace: ${workspace}`,
-      `Visible file list:\\n${context}`
-    ].join("\\n\\n");
+      `Visible file list:\n${context}`
+    ].join("\n\n");
 
     try {
       say(`${MUTED}Aabd is thinking…${RESET}`);
-      const reply = await askAabd(config, `${systemTask}\\n\\nUser task: ${line}`, sessionId);
-      say(`\\n${reply.text}\\n`);
+      const reply = await askAabd(config, `${systemTask}\n\nUser task: ${line}`, sessionId);
+      say(`\n${reply.text}\n`);
     } catch (error) {
       say(`${RED}Request failed: ${error instanceof Error ? error.message : String(error)}${RESET}`);
     }
