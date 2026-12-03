@@ -1619,7 +1619,7 @@ Clyrion AI | Think clearly. Build what matters.`;
         @media(min-width:768px){.cl-message-actions{display:none}}
         @media(max-width:767px){.cl-message-actions{gap:3px;margin-top:8px}.cl-message-actions button{width:30px;height:30px}}
         .cl-thinking-status{align-self:flex-start;display:flex;align-items:center;gap:9px;margin:0 0 20px;padding:3px 0;color:rgba(255,255,255,.48);font:12px/1.5 "DM Sans",system-ui,sans-serif;letter-spacing:.01em;animation:cl-status-in .22s ease-out}
-        .cl-thinking-particle-mark{width:30px;height:30px;flex:none;display:block;overflow:hidden}.cl-thinking-particle-mark canvas{display:block;width:100%;height:100%}
+        .cl-thinking-particle-mark{width:30px;height:30px;flex:none;display:block;overflow:hidden;background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;outline:0!important}.cl-thinking-particle-mark canvas{display:block;width:100%;height:100%;background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;outline:0!important}
         .cl-thinking-dot{width:8px;height:8px;flex:none;border-radius:50%;background:#E45B55;animation:cl-dot-pulse 1s ease-in-out infinite}
         .cl-call-thinking-dot{width:12px;height:12px}
         @keyframes cl-dot-pulse{0%,100%{opacity:.22;transform:scale(.82)}50%{opacity:1;transform:scale(1)}}
