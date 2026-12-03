@@ -2471,7 +2471,7 @@ Clyrion AI | Think clearly. Build what matters.`;
               </div>)}
               {isSending && (
                 <div className="cl-thinking-status" role="status" aria-live="polite">
-                  {isSlowThinking ? <><div className="cl-thinking-particle-mark" aria-hidden="true"><ParticleMark count={24000} stars={false} color="#AC201C" /></div><span>Clyrion is thinking...</span></> : <span className="cl-thinking-dot" aria-label="Clyrion is preparing a response" />}
+                  {isSlowThinking ? <><div className="cl-thinking-particle-mark" aria-hidden="true"><ParticleMark count={420} stars={false} color="#AC201C" /></div><span>Clyrion is thinking...</span></> : <span className="cl-thinking-dot" aria-label="Clyrion is preparing a response" />}
                 </div>
               )}
             </div>
