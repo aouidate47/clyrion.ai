@@ -8,6 +8,7 @@ import { USER_PROFILES, type UserProfile } from "../../lib/profiles";
 import ParticleMark from "./particle-mark/ParticleMark";
 import MyAccountCard from "./MyAccountCard";
 import AccountProfileMenu from "./AccountProfileMenu";
+import ClyrionProductSections from "./ClyrionProductSections";
 
 type Section = "workspace" | "chat" | "automation" | "models" | "agents" | "code" | "design" | "team";
 type Message = { id?: string; role: "user" | "assistant"; text: string; createdAt?: number };
@@ -1579,7 +1580,7 @@ export default function ClyrionApp({ section, children }: { section: Section; ch
         @media(min-width:768px){.cl-message-actions{display:flex}}
         @media(max-width:767px){.cl-message-actions{gap:3px;margin-top:8px}.cl-message-actions button{width:30px;height:30px}}
         .cl-thinking-status{align-self:flex-start;display:flex;align-items:center;gap:9px;margin:0 0 20px;padding:3px 0;color:rgba(255,255,255,.48);font:12px/1.5 "DM Sans",system-ui,sans-serif;letter-spacing:.01em;animation:cl-status-in .22s ease-out}
-        .cl-thinking-particle-mark{width:30px;height:30px;flex:none;display:block;overflow:hidden}.cl-thinking-particle-mark canvas{display:block;width:100%;height:100%}
+        .cl-thinking-particle-mark{width:30px;height:30px;flex:none;display:block;overflow:hidden;background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;outline:0!important}.cl-thinking-particle-mark canvas{display:block;width:100%;height:100%;background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;outline:0!important}
         .cl-thinking-dot{width:8px;height:8px;flex:none;border-radius:50%;background:#E45B55;animation:cl-dot-pulse 1s ease-in-out infinite}
         .cl-call-thinking-dot{width:12px;height:12px}
         @keyframes cl-dot-pulse{0%,100%{opacity:.22;transform:scale(.82)}50%{opacity:1;transform:scale(1)}}
@@ -2435,7 +2436,7 @@ export default function ClyrionApp({ section, children }: { section: Section; ch
               </div>)}
               {isSending && (
                 <div className="cl-thinking-status" role="status" aria-live="polite">
-                  {isSlowThinking ? <><div className="cl-thinking-particle-mark" aria-hidden="true"><ParticleMark count={9000} stars={false} color="#AC201C" /></div><span>Clyrion is thinking...</span></> : <span className="cl-thinking-dot" aria-label="Clyrion is preparing a response" />}
+                  {isSlowThinking ? <><div className="cl-thinking-particle-mark" aria-hidden="true"><ParticleMark count={420} stars={false} color="#AC201C" /></div><span>Clyrion is thinking...</span></> : <span className="cl-thinking-dot" aria-label="Clyrion is preparing a response" />}
                 </div>
               )}
             </div>
@@ -2530,6 +2531,8 @@ export default function ClyrionApp({ section, children }: { section: Section; ch
             )}
             <button type="button" className="cl-page-action" onClick={() => setAccountPage(null)}>Back to workspace</button>
           </section>
+        ) : page && (section === "automation" || section === "models" || section === "design" || section === "team") ? (
+          <ClyrionProductSections section={section} />
         ) : page && (
           <section className="cl-page">
             <span className="cl-page-eyebrow">{page.eyebrow}</span>
