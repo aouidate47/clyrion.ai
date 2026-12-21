@@ -10,7 +10,7 @@ import MyAccountCard from "./MyAccountCard";
 import AccountProfileMenu from "./AccountProfileMenu";
 import ClyrionProductSections from "./ClyrionProductSections";
 
-type Section = "workspace" | "chat" | "automation" | "models" | "agents" | "code" | "design" | "team";
+type Section = "workspace" | "chat" | "council" | "code" | "ripple" | "design" | "agents" | "team" | "automation" | "models";
 type Message = { id?: string; role: "user" | "assistant"; text: string; createdAt?: number };
 
 type SpeechRecognitionResultLike = { isFinal: boolean; [index: number]: { transcript: string } };
@@ -94,10 +94,38 @@ function AgentsIcon(props: IconProps) {
   );
 }
 
+function CouncilIcon(props: IconProps) {
+  return (
+    <svg {...svgProps(props)}>
+      <path d="M24 13.5 12.5 33M24 13.5 35.5 33M14.5 36h19" />
+      <circle cx="24" cy="10" r="4.5" fill="currentColor" fillOpacity=".25" />
+      <circle cx="10.5" cy="36" r="4.5" fill="currentColor" fillOpacity=".25" />
+      <circle cx="37.5" cy="36" r="4.5" fill="currentColor" fillOpacity=".25" />
+      <circle cx="24" cy="24" r="4" fill="currentColor" />
+    </svg>
+  );
+}
+
+function RippleIcon(props: IconProps) {
+  return (
+    <svg {...svgProps(props)}>
+      <circle cx="24" cy="24" r="4" fill="currentColor" />
+      <path d="M15.5 18.7A10 10 0 0 1 32.5 18.7" strokeOpacity=".75" />
+      <path d="M32.5 29.3A10 10 0 0 1 15.5 29.3" strokeOpacity=".75" />
+      <path d="M9.5 15.1A17 17 0 0 1 38.5 15.1" strokeOpacity=".5" />
+      <path d="M38.5 32.9A17 17 0 0 1 9.5 32.9" strokeOpacity=".5" />
+      <circle cx="6" cy="24" r="2.6" fill="currentColor" stroke="none" />
+      <circle cx="42" cy="24" r="2.6" fill="currentColor" stroke="none" />
+    </svg>
+  );
+}
+
 const PRODUCT_ICONS: Record<string, ComponentType<IconProps>> = {
   automation: AutomationIcon,
   models: ModelsIcon,
   agents: AgentsIcon,
+  council: CouncilIcon,
+  ripple: RippleIcon,
 };
 
 /* Icons for the primary products, matching the mobile bottom tab bar. */
@@ -148,15 +176,19 @@ function NavIcon({ name }: { name: string }) {
 
 /* -------------------------------------------------------------------------- */
 
-const navigation: { id: Section; label: string; icon: string; href: string }[] = [
-  { id: "workspace",  label: "Cly Chat",         icon: "chat",       href: "/chat" },
+const toolNavigation: { id: Section; label: string; icon: string; href: string }[] = [
+  { id: "chat",  label: "Cly Chat",         icon: "chat",       href: "/chat" },
+  { id: "council",    label: "Cly Council",      icon: "council",    href: "/council" },
   { id: "code",       label: "Cly Code",         icon: "code",       href: "/code" },
+  { id: "ripple",     label: "Cly Ripple",       icon: "ripple",     href: "/ripple" },
   { id: "design",     label: "Cly Design",       icon: "design",     href: "/design" },
-  { id: "agents",     label: "Cly Agents",       icon: "agents",     href: "/agents" },
+  { id: "agents",     label: "Cly Agents",      icon: "agents",     href: "/agents" },
   { id: "team",       label: "Cly Team",         icon: "team",       href: "/team" },
-  { id: "automation", label: "Connected apps",   icon: "automation", href: "/automation" },
-  { id: "models",     label: "Connected Models", icon: "models",     href: "/models" },
+  { id: "automation", label: "Cly Plugins",      icon: "automation", href: "/automation" },
+  { id: "models",     label: "Cly Console",      icon: "models",     href: "/models" },
 ];
+
+const navigation = [...toolNavigation,];
 
 
 type DemoConversation = {
@@ -872,7 +904,7 @@ export default function ClyrionApp({ section, children }: { section: Section; ch
   };
 
   const isChatView = section === "workspace" || section === "chat";
-  const page = isChatView ? null : sectionData[section];
+  const page = isChatView ? null : sectionData[section as keyof typeof sectionData];
 
   const shareConversation = async () => {
     const conversationText = messages.map((message) => `${message.role === "user" ? "You" : "Clyrion"}: ${message.text}`).join("\n\n");
@@ -1401,13 +1433,13 @@ export default function ClyrionApp({ section, children }: { section: Section; ch
     <div className={`cl-app ${collapsed ? "is-collapsed" : ""} ${mobileOpen ? "mobile-open" : ""}`}>
       <style>{`
         /* Tokens shared with the home-page 3D dashboard */
-        .cl-app{--bg:#212121;--side:#171717;--panel:#2a2a2a;--line:rgba(255,255,255,.07);--text:#F1F1F1;--red:#B41F1F;--red2:#E45B55;--blush:#F2C7BD;position:fixed;top:var(--cl-viewport-top,0px);right:0;bottom:auto;left:0;display:flex;gap:12px;width:100%;height:var(--cl-viewport-height,100dvh);min-height:0;overflow:hidden;overscroll-behavior:none;padding:12px;background:#000000;color:var(--text);font-family:"DM Sans","Almarai",system-ui,sans-serif;font-size:14px}
+        .cl-app{--bg:#212121;--side:#171717;--panel:#2a2a2a;--line:rgba(255,255,255,.07);--text:#F1F1F1;--red:#B41F1F;--red2:#E45B55;--blush:#F2C7BD;position:fixed;top:var(--cl-viewport-top,0px);right:0;bottom:auto;left:0;display:flex;gap:12px;width:100%;height:var(--cl-viewport-height,100dvh);min-height:0;overflow:hidden;overscroll-behavior:none;padding:12px;background:#141414;color:var(--text);font-family:"DM Sans","Almarai",system-ui,sans-serif;font-size:14px}
         .cl-app *{box-sizing:border-box}
         .cl-app button{font-family:inherit;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
         .cl-app h1,.cl-app h2,.cl-app strong.cl-serif{font-family:"Lora",Georgia,serif}
 
         /* Sidebar */
-        .cl-sidebar{width:clamp(270px,20.75vw,398px);flex:0 0 clamp(270px,20.75vw,398px);position:sticky;top:0;height:var(--cl-viewport-height,100dvh);margin:-12px 0 -12px -12px;display:flex;flex-direction:column;gap:4px;padding:12px 8px 14px;overflow:auto;background:#000000;border:0;border-right:1px solid rgba(255,255,255,.12);border-radius:0;transition:width .2s,flex-basis .2s}
+        .cl-sidebar{width:clamp(270px,20.75vw,398px);flex:0 0 clamp(270px,20.75vw,398px);position:sticky;top:0;height:var(--cl-viewport-height,100dvh);margin:-12px 0 -12px -12px;display:flex;flex-direction:column;gap:4px;padding:12px 8px 14px;overflow:auto;background:#171717;border:0;border-right:1px solid rgba(255,255,255,.12);border-radius:0;transition:width .2s,flex-basis .2s}
         .cl-app.is-collapsed .cl-sidebar{width:52px;flex-basis:52px}
         .cl-brand{display:flex;align-items:center;gap:10px;padding:2px 8px 18px;min-width:0;min-height:48px}
         .cl-brand img{width:30px;height:30px;object-fit:contain;flex:none}
@@ -1630,7 +1662,7 @@ export default function ClyrionApp({ section, children }: { section: Section; ch
         .cl-voice-button svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}.cl-workspace-button img{width:22px;height:22px;display:block;object-fit:contain}
         .cl-send.is-live-entry{position:relative;display:grid;place-items:center;padding:0;line-height:0}.cl-send.is-live-entry svg{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:40px;height:40px;display:block;fill:none;stroke:none;flex:none}
         
-        .cl-call-screen{position:fixed;inset:0;z-index:120;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:calc(env(safe-area-inset-top) + 20px) 20px calc(env(safe-area-inset-bottom) + 22px);background:#000;color:#fff}
+        .cl-call-screen{position:fixed;inset:0;z-index:120;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:calc(env(safe-area-inset-top) + 20px) 20px calc(env(safe-area-inset-bottom) + 22px);background:#141414;color:#fff}
         .cl-call-top{width:100%;display:flex;align-items:center;justify-content:space-between}
         .cl-call-logo-animation{width:min(62vw,260px);height:min(62vw,260px);object-fit:contain;display:block}
         .cl-call-top .cl-call-control{width:44px;height:44px;background:#1c1c1e;border:1px solid #2c2c2e;color:#fff}
@@ -1784,7 +1816,7 @@ export default function ClyrionApp({ section, children }: { section: Section; ch
         }
 
         /* Chat uses a viewport-height flex layout; the footer owns the safe area and cannot cover messages. */
-        .cl-app{overflow:hidden;background:#000000}
+        .cl-app{overflow:hidden;background:#141414}
         .cl-main.is-chat-view{height:100%;min-height:0;background:transparent}
         .cl-main.is-chat-view>.cl-topbar{position:relative!important;inset:auto!important;top:auto;left:auto;right:auto;flex:0 0 54px;height:54px;min-height:54px}
         .cl-main.is-chat-view>.cl-workspace{position:relative!important;inset:auto!important;flex:1 1 0;min-height:0;height:auto;overflow-x:hidden;overflow-y:auto}
@@ -1817,7 +1849,7 @@ export default function ClyrionApp({ section, children }: { section: Section; ch
         .cl-main.is-chat-view>.cl-composer-wrap{padding-bottom:max(28px,env(safe-area-inset-bottom))!important}
         @media(max-width:767px){.cl-main.is-chat-view>.cl-composer-wrap{padding-bottom:max(30px,env(safe-area-inset-bottom))!important}.cl-main.is-chat-view .cl-composer-inner{padding:0 16px!important}}
         /* Full-screen Gemini Live call and reactive red edge aura. */
-        .cl-call-screen{position:fixed!important;inset:0!important;z-index:120!important;isolation:isolate;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:calc(env(safe-area-inset-top) + 22px) 22px calc(env(safe-area-inset-bottom) + 24px);background:#000!important;color:#fff}
+        .cl-call-screen{position:fixed!important;inset:0!important;z-index:120!important;isolation:isolate;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:calc(env(safe-area-inset-top) + 22px) 22px calc(env(safe-area-inset-bottom) + 24px);background:#141414!important;color:#fff}
         .cl-call-aura{position:absolute;inset:-22%;z-index:0;pointer-events:none;filter:blur(28px);opacity:.78;background:radial-gradient(ellipse 22% 58% at 0% 46%,rgba(185,28,28,.55) 0%,rgba(185,28,28,.18) 48%,transparent 82%),radial-gradient(ellipse 22% 58% at 100% 46%,rgba(220,38,38,.52) 0%,rgba(185,28,28,.16) 48%,transparent 82%),radial-gradient(ellipse 78% 26% at 50% 100%,rgba(220,38,38,.62) 0%,rgba(185,28,28,.28) 52%,transparent 88%);animation:cl-call-aura-dance 6s ease-in-out infinite alternate;will-change:transform,opacity}
         .cl-call-screen.is-listening .cl-call-aura{animation-duration:4.8s;opacity:.9}.cl-call-screen.is-speaking .cl-call-aura{animation-duration:2.2s;opacity:1;filter:blur(34px)}.cl-call-screen.is-muted .cl-call-aura{opacity:.5}
         @keyframes cl-call-aura-dance{0%{transform:translate3d(-1.5%,1%,0) scale(.98);opacity:.62}50%{transform:translate3d(1.5%,-1.4%,0) scale(1.06);opacity:1}100%{transform:translate3d(-.5%,-1%,0) scale(1.02);opacity:.78}}
@@ -1828,7 +1860,7 @@ export default function ClyrionApp({ section, children }: { section: Section; ch
         .cl-call-transcripts{width:100%;max-height:min(34vh,260px);overflow-y:auto;display:flex;flex-direction:column;gap:12px;padding:0 4px;mask-image:linear-gradient(to bottom,transparent 0%,#000 10%,#000 100%)}.cl-call-transcript{width:100%;text-align:center}.cl-call-transcript>span{display:block;margin-bottom:5px;color:rgba(255,255,255,.46);font-size:10px;font-weight:600;letter-spacing:.16em;text-transform:uppercase}.cl-call-transcript p{margin:0;color:rgba(255,255,255,.82);font-size:14px;line-height:1.55;overflow-wrap:anywhere}.cl-call-transcript.assistant p{color:#fff}
         .cl-call-controls{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;gap:16px;width:100%;padding-top:8px}.cl-call-control{width:54px;height:54px;flex:none;display:grid;place-items:center;border-radius:50%;border:1px solid rgba(255,255,255,.14);background:rgba(34,34,34,.82);color:#fff;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);transition:transform .18s,background .18s}.cl-call-control:active{transform:scale(.94)}.cl-call-control svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.cl-call-control.is-muted{background:rgba(85,85,85,.88)}.cl-call-control.is-end{width:60px;height:60px;background:#dc2626;border-color:#dc2626;color:#fff;box-shadow:0 6px 26px rgba(220,38,38,.32)}
         @media(max-width:767px){.cl-call-screen{padding-left:20px;padding-right:20px}.cl-call-stage{gap:24px}.cl-call-particle-mark{width:min(62vw,240px);min-width:160px}.cl-call-transcripts{max-height:32vh}.cl-call-controls{gap:18px;padding-bottom:4px}}
-        .cl-call-screen{overflow:hidden;background:#000}
+        .cl-call-screen{overflow:hidden;background:#141414}
         .cl-call-stars-background{position:absolute;inset:0;z-index:0;pointer-events:none}
         .cl-call-stars-background canvas{display:block;width:100%;height:100%;pointer-events:none}
         .cl-call-stage{position:relative;z-index:1;flex:1;display:flex;align-items:center;justify-content:center;width:100%;min-height:0;padding:0;gap:0}
@@ -2102,7 +2134,7 @@ export default function ClyrionApp({ section, children }: { section: Section; ch
             background-color:#E4D8C6!important;
             color:#30271F!important;
           }
-          /* Keep the MY WORKSPACE disclosure chevron identical to the ALL chevron. */
+          /* Keep the CLY Tools disclosure chevron identical to the ALL chevron. */
           .cl-app .cl-sidebar .cl-recent-toggle{
             display:flex!important;align-items:center!important;justify-content:space-between!important;
           }
@@ -2327,11 +2359,11 @@ export default function ClyrionApp({ section, children }: { section: Section; ch
         </div>
         <button type="button" className="cl-new" onClick={requestNewChat} aria-label="New chat" title="New chat"><span className="cl-plus">＋</span><span>New chat</span></button>
         <button type="button" className="cl-side-label cl-recent-toggle" onClick={() => setWorkspaceNavOpen((open) => !open)} aria-expanded={workspaceNavOpen} aria-controls="cl-workspace-nav">
-          <span>MY WORKSPACE</span>
+          <span>CLY Tools</span>
           <svg viewBox="0 0 16 16" aria-hidden="true" className={workspaceNavOpen ? "is-open" : ""}><path d="m5.5 3.5 4.5 4.5-4.5 4.5" /></svg>
         </button>
-        {workspaceNavOpen && <nav className="cl-nav" id="cl-workspace-nav" aria-label="Workspace navigation">
-          {navigation.map((item) => {
+        {workspaceNavOpen && <nav className="cl-nav" id="cl-workspace-nav" aria-label="Cly tools navigation">
+          {toolNavigation.map((item) => {
   const isActive = section === item.id || (item.id === "workspace" && section === "chat");
   return (
     <Link key={item.id} href={item.href} className={isActive ? "active" : ""} aria-current={isActive ? "page" : undefined} aria-label={item.label} title={item.label} onClick={() => setMobileOpen(false)}>
@@ -2341,7 +2373,7 @@ export default function ClyrionApp({ section, children }: { section: Section; ch
 })}
         </nav>}
         <button type="button" className="cl-side-label cl-recent-toggle" onClick={() => setRecentConversationsOpen((open) => !open)} aria-expanded={recentConversationsOpen} aria-controls="cl-recent-list">
-          <span>ALL</span>
+          <span>All history</span>
           <svg viewBox="0 0 16 16" aria-hidden="true" className={recentConversationsOpen ? "is-open" : ""}><path d="m5.5 3.5 4.5 4.5-4.5 4.5" /></svg>
         </button>
         {recentConversationsOpen && <div className="cl-recent" id="cl-recent-list">
@@ -2424,11 +2456,6 @@ export default function ClyrionApp({ section, children }: { section: Section; ch
                 <div className="cl-empty">
                   <img className="cl-empty-logo" src="/clyrion-mark-red.svg" alt="Clyrion" />
                   <h1 className="cl-empty-title">{greeting}</h1>
-                  <nav className="cl-empty-suggestions" aria-label="Get started">
-                    {["Help me plan a project", "Summarize a document", "Write a product brief", "Explain a concept simply"].map((suggestion) => (
-                      <button key={suggestion} type="button" onClick={() => void sendMessage(suggestion)}>{suggestion}</button>
-                    ))}
-                  </nav>
                 </div>
               ) : messages.map((message, index) => message.role === "assistant" ? <div key={message.id || index} data-message-index={index} className="cl-message assistant"><AssistantMessage text={message.text} /><AssistantActions text={message.text} /></div> : <div key={message.id || index} data-message-index={index} className={`cl-user-message-wrap${pressedUserMessageIndex === index ? " is-pressed" : ""}${openUserMessageMenu === index ? " is-menu-open" : ""}${editingMessageIndex === index ? " is-editing" : ""}`}>
                 {editingMessageIndex === index ? <textarea className="cl-message user cl-inline-edit-textarea" aria-label="Edit your message" autoFocus rows={Math.max(1, editingDraft.split("\n").length)} value={editingDraft} onChange={(event) => { setEditingDraft(event.target.value); const target = event.currentTarget; target.style.height = "auto"; target.style.height = `${target.scrollHeight}px`; }} onKeyDown={(event) => { if (event.key === "Enter" && !event.shiftKey) { event.preventDefault(); void saveEditedUserPrompt(); } if (event.key === "Escape") cancelEditUserPrompt(); }} /> : <div className="cl-message user" onPointerDown={(event) => { if (editingMessageIndex !== index && (event.pointerType !== "mouse" || event.button === 0)) startUserMessagePress(index); }} onPointerUp={endUserMessagePress} onPointerCancel={endUserMessagePress} onContextMenu={(event) => { event.preventDefault(); endUserMessagePress(); setPressedUserMessageIndex(index); setOpenUserMessageMenu(index); }}>{message.text}</div>}
@@ -2472,7 +2499,7 @@ export default function ClyrionApp({ section, children }: { section: Section; ch
                 </div>}
                 <textarea ref={textareaRef} rows={1} value={draft} onChange={(event) => { const target = event.currentTarget; setDraft(event.target.value); resizeComposer(target); window.requestAnimationFrame(() => resizeComposer(target)); }} onKeyDown={(event) => { if (event.key === "Enter" && !event.shiftKey) { event.preventDefault(); sendMessage(); } }} placeholder={isListening ? "" : "Message Clyrion..."} aria-label="Message Clyrion" />
                 <div className="cl-composer-tools">
-                  <div className="cl-tools-right">{isListening ? <><button type="button" className="cl-tool cl-voice-cancel" onClick={cancelVoiceDictation} aria-label="Cancel dictation" title="Cancel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button><button type="button" className="cl-send cl-voice-confirm" onClick={confirmVoiceDictation} aria-label="Finish dictation" title="Finish dictation"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4.5 4.5L19 7"/></svg></button></> : <><button type="button" className="cl-voice-button" onClick={beginVoiceCall} disabled={isSending} aria-label="Start live voice conversation" title="Talk with Clyrion live"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5c0-.6.4-1 1-1h3l1.5 4-2 1.5a11 11 0 0 0 5 5l1.5-2 4 1.5v3c0 .6-.4 1-1 1A15 15 0 0 1 4 5Z"/></svg></button><button type="button" className="cl-voice-button" onClick={toggleVoiceInput} disabled={isSending} aria-label="Start voice dictation" title="Voice input"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3m-4 0h8"/></svg></button><button type="button" className="cl-send" onClick={() => { if (editingMessageIndex !== null) { void saveEditedUserPrompt(); return; } void sendMessage(); }} disabled={isSending || (editingMessageIndex !== null ? !editingDraft.trim() : !draft.trim())} aria-label={editingMessageIndex !== null ? "Update prompt and regenerate response" : "Send message"} title={editingMessageIndex !== null ? "Update prompt" : "Send message"}>{isSending ? "…" : "↑"}</button></>}</div>
+                  <div className="cl-tools-right">{isListening ? <><button type="button" className="cl-tool cl-voice-cancel" onClick={cancelVoiceDictation} aria-label="Cancel dictation" title="Cancel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button><button type="button" className="cl-send cl-voice-confirm" onClick={confirmVoiceDictation} aria-label="Finish dictation" title="Finish dictation"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4.5 4.5L19 7"/></svg></button></> : <><button type="button" className="cl-voice-button" onClick={toggleVoiceInput} disabled={isSending} aria-label="Start voice dictation" title="Voice input"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3m-4 0h8"/></svg></button><button type="button" className="cl-send" onClick={() => { if (editingMessageIndex !== null) { void saveEditedUserPrompt(); return; } void sendMessage(); }} disabled={isSending || (editingMessageIndex !== null ? !editingDraft.trim() : !draft.trim())} aria-label={editingMessageIndex !== null ? "Update prompt and regenerate response" : "Send message"} title={editingMessageIndex !== null ? "Update prompt" : "Send message"}>{isSending ? "…" : "↑"}</button></>}</div>
                 </div>
               </div>
             </div>

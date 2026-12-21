@@ -203,7 +203,7 @@ export default function LoginPage() {
 
         <div className="mt-8 text-center">
           <h1 className="mx-auto max-w-[680px] font-serif text-[40px] font-normal leading-[1.08] tracking-[-0.045em] text-[#F1F1F1] sm:text-[56px] md:text-[68px]">
-            Ideas deserve more<span className="text-[#B41F1F]">.</span>
+            Ideas deserve one place<span className="text-[#B41F1F]">.</span>
           </h1>
           <p className="mt-3 font-serif text-[16px] leading-snug text-[#E7E7E7] sm:mt-5 sm:text-[21px]">
             Bring your models, tools, and ideas together in one workspace.
